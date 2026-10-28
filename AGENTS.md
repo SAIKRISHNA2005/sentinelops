@@ -34,8 +34,8 @@ sentinelops/
 ```
 
 ### Team Ownership Matrix
-- **Team Member 1 (TM1):** NestJS backend, PostgreSQL schema, RLS, background jobs, Redis caching, telemetry adapters, GitHub App webhook signing, LangGraph agent, cloud infrastructure governance, security tests.
-- **Team Member 2 (TM2):** Next.js frontend, UI/UX design system, component hierarchy, accessibility (WCAG AA), client state management, Playwright E2E tests, demo walkthrough workflows.
+- **Team Member 1 (TM1) — Sai Krishnaa:** NestJS backend, PostgreSQL schema, RLS, background jobs, Redis caching, telemetry adapters, GitHub App webhook signing, LangGraph agent, cloud infrastructure governance, security tests.
+- **Team Member 2 (TM2) — Shylesh Kumar:** Next.js frontend, UI/UX design system, component hierarchy, accessibility (WCAG AA), client state management, Playwright E2E tests, demo walkthrough workflows.
 
 ---
 

@@ -2,15 +2,15 @@
 
 > **Last Updated:** 2026-10-28  
 > **Repository:** `sentinelops`  
-> **Development Model:** Two-Member Collaborative Engineering (TM1: Backend/Platform, TM2: Frontend/Product)  
+> **Development Model:** Two-Member Collaborative Engineering (TM1: Sai Krishnaa — Backend/Platform, TM2: Shylesh Kumar — Frontend/Product)  
 
 ---
 
 ## 1. Phase Progress Overview
 
 - [ ] **Phase 00:** Pre-work, Repository Setup & Governance — **IN PROGRESS**
-  - **TM1 (Backend/Platform):** Verified & Complete (Branch: `feature/repository-governance/tm1`)
-  - **TM2 (Frontend/Product):** In Progress / Awaiting Session (Branch: `feature/product-journey/tm2`)
+  - **TM1 — Sai Krishnaa (Backend/Platform):** Verified & Complete (Branch: `feature/repository-governance/tm1`)
+  - **TM2 — Shylesh Kumar (Frontend/Product):** In Progress / Awaiting Session (Branch: `feature/product-journey/tm2`)
   - **Joint Gate:** Awaiting TM2 completion, mutual PR review, and merge to `main`.
 - [ ] **Phase 01:** Requirements, Architecture, ADRs & Harness Files — *Not Started*
 - [ ] **Phase 02:** Backend & Frontend Application Skeletons — *Not Started*

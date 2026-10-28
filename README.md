@@ -13,9 +13,9 @@ SentinelOps is a repository-aware incident operations and root-cause analysis pl
 
 SentinelOps is developed by a two-member software engineering team in accordance with the v5.0 Team Execution Contract:
 
-- **Team Member 1 (TM1) — Backend & Platform Lead:**  
+- **Team Member 1 (TM1) — Sai Krishnaa (Backend & Platform Lead):**  
   Owns the NestJS API, PostgreSQL schema, row-level security (RLS), transactional durable jobs (`background_jobs` with `SKIP LOCKED`), Redis caching/rate limiting, OpenTelemetry ingestion, GitHub App webhook validation, LangGraph investigation engine, and cloud deployment governance.
-- **Team Member 2 (TM2) — Frontend & Product Lead:**  
+- **Team Member 2 (TM2) — Shylesh Kumar (Frontend & Product Lead):**  
   Owns the Next.js web application, UI/UX design system, component hierarchy, accessibility compliance (WCAG AA), interactive demo scenarios, Playwright end-to-end testing, and public portfolio presentation.
 
 ---
