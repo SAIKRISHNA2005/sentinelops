@@ -1,0 +1,71 @@
+/* SentinelOps Operations Console Design Tokens
+   Traceability: Spec §10, WCAG 2.1 AA Compliance
+   Authors: Shylesh Kumar (Frontend & Product Lead) */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Surfaces */
+  --surface-base: #090d16;
+  --surface-elevated: #111726;
+  --surface-overlay: #1a2238;
+  --surface-border: #242f4d;
+
+  /* Typography Colors (WCAG AA Compliant against --surface-base) */
+  --text-primary: #f0f4fc;    /* 15.2:1 AAA */
+  --text-secondary: #94a3b8;  /* 6.8:1 AA */
+  --text-muted: #718096;      /* 4.84:1 AA */
+
+  /* Severity Tokens */
+  --severity-critical: #ef4444;
+  --severity-high: #f97316;
+  --severity-medium: #eab308;
+  --severity-low: #3b82f6;
+
+  /* Status Tokens */
+  --status-investigating: #a855f7;
+  --status-identified: #06b6d4;
+  --status-mitigating: #f59e0b;
+  --status-resolved: #10b981;
+
+  /* Truthful Fixture Indicator Badge Tokens */
+  --badge-fixture-bg: #1e1b4b;
+  --badge-fixture-text: #a5b4fc;
+  --badge-fixture-border: #4338ca;
+}
+
+body {
+  background-color: var(--surface-base);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  min-height: 100vh;
+}
+
+/* Monospaced Data Numbers */
+.font-mono-numbers {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Render Cold-Start Radar Pulse Keyframes */
+@keyframes radar-pulse {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.7);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 10px rgba(234, 179, 8, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(234, 179, 8, 0);
+  }
+}
+
+.animate-radar-pulse {
+  animation: radar-pulse 2s infinite;
+}
+
