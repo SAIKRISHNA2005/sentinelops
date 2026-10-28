@@ -1,0 +1,26 @@
+{
+  "id": "e7b9c1d2-3f4a-4c5e-8b6a-7d8e9f0a1b2c",
+  "type": "investigation",
+  "status": "queued",
+  "payload": {
+    "incidentId": "a8098c1a-f86e-41da-ad1a-00112444be1e",
+    "incidentNumber": "INC-0001",
+    "serviceName": "checkout-service",
+    "environment": "production",
+    "investigationScope": [
+      "metric_anomalies",
+      "log_exceptions",
+      "git_commits"
+    ],
+    "timeWindowStart": "2026-10-28T11:50:00.000Z",
+    "timeWindowEnd": "2026-10-28T12:10:00.000Z"
+  },
+  "priority": 1,
+  "attempts": 0,
+  "maxAttempts": 3,
+  "scheduledFor": "2026-10-28T12:05:05.000Z",
+  "createdAt": "2026-10-28T12:05:05.000Z",
+  "updatedAt": "2026-10-28T12:05:05.000Z",
+  "isFixture": true
+}
+

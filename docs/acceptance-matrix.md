@@ -45,7 +45,26 @@ Every platform requirement across SentinelOps is tracked in this matrix and clas
 
 ---
 
-## 3. Profile Coverage Status
+## 3. Architecture & Service Boundaries Milestone: Acceptance Ledger
+
+| Req ID | Requirement Description | Spec Clause | Owner | Implementation Artifact | Verification Command / Check | Status | Evidence Ref |
+|---|---|---|---|---|---|---|---|
+| **REQ-ARC-001** | NestJS Domain Module Boundaries & Separation | Spec §7, §8 | Sai Krishnaa | [`docs/architecture/backend-architecture.md`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/docs/architecture/backend-architecture.md) | `node --test tests/architecture-verification.test.mjs` (Suite 1) | **PASS — automated** | EV-003 / Pending PR |
+| **REQ-ARC-002** | System Topology & Architectural Data Flow Specification | Spec §4, §7 | Sai Krishnaa | [`docs/architecture/backend-architecture.md`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/docs/architecture/backend-architecture.md) | Architecture topology audit in verification suite | **PASS — automated** | EV-003 / Pending PR |
+| **REQ-ARC-003** | Controller-Service-Repository Pattern & RFC 7807 Error Envelope | Spec §8.4, §9 | Sai Krishnaa | [`docs/architecture/backend-architecture.md`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/docs/architecture/backend-architecture.md) | Layering and error model validation in verification suite | **PASS — automated** | EV-003 / Pending PR |
+| **REQ-ARC-004** | ADR-001: PostgreSQL Authoritative Store Invariant | Spec §7, §28 | Sai Krishnaa | [`docs/adr/ADR-001-postgres-authoritative-store.md`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/docs/adr/ADR-001-postgres-authoritative-store.md) | `node --test tests/architecture-verification.test.mjs` (Suite 2) | **PASS — automated** | EV-003 / Pending PR |
+| **REQ-ARC-005** | ADR-002: PostgreSQL Durable Job Queue (`SKIP LOCKED`, Zero BullMQ) | Spec §7, §28 | Sai Krishnaa | [`docs/adr/ADR-002-postgres-durable-job-queue.md`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/docs/adr/ADR-002-postgres-durable-job-queue.md) | `node --test tests/architecture-verification.test.mjs` (Suite 2) | **PASS — automated** | EV-003 / Pending PR |
+| **REQ-ARC-006** | ADR-003: Redis Ephemeral Cache & Sliding-Window Rate Limiting | Spec §7, §28 | Sai Krishnaa | [`docs/adr/ADR-003-redis-ephemeral-cache-and-rate-limiting.md`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/docs/adr/ADR-003-redis-ephemeral-cache-and-rate-limiting.md) | `node --test tests/architecture-verification.test.mjs` (Suite 2) | **PASS — automated** | EV-003 / Pending PR |
+| **REQ-ARC-007** | ADR-004: Bounded LangGraph Investigation Engine Guardrails | Spec §7, §28 | Sai Krishnaa | [`docs/adr/ADR-004-bounded-langgraph-investigation-engine.md`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/docs/adr/ADR-004-bounded-langgraph-investigation-engine.md) | `node --test tests/architecture-verification.test.mjs` (Suite 2) | **PASS — automated** | EV-003 / Pending PR |
+| **REQ-ARC-008** | ADR-005: Triple Execution Profiles (Profile H Hosted, Profile L Local, Profile E EC2) | Spec §4, §24 | Sai Krishnaa | [`docs/adr/ADR-005-execution-profiles-h-l-e.md`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/docs/adr/ADR-005-execution-profiles-h-l-e.md) | `node --test tests/architecture-verification.test.mjs` (Suite 2) | **PASS — automated** | EV-003 / Pending PR |
+| **REQ-ARC-009** | ADR-006: Simulated-Only Remediation Engine & Dry-Run Guardrails | Spec §10, §28 | Sai Krishnaa | [`docs/adr/ADR-006-simulated-only-remediation-engine.md`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/docs/adr/ADR-006-simulated-only-remediation-engine.md) | `node --test tests/architecture-verification.test.mjs` (Suite 2) | **PASS — automated** | EV-003 / Pending PR |
+| **REQ-ARC-010** | Shared Job, Telemetry, and Audit Contracts | Spec §8, §9 | Sai Krishnaa | [`packages/contracts/src/`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/packages/contracts/src) | `node --test tests/architecture-verification.test.mjs` (Suite 3) | **PASS — automated** | EV-003 / Pending PR |
+| **REQ-ARC-011** | Appendix Q.3 Invariant Fixtures for Jobs & Audit Logs | Spec App. Q.3 | Sai Krishnaa | [`packages/contracts/fixtures/`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/packages/contracts/fixtures) | `node --test tests/architecture-verification.test.mjs` (Suite 3) | **PASS — automated** | EV-003 / Pending PR |
+| **REQ-ARC-012** | Automated Architecture Verification Suite & Zero Secrets Audit | Spec §15, §28 | Sai Krishnaa | [`tests/architecture-verification.test.mjs`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/tests/architecture-verification.test.mjs) | `node --test tests/architecture-verification.test.mjs` (Suite 4) | **PASS — automated** | EV-003 / Pending PR |
+
+---
+
+## 4. Profile Coverage Status
 
 - **Profile H (Hosted Public Portfolio):**
   - Architecture: Vercel (Frontend) + Render (API, `WORKER_ENABLED=false`) + Supabase (Postgres) + Upstash (Redis).
@@ -56,4 +75,3 @@ Every platform requirement across SentinelOps is tracked in this matrix and clas
   - Queue Decision: Frozen to transactional `background_jobs` table (no BullMQ).
 - **Profile E (Optional Time-Boxed EC2 Proof):**
   - Architecture: Owner-controlled temporary AWS instance with immediate teardown policy.
-
