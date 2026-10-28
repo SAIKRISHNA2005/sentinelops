@@ -79,6 +79,7 @@ postgres-data/
 redis-data/
 loki-data/
 prometheus-data/
+.docker/
 
 # ------------------------------------------------------------------------------
 # 7. Infrastructure as Code (Terraform & Kubernetes)

@@ -121,7 +121,23 @@ Every platform requirement across SentinelOps is tracked in this matrix and clas
 
 ---
 
-## 7. Profile Coverage Status
+## 7. Local Compose Harness & Service Containers Milestone: Acceptance Ledger
+
+| Req ID | Requirement Description | Spec Clause | Owner | Implementation Artifact | Verification Command / Check | Status | Evidence Ref |
+|---|---|---|---|---|---|---|---|
+| **REQ-CMP-001** | Multi-Stage NestJS API Dockerfile with Non-Root Security Context | Spec §7, §8, §28 | Sai Krishnaa | [`services/api/Dockerfile`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/Dockerfile) | `node --test tests/container-infrastructure-verification.test.mjs` (Suite 1) | **PASS — automated** | EV-007 / PR #7 |
+| **REQ-CMP-002** | Multi-Stage PostgreSQL Durable Worker Dockerfile (Non-Root) | Spec §7, §28, ADR-002 | Sai Krishnaa | [`services/worker/Dockerfile`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/worker/Dockerfile) | `node --test tests/container-infrastructure-verification.test.mjs` (Suite 1) | **PASS — automated** | EV-007 / PR #7 |
+| **REQ-CMP-003** | PostgreSQL 16 Alpine Service Container with Migration Mount & Healthcheck | Spec §7, §28, ADR-001 | Sai Krishnaa | [`docker-compose.yml`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/docker-compose.yml) | `node --test tests/container-infrastructure-verification.test.mjs` (Suite 2) | **PASS — automated** | EV-007 / PR #7 |
+| **REQ-CMP-004** | Redis 7 Alpine Service Container with AOF Persistence & Healthcheck | Spec §7, §28, ADR-003 | Sai Krishnaa | [`docker-compose.yml`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/docker-compose.yml) | `node --test tests/container-infrastructure-verification.test.mjs` (Suite 2) | **PASS — automated** | EV-007 / PR #7 |
+| **REQ-CMP-005** | Profile L Docker Compose Topology & Isolated Bridge Network (`sentinelops-net`) | Spec §4, §24, ADR-005 | Sai Krishnaa | [`docker-compose.yml`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/docker-compose.yml) | `node --test tests/container-infrastructure-verification.test.mjs` (Suite 2) | **PASS — automated** | EV-007 / PR #7 |
+| **REQ-CMP-006** | PostgreSQL Durable Job Queue Worker Process (`SKIP LOCKED`, Zero BullMQ) | Spec §7, §28, ADR-002 | Sai Krishnaa | [`services/worker/src/worker.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/worker/src/worker.service.ts) | `node --test tests/container-infrastructure-verification.test.mjs` (Suite 3) | **PASS — automated** | EV-007 / PR #7 |
+| **REQ-CMP-007** | Worker Signal Handling & Graceful Shutdown (SIGTERM/SIGINT) | Spec §28, Profile L | Sai Krishnaa | [`services/worker/src/main.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/worker/src/main.ts) | `node --test tests/container-infrastructure-verification.test.mjs` (Suite 3) | **PASS — automated** | EV-007 / PR #7 |
+| **REQ-CMP-008** | Worker Execution Profiles Adaptation (`WORKER_ENABLED` flag) | Spec §4, §24, ADR-005 | Sai Krishnaa | [`services/worker/src/worker.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/worker/src/worker.service.ts) | `node --test tests/container-infrastructure-verification.test.mjs` (Suite 3) | **PASS — automated** | EV-007 / PR #7 |
+| **REQ-CMP-009** | Automated Container Infrastructure Verification Suite & Zero Secrets Audit | Spec §15, §24 | Sai Krishnaa | [`tests/container-infrastructure-verification.test.mjs`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/tests/container-infrastructure-verification.test.mjs) | `node --test tests/container-infrastructure-verification.test.mjs` (Suite 5) | **PASS — automated** | EV-007 / PR #7 |
+
+---
+
+## 8. Profile Coverage Status
 
 - **Profile H (Hosted Public Portfolio):**
   - Architecture: Vercel (Frontend) + Render (API, `WORKER_ENABLED=false`) + Supabase (Postgres) + Upstash (Redis).

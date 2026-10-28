@@ -1,0 +1,128 @@
+# ==============================================================================
+# SentinelOps Local Compose Topology (Profile L — Complete Local Product)
+# Traceability: Spec §4, §7, §24, §28, ADR-001, ADR-002, ADR-003, ADR-005
+# Authors: Sai Krishnaa (Backend & Platform Lead)
+# ==============================================================================
+
+name: sentinelops
+
+services:
+  # ----------------------------------------------------------------------------
+  # 1. Authoritative Datastore: PostgreSQL 16
+  # "Postgres is Truth" (ADR-001), Durable Queue Store (ADR-002)
+  # ----------------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: sentinelops-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sentinelops
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "${DATABASE_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d sentinelops"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sentinelops-net
+
+  # ----------------------------------------------------------------------------
+  # 2. Ephemeral Cache & Rate Limiting: Redis 7
+  # Non-authoritative cache (ADR-003)
+  # ----------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: sentinelops-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - sentinelops-net
+
+  # ----------------------------------------------------------------------------
+  # 3. Core Backend: NestJS API Gateway
+  # REST API, RFC 7807 problem details, optimistic concurrency (Spec §8)
+  # ----------------------------------------------------------------------------
+  api:
+    container_name: sentinelops-api
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3001}:3001"
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      DEMO_EXECUTION_PROFILE: local_compose
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-postgres}@postgres:5432/sentinelops
+      REDIS_URL: redis://redis:6379
+      REMEDIATION_EXECUTION_MODE: simulate
+      CORS_ALLOWED_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3001/health/liveness"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - sentinelops-net
+
+  # ----------------------------------------------------------------------------
+  # 4. Background Job Worker: PostgreSQL Durable Queue Worker
+  # FOR UPDATE SKIP LOCKED job processor, Zero BullMQ (ADR-002)
+  # ----------------------------------------------------------------------------
+  worker:
+    container_name: sentinelops-worker
+    build:
+      context: .
+      dockerfile: services/worker/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DEMO_EXECUTION_PROFILE: local_compose
+      WORKER_ENABLED: "true"
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-postgres}@postgres:5432/sentinelops
+      REDIS_URL: redis://redis:6379
+      REMEDIATION_EXECUTION_MODE: simulate
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - sentinelops-net
+
+# ------------------------------------------------------------------------------
+# Isolated Internal Bridge Network & Persistent Volumes
+# ------------------------------------------------------------------------------
+networks:
+  sentinelops-net:
+    driver: bridge
+    name: sentinelops-net
+
+volumes:
+  postgres_data:
+    name: sentinelops_postgres_data
+  redis_data:
+    name: sentinelops_redis_data
+
