@@ -12,7 +12,10 @@
   - **Sai Krishnaa (Backend/Platform):** Verified & Merged to `main` (`feature/repository-governance/sai`, PR #1)
   - **Shylesh Kumar (Frontend/Product):** Verified & Merged to `main` (`feature/product-journey/shylesh`, PR #2)
   - **Joint Gate:** Reciprocal reviews approved; squashed and integrated into `main`.
-- [ ] **Milestone 01:** Requirements, Architecture, ADRs & Harness Files — *Not Started*
+- [x] **Milestone 01 (Architecture & Service Boundaries):** Requirements, Architecture, ADRs & Contracts — **COMPLETE & MERGED**
+  - **Sai Krishnaa (Backend/Platform):** Verified & Merged to `main` (`feature/backend-architecture/sai`, PR #3)
+  - **Shylesh Kumar (Frontend/Product):** Verified & Merged to `main` (`feature/frontend-architecture/shylesh`, PR #4)
+  - **Joint Gate:** Reciprocal reviews approved; squashed and integrated into `main`.
 - [ ] **Milestone 02:** Backend & Frontend Application Skeletons — *Not Started*
 - [ ] **Milestone 03:** Docker Compose & Local Service Harness — *Not Started*
 - [ ] **Milestone 04:** Database Migrations, RLS & Authentication — *Not Started*
@@ -34,32 +37,36 @@
 
 ---
 
-## 2. Completed Milestone: Foundation (Setup, Governance & Architecture)
+## 2. Completed Milestones
 
+### Milestone 00: Foundation (Setup, Governance & Architecture)
 - **Sai Krishnaa (Backend & Platform):**
   - Implementation Branch: `feature/repository-governance/sai` (Merged via PR #1)
-  - Root `.gitignore` configured to enforce Spec §24.2 rules and keep canonical reference docs private locally.
-  - Root `.env.example` master template configured with dummy placeholders (zero secrets).
-  - Root `SECURITY.md` defining vulnerability reporting and emergency leak response.
-  - Root `AGENTS.md` specifying repository layout, architecture rules, and AI safety boundaries.
-  - `docs/governance/team-agreement.md` defining the ownership matrix, scope boundaries, and review rules.
-  - `docs/governance/repository-governance.md` defining branch strategy (`/sai`, `/shylesh`) and Conventional Commits.
-  - `docs/governance/cloud-eligibility-and-cost-policy.md` auditing 2026 provider limits and $0 budget ceiling.
-  - `docs/governance/secret-management-policy.md` defining password vault and key inventory template (§24.15).
-  - `@sentinelops/contracts` (`packages/contracts`) with typed TypeScript contracts and JSON fixtures.
-  - `docs/contracts/api-contracts.md` integration guide for frontend consumption.
-  - `docs/team/governance-and-contracts-handoff.md` integration and coordination handoff.
-  - Automated verification suite `tests/governance-verification.test.mjs` (5 suites passed).
-
+  - Root `.gitignore`, `.env.example`, `SECURITY.md`, `AGENTS.md`.
+  - `docs/governance/team-agreement.md`, `docs/governance/repository-governance.md`, `docs/governance/cloud-eligibility-and-cost-policy.md`, `docs/governance/secret-management-policy.md`.
+  - Shared `@sentinelops/contracts` (`packages/contracts`) with typed TypeScript contracts and JSON fixtures.
+  - Verification Suite: `tests/governance-verification.test.mjs` (5 suites passed).
 - **Shylesh Kumar (Frontend & Product):**
   - Implementation Branch: `feature/product-journey/shylesh` (Merged via PR #2)
-  - `docs/product/product-journey.md` defining Taylor, Alex, Jordan personas, 6-stage incident lifecycle, Render cold-start resilience, and deterministic AI fallback UX.
-  - `docs/product/demo-storyboard.md` defining operations-console dark mode design system (Zinc, JetBrains Mono, Inter), global shell, wireflows for all 10 screens, and WCAG 2.1 AA token ratios.
-  - `docs/product/evidence-inventory.md` establishing master evidence ledger (EV-001 through EV-011) and comprehensive storyboards for Video A and Video B.
-  - `docs/product/acceptance-checklist.md` establishing frontend acceptance criteria covering Spec §10 (Screens 1–10), Spec §25.3 (Playwright E2E journeys A–J), Spec §31, WCAG AA, and desktop bounds.
-  - `docs/team/governance-and-contracts-handoff.md` updated with completed frontend deliverables, review checklist, and reciprocal gate status.
-  - `proof/manifest.json` updated with evidence files and automated verification records.
-  - Automated verification suite `tests/product-specification.test.mjs` (13 tests across 4 suites passed).
+  - `docs/product/product-journey.md`, `docs/product/demo-storyboard.md`, `docs/product/evidence-inventory.md`, `docs/product/acceptance-checklist.md`.
+  - Verification Suite: `tests/product-specification.test.mjs` (13 tests across 4 suites passed).
+
+### Milestone 01: Architecture & Service Boundaries (Requirements, ADRs & Contracts)
+- **Sai Krishnaa (Backend & Platform):**
+  - Implementation Branch: `feature/backend-architecture/sai` (Merged via PR #3)
+  - `docs/architecture/backend-architecture.md`: NestJS domain module boundaries (9 modules), topology Mermaid diagram, Controller-Service-Repository pattern, RFC 7807 error format.
+  - Architectural Decision Records: `ADR-001` (Postgres truth), `ADR-002` (Postgres durable queue with `SKIP LOCKED`, zero BullMQ), `ADR-003` (Redis cache & rate limiting), `ADR-004` (Bounded LangGraph engine), `ADR-005` (Profiles H/L/E), `ADR-006` (Simulated-only remediation locked).
+  - Decision registry index: `docs/adr/README.md`.
+  - `@sentinelops/contracts` expansion: `jobs.ts`, `telemetry.ts`, `audit.ts`, re-exported via `index.ts`.
+  - Invariant fixtures: `job-investigation.fixture.json`, `audit-log-remediation.fixture.json`.
+  - Handoff guide: `docs/team/architecture-and-contracts-handoff.md`.
+  - Verification Suite: `tests/architecture-verification.test.mjs` (17 tests across 4 suites passed).
+- **Shylesh Kumar (Frontend & Product):**
+  - Implementation Branch: `feature/frontend-architecture/shylesh` (Merged via PR #4)
+  - `docs/architecture/frontend-architecture.md`: Next.js 15+ App Router UX architecture, Server vs. Client component boundaries, 10-screen component map, design system tokens, WCAG 2.1 AA contrast verification, Render cold-start radar indicator.
+  - Master Acceptance Ledger: Updated `docs/acceptance-matrix.md` with `REQ-ARC-001` to `REQ-ARC-012` and `REQ-FE-001` to `REQ-FE-012`.
+  - Handoff guide: `docs/team/frontend-architecture-handoff.md`.
+  - Verification Suite: `tests/frontend-architecture-verification.test.mjs` (13 tests across 5 suites passed).
 
 ---
 
@@ -72,4 +79,4 @@
 5. **Public Viewer Boundary:** Public demo users are restricted to read-only Viewer access and pre-seeded synthetic fixtures. Public users cannot approve remediation or execute jobs.
 6. **Zero Secrets in Repository:** Strict pre-commit and automated test scan enforcement preventing any real credentials or tokens from being committed.
 7. **Mandatory Scope Non-Interference Rule:** Teammate 1 (Sai Krishnaa) shall NOT touch Teammate 2 (Shylesh Kumar)'s work, and Teammate 2 (Shylesh Kumar) shall NOT touch Teammate 1 (Sai Krishnaa)'s work. Scope boundaries and named branch suffixes (`/sai` and `/shylesh`) are strictly binding.
-8. **Truthful Verification Status:** Foundation milestone verifies static contracts and accessibility tokens. Live Next.js contract fetching and browser axe audits are truthfully classified as PENDING RUNTIME for subsequent implementation milestones.
+8. **Truthful Verification Status:** Foundation and Architecture milestones verify static contracts, ADR invariants, and token ratios. Live application compilation and browser testing are scheduled for runtime application milestones.

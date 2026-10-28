@@ -2,7 +2,7 @@
   "$schema": "./schema/manifest.schema.json",
   "project": "sentinelops",
   "version": "0.1.0-alpha.0",
-  "lastUpdated": "2026-10-28T16:15:00.000Z",
+  "lastUpdated": "2026-10-28T17:55:00.000Z",
   "milestones": {
     "foundation": {
       "name": "Repository Setup, Governance & Architecture Specification",
@@ -48,6 +48,57 @@
           "docs/product/acceptance-checklist.md",
           "docs/team/governance-and-contracts-handoff.md",
           "tests/product-specification.test.mjs"
+        ]
+      }
+    },
+    "architecture": {
+      "name": "Requirements, Architecture, ADRs & Harness Files",
+      "status": "COMPLETE",
+      "sai": {
+        "author": "Sai Krishnaa",
+        "role": "Backend & Platform Lead",
+        "workstream": "backend-architecture",
+        "branch": "feature/backend-architecture/sai",
+        "verifiedCommands": [
+          "node --test tests/architecture-verification.test.mjs"
+        ],
+        "testResult": "PASS — automated",
+        "prNumber": 3,
+        "prStatus": "MERGED",
+        "evidenceFiles": [
+          "docs/architecture/backend-architecture.md",
+          "docs/adr/ADR-001-postgres-authoritative-store.md",
+          "docs/adr/ADR-002-postgres-durable-job-queue.md",
+          "docs/adr/ADR-003-redis-ephemeral-cache-and-rate-limiting.md",
+          "docs/adr/ADR-004-bounded-langgraph-investigation-engine.md",
+          "docs/adr/ADR-005-execution-profiles-h-l-e.md",
+          "docs/adr/ADR-006-simulated-only-remediation-engine.md",
+          "docs/adr/README.md",
+          "packages/contracts/src/jobs.ts",
+          "packages/contracts/src/telemetry.ts",
+          "packages/contracts/src/audit.ts",
+          "packages/contracts/fixtures/job-investigation.fixture.json",
+          "packages/contracts/fixtures/audit-log-remediation.fixture.json",
+          "docs/team/architecture-and-contracts-handoff.md",
+          "tests/architecture-verification.test.mjs"
+        ]
+      },
+      "shylesh": {
+        "author": "Shylesh Kumar",
+        "role": "Frontend & Product Lead",
+        "workstream": "frontend-architecture",
+        "branch": "feature/frontend-architecture/shylesh",
+        "verifiedCommands": [
+          "node --test tests/frontend-architecture-verification.test.mjs"
+        ],
+        "testResult": "PASS — automated",
+        "prNumber": 4,
+        "prStatus": "MERGED",
+        "evidenceFiles": [
+          "docs/architecture/frontend-architecture.md",
+          "docs/team/frontend-architecture-handoff.md",
+          "docs/acceptance-matrix.md",
+          "tests/frontend-architecture-verification.test.mjs"
         ]
       }
     }
