@@ -1,0 +1,25 @@
+{
+  "id": "a8098c1a-f86e-41da-ad1a-00112444be1e",
+  "incidentNumber": "INC-0001",
+  "title": "High HTTP 500 error rate in checkout-service following v1.4.2 deployment",
+  "severity": "critical",
+  "status": "investigating",
+  "environment": "production",
+  "serviceId": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+  "serviceName": "checkout-service",
+  "version": 1,
+  "isFixture": true,
+  "detectedAt": "2026-10-28T12:05:00.000Z",
+  "updatedAt": "2026-10-28T12:06:30.000Z",
+  "summary": "Sudden spike in checkout payment processing failures and database connection timeouts after release commit 9f8e7d6.",
+  "rootCauseHypothesis": "Database pool size misconfiguration in deployment manifest under heavy checkout traffic.",
+  "affectedComponents": [
+    "checkout-service",
+    "payment-gateway-adapter",
+    "postgres-cluster"
+  ],
+  "evidenceIds": [
+    "c4a1b2c3-d4e5-4f6a-8b9c-0d1e2f3a4b5c",
+    "d5b2c3d4-e5f6-4a7b-9c0d-1e2f3a4b5c6d"
+  ]
+}

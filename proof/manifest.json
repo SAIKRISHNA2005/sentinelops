@@ -1,0 +1,39 @@
+{
+  "$schema": "./schema/manifest.schema.json",
+  "project": "sentinelops",
+  "version": "0.1.0-alpha.0",
+  "lastUpdated": "2026-10-28T12:00:00.000Z",
+  "phases": {
+    "00": {
+      "name": "Pre-work, Repository Setup & Governance",
+      "status": "IN_PROGRESS",
+      "tm1": {
+        "author": "Sai Krishnaa",
+        "workstream": "repository-governance",
+        "branch": "feature/repository-governance/tm1",
+        "verifiedCommands": [
+          "node tests/phase-00-verification.test.mjs"
+        ],
+        "testResult": "PASS — automated",
+        "evidenceFiles": [
+          "AGENTS.md",
+          "STATUS.md",
+          "README.md",
+          "docs/governance/team-agreement.md",
+          "docs/governance/repository-governance.md",
+          "docs/governance/cloud-eligibility-and-cost-policy.md",
+          "docs/governance/secret-management-policy.md",
+          "docs/team/phase-00-handoff.md",
+          "packages/contracts/fixtures/incident-bad-deployment.fixture.json"
+        ]
+      },
+      "tm2": {
+        "author": "Shylesh Kumar",
+        "workstream": "product-journey",
+        "branch": "feature/product-journey/tm2",
+        "status": "PENDING"
+      }
+    }
+  }
+}
+

@@ -1,0 +1,27 @@
+{
+  "status": "ok",
+  "profile": "hosted_fixture",
+  "version": "0.1.0-alpha.0",
+  "timestamp": "2026-10-28T12:00:00.000Z",
+  "workerEnabled": false,
+  "components": {
+    "database": {
+      "status": "up",
+      "latencyMs": 14,
+      "message": "Connected to Supabase PostgreSQL pooler"
+    },
+    "redis": {
+      "status": "up",
+      "latencyMs": 28,
+      "metadata": {
+        "mode": "upstash",
+        "quotaStatus": "within_free_allowance"
+      }
+    },
+    "aiProvider": {
+      "status": "ready",
+      "message": "Deterministic investigation fallback active"
+    }
+  }
+}
+

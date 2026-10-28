@@ -1,0 +1,9 @@
+{
+  "statusCode": 409,
+  "error": "Conflict",
+  "code": "VERSION_CONFLICT",
+  "message": "Incident record has been modified by another process. Current version is 2, but provided version was 1.",
+  "timestamp": "2026-10-28T12:10:00.000Z",
+  "path": "/api/v1/incidents/a8098c1a-f86e-41da-ad1a-00112444be1e",
+  "correlationId": "f7d2e1c0-b5a4-49c8-9e1d-3b2a1f0e9d8c"
+}
