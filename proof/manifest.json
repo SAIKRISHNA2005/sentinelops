@@ -2,11 +2,11 @@
   "$schema": "./schema/manifest.schema.json",
   "project": "sentinelops",
   "version": "0.1.0-alpha.0",
-  "lastUpdated": "2026-10-28T12:00:00.000Z",
+  "lastUpdated": "2026-10-28T15:30:00.000Z",
   "phases": {
     "00": {
       "name": "Pre-work, Repository Setup & Governance",
-      "status": "IN_PROGRESS",
+      "status": "READY_FOR_REVIEW",
       "tm1": {
         "author": "Sai Krishnaa",
         "workstream": "repository-governance",
@@ -15,6 +15,8 @@
           "node tests/phase-00-verification.test.mjs"
         ],
         "testResult": "PASS — automated",
+        "prNumber": 1,
+        "prStatus": "MERGED",
         "evidenceFiles": [
           "AGENTS.md",
           "STATUS.md",
@@ -30,10 +32,21 @@
       "tm2": {
         "author": "Shylesh Kumar",
         "workstream": "product-journey",
-        "branch": "feature/product-journey/tm2",
-        "status": "PENDING"
+        "branch": "feature/product-journey/shylesh",
+        "verifiedCommands": [
+          "node --test tests/phase-00-frontend-verification.test.mjs"
+        ],
+        "testResult": "PASS — automated",
+        "status": "READY_FOR_PR",
+        "evidenceFiles": [
+          "docs/product/product-journey.md",
+          "docs/product/demo-storyboard.md",
+          "docs/product/evidence-inventory.md",
+          "docs/product/acceptance-checklist.md",
+          "docs/team/phase-00-handoff.md",
+          "tests/phase-00-frontend-verification.test.mjs"
+        ]
       }
     }
   }
 }
-

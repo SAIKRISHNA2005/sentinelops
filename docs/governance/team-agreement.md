@@ -17,6 +17,13 @@ SentinelOps is developed as a genuine two-member engineering collaboration:
 
 Both members contribute verified code, tests, documentation, and reciprocal code reviews throughout the 20 phases.
 
+### 1.1 Mandatory Scope Non-Interference Rule
+> [!CRITICAL]
+> **Teammate 1 (Sai Krishnaa) shall NOT touch Teammate 2 (Shylesh Kumar)'s work, and Teammate 2 (Shylesh Kumar) shall NOT touch Teammate 1 (Sai Krishnaa)'s work.**
+> - Sai Krishnaa strictly owns backend API, database, worker, cloud infrastructure, and security tooling. Shylesh Kumar must not modify these components.
+> - Shylesh Kumar strictly owns frontend application, UI/UX components, design system, accessibility, user journeys, and Playwright E2E tests. Sai Krishnaa must not modify these components.
+> - Shared files (`docs/team/phase-NN-handoff.md`, `STATUS.md`, `proof/manifest.json`) are updated only in designated teammate sections or through reviewed PRs.
+
 ---
 
 ## 2. Locked 20-Phase Ownership Matrix
@@ -49,19 +56,19 @@ Both members contribute verified code, tests, documentation, and reciprocal code
 ## 3. Collaboration & Code Review Protocol
 
 1. **Independent Implementation Branches:**  
-   - Format: `feature/<workstream-name>/tm1` and `feature/<workstream-name>/tm2`.
+   - Format: `feature/<workstream-name>/sai` (for Sai Krishnaa) and `feature/<workstream-name>/shylesh` (for Shylesh Kumar).
    - Never branch directly from unmerged peer branches unless explicit contract integration requires it.
 2. **Contract-First Dependency Order:**  
-   - TM1 defines and updates typed schemas (`packages/contracts`) and test fixtures first.
-   - TM2 reviews the contract PR and builds frontend components against typed fixtures.
+   - Sai Krishnaa defines and updates typed schemas (`packages/contracts`) and test fixtures first.
+   - Shylesh Kumar reviews the contract PR and builds frontend components against typed fixtures.
 3. **Reciprocal Code Review:**  
-   - TM1 must submit PRs to TM2 for review.
-   - TM2 must submit PRs to TM1 for review.
-   - **Self-approvals are prohibited.**
+   - Sai Krishnaa must submit PRs to Shylesh Kumar for review.
+   - Shylesh Kumar must submit PRs to Sai Krishnaa for review.
+   - **Self-approvals and automated rubber-stamps are prohibited.**
    - Reviewers must check: functional correctness, contract compatibility, security boundaries, test execution evidence, and repository hygiene.
 4. **Designated Integrator Policy:**  
-   - Avoid simultaneous conflicting edits on shared files (`docs/acceptance-matrix.md`, `STATUS.md`, `proof/manifest.json`, lockfiles).
-   - TM1 serves as integrator for API/schema/database changes; TM2 serves as integrator for UX/shared styling changes.
+   - Avoid simultaneous conflicting edits on shared files (`STATUS.md`, `proof/manifest.json`, lockfiles).
+   - Sai Krishnaa serves as integrator for API/schema/database changes; Shylesh Kumar serves as integrator for UX/shared styling changes.
    - Follow-up integration PRs reconcile shared matrices after individual feature PRs merge.
 
 ---
@@ -76,4 +83,3 @@ Both members contribute verified code, tests, documentation, and reciprocal code
   - `BLOCKED`: Dependency or credential missing.
   - `NOT RUN`: Check has not been executed (acceptable for optional modules; never disguised as PASS).
 - **Prohibition on Manufactured History:** No fake commit splitting, bot impersonation, or manufactured review comments.
-
