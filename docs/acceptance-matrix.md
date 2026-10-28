@@ -83,7 +83,26 @@ Every platform requirement across SentinelOps is tracked in this matrix and clas
 
 ---
 
-## 5. Profile Coverage Status
+## 5. Backend API Skeleton & Database Tooling Milestone: Acceptance Ledger
+
+| Req ID | Requirement Description | Spec Clause | Owner | Implementation Artifact | Verification Command / Check | Status | Evidence Ref |
+|---|---|---|---|---|---|---|---|
+| **REQ-API-001** | NestJS Modular API Architecture & Server Factory | Spec §7, §8 | Sai Krishnaa | [`services/api/src/`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/) | `node --test tests/backend-api-verification.test.mjs` (Suite 1) | **PASS — automated** | EV-005 / Pending PR |
+| **REQ-API-002** | RFC 7807 Problem Details Global Exception Filter | Spec §8.4, §9 | Sai Krishnaa | [`services/api/src/common/filters/problem-details-exception.filter.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/common/filters/problem-details-exception.filter.ts) | `node --test tests/backend-api-verification.test.mjs` (Suite 3) | **PASS — automated** | EV-005 / Pending PR |
+| **REQ-API-003** | RBAC Role Guard & Public Viewer Security Restriction | Spec §24.2, §25.3 | Sai Krishnaa | [`services/api/src/common/guards/roles.guard.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/common/guards/roles.guard.ts) | `node --test tests/backend-api-verification.test.mjs` (Suite 5) | **PASS — automated** | EV-005 / Pending PR |
+| **REQ-API-004** | Health, Ping & Liveness Diagnostic Probes | Spec §4, §20 | Sai Krishnaa | [`services/api/src/health/`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/health/) | `node --test tests/backend-api-verification.test.mjs` (Suite 1) | **PASS — automated** | EV-005 / Pending PR |
+| **REQ-API-005** | Incidents REST Service & DTO Invariant Validation | Spec §6, §8 | Sai Krishnaa | [`services/api/src/incidents/`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/incidents/) | `node --test tests/backend-api-verification.test.mjs` (Suite 4) | **PASS — automated** | EV-005 / Pending PR |
+| **REQ-API-006** | Optimistic Concurrency Control (Version Check & 409 Conflict) | Spec §8.4, App. Q.3 | Sai Krishnaa | [`services/api/src/incidents/incidents.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/incidents/incidents.service.ts) | `node --test tests/backend-api-verification.test.mjs` (Suite 4) | **PASS — automated** | EV-005 / Pending PR |
+| **REQ-API-007** | Soft Delete Invariant & `archived_at` Timestamp Enforcement | Spec §8.1, App. Q.3 | Sai Krishnaa | [`services/api/src/incidents/incidents.repository.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/incidents/incidents.repository.ts) | `node --test tests/backend-api-verification.test.mjs` (Suite 4) | **PASS — automated** | EV-005 / Pending PR |
+| **REQ-API-008** | Background Jobs Queue API & Enqueue Validation | Spec §7, ADR-002 | Sai Krishnaa | [`services/api/src/jobs/`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/jobs/) | `node --test tests/backend-api-verification.test.mjs` (Suite 1) | **PASS — automated** | EV-005 / Pending PR |
+| **REQ-API-009** | Monitored Services Catalog API | Spec §6, §8 | Sai Krishnaa | [`services/api/src/services-catalog/`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/services-catalog/) | `node --test tests/backend-api-verification.test.mjs` (Suite 1) | **PASS — automated** | EV-005 / Pending PR |
+| **REQ-API-010** | Security Audit Log Ledger API | Spec §28.3, ADR-001 | Sai Krishnaa | [`services/api/src/audit/`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/audit/) | `node --test tests/backend-api-verification.test.mjs` (Suite 1) | **PASS — automated** | EV-005 / Pending PR |
+| **REQ-API-011** | PostgreSQL Schema Migration & `incident_number_seq` | Spec §7, §8, §28 | Sai Krishnaa | [`database/migrations/001_initial_schema.sql`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/database/migrations/001_initial_schema.sql) | `node --test tests/backend-api-verification.test.mjs` (Suite 2) | **PASS — automated** | EV-005 / Pending PR |
+| **REQ-API-012** | Automated Backend API Verification Suite & Zero Secrets Scan | Spec §15, §24 | Sai Krishnaa | [`tests/backend-api-verification.test.mjs`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/tests/backend-api-verification.test.mjs) | `node --test tests/backend-api-verification.test.mjs` (Suite 5) | **PASS — automated** | EV-005 / Pending PR |
+
+---
+
+## 6. Profile Coverage Status
 
 - **Profile H (Hosted Public Portfolio):**
   - Architecture: Vercel (Frontend) + Render (API, `WORKER_ENABLED=false`) + Supabase (Postgres) + Upstash (Redis).

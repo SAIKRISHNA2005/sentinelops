@@ -1,0 +1,19 @@
+{
+  "name": "@sentinelops/api",
+  "version": "0.1.0",
+  "description": "NestJS backend API service for SentinelOps",
+  "type": "module",
+  "main": "./src/main.ts",
+  "scripts": {
+    "start": "node --experimental-strip-types src/main.ts",
+    "start:dev": "node --watch --experimental-strip-types src/main.ts",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@sentinelops/contracts": "workspace:*",
+    "@sentinelops/database": "workspace:*"
+  },
+  "author": "Sai Krishnaa <sai@sentinelops.dev>",
+  "license": "MIT"
+}
+
