@@ -1,0 +1,33 @@
+[
+  {
+    "id": "bad-deployment",
+    "title": "Bad Deployment — Checkout Service Latency & 500 Errors",
+    "description": "Simulates a misconfigured database connection pool in checkout service causing cascading request timeouts.",
+    "targetService": "checkout-service",
+    "severity": "critical",
+    "estimatedDurationSeconds": 15,
+    "isSimulatedOnly": true,
+    "tags": ["deployment", "database", "tier-1"]
+  },
+  {
+    "id": "memory-leak",
+    "title": "Progressive Memory Leak in Notification Worker",
+    "description": "Simulates an uncollected event listener leak causing OOM container restarts in notification worker.",
+    "targetService": "notification-worker",
+    "severity": "high",
+    "estimatedDurationSeconds": 20,
+    "isSimulatedOnly": true,
+    "tags": ["memory", "oom", "worker"]
+  },
+  {
+    "id": "third-party-outage",
+    "title": "Upstream Payment Gateway Timeout & Rate Limiting",
+    "description": "Simulates degraded 3rd-party gateway response times and validates graceful degraded checkout UX.",
+    "targetService": "payment-gateway",
+    "severity": "high",
+    "estimatedDurationSeconds": 10,
+    "isSimulatedOnly": true,
+    "tags": ["external", "timeout", "degradation"]
+  }
+]
+
