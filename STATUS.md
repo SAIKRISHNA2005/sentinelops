@@ -16,11 +16,13 @@
   - **Sai Krishnaa (Backend/Platform):** Verified & Merged to `main` (`feature/backend-architecture/sai`, PR #3)
   - **Shylesh Kumar (Frontend/Product):** Verified & Merged to `main` (`feature/frontend-architecture/shylesh`, PR #4)
   - **Joint Gate:** Reciprocal reviews approved; squashed and integrated into `main`.
-- [x] **Milestone 02 (Monorepo & Application Skeletons):** Backend NestJS API & Frontend Next.js 15 Foundations — **VERIFIED & READY TO MERGE**
+- [x] **Milestone 02 (Monorepo & Application Skeletons):** Backend NestJS API & Frontend Next.js 15 Foundations — **COMPLETE & MERGED**
   - **Sai Krishnaa (Backend/Platform):** Verified & Merged to `main` (`feature/backend-api/sai`, PR #5)
-  - **Shylesh Kumar (Frontend/Product):** Verified & Staged for PR #6 (`feature/frontend-foundation/shylesh`, PR #6)
+  - **Shylesh Kumar (Frontend/Product):** Verified & Merged to `main` (`feature/frontend-foundation/shylesh`, PR #6)
   - **Joint Gate:** Monorepo test harness passing with 74/74 tests across 24 suites.
-- [ ] **Milestone 03:** Docker Compose & Local Service Harness — *Not Started*
+- [ ] **Milestone 03 (Local Compose Harness & Service Containers):** Docker Compose & Local Service Harness — **IN PROGRESS**
+  - **Sai Krishnaa (Backend/Platform):** Verified & Staged for PR #7 (`feature/container-infrastructure/sai`, PR #7)
+  - **Shylesh Kumar (Frontend/Product):** Next.js Dockerfile, demo microservices & observability templates (Pending)
 - [ ] **Milestone 04:** Database Migrations, RLS & Authentication — *Not Started*
 - [ ] **Milestone 05:** Incident Lifecycle & Service Management API/UI — *Not Started*
 - [ ] **Milestone 06:** Telemetry Ingestion & GitHub App Webhook Integration — *Not Started*
@@ -87,6 +89,16 @@
   - Interactive views: root console layout (`layout.tsx`), dashboard (`page.tsx`), incident grid (`incidents/page.tsx`), and detail triage view (`incidents/[id]/page.tsx`).
   - Core components: `SeverityBadge`, `StatusBadge`, `FixturePill` (`[SYNTHETIC SCENARIO]`), `ColdStartRadar` (50s threshold), `ActionGateButton` (Viewer role restriction).
   - Verification Suite: `tests/frontend-foundation-verification.test.mjs` (13 tests passed).
+
+### Milestone 03: Local Compose Harness & Service Containers
+- **Sai Krishnaa (Backend & Platform):**
+  - Implementation Branch: `feature/container-infrastructure/sai` (Staged for PR #7)
+  - Multi-stage Dockerfiles: `services/api/Dockerfile` (NestJS API, non-root `USER node`, `/health/liveness` probe) and `services/worker/Dockerfile` (PostgreSQL durable worker, non-root `USER node`).
+  - Durable Worker Process (`services/worker/`): PostgreSQL transactional queue polling (`SKIP LOCKED`), zero BullMQ (ADR-002), SIGTERM/SIGINT graceful shutdown, and execution profile adaptation (`WORKER_ENABLED`).
+  - Docker Compose Topology (`docker-compose.yml`): Profile L multi-service orchestration for `postgres:16-alpine`, `redis:7-alpine`, `api`, and `worker` with healthchecks, persistent volumes (`postgres_data`, `redis_data`), and isolated bridge network (`sentinelops-net`).
+  - Verification Suite: `tests/container-infrastructure-verification.test.mjs` (14 tests passed).
+- **Shylesh Kumar (Frontend & Product):**
+  - Scope: Next.js frontend Dockerfile, synthetic demo service placeholders (`checkout`, `inventory`), and observability dashboard configurations (Pending TM2 prompt).
 
 ---
 
