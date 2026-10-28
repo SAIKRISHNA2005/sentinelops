@@ -1,7 +1,7 @@
 # SentinelOps — Engineering Evidence & Proof Inventory
 
 > **Author:** Shylesh Kumar (Frontend & Product Lead)  
-> **Status:** Phase 00 Deliverable  
+> **Status:** Foundation Specification  
 > **Owning Workstream:** `product-journey`  
 > **Traceability:** Spec §24, §25, Appendix N, v4.0 Proof Strategy  
 
@@ -21,7 +21,7 @@ SentinelOps treats verification evidence as a first-class engineering deliverabl
 
 | Evidence ID | Category | Deliverable Artifact | Owning Teammate | Verified Profile |
 |---|---|---|---|---|
-| **EV-001** | Test Evidence | Automated Phase 00 verification test report (5/5 suites passing) | Sai Krishnaa | Local / CI |
+| **EV-001** | Test Evidence | Automated governance verification test report (5/5 suites passing) | Sai Krishnaa | Local / CI |
 | **EV-002** | Test Evidence | Frontend contract conformance & schema compatibility test report | Shylesh Kumar | Local / CI |
 | **EV-003** | Visual Screenshot | Operations Overview screen with active `INC-0001` and metrics sparkline | Shylesh Kumar | Profile H / Hosted |
 | **EV-004** | Visual Screenshot | Incident Workspace with LangGraph investigation hypothesis & code citation | Shylesh Kumar | Profile H / Hosted |

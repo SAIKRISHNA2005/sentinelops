@@ -1,6 +1,6 @@
 # SentinelOps Engineering Proof Index
 
-> **Status:** Initialized in Phase 00  
+> **Status:** Initialized in Foundation Milestone  
 > **Last Updated:** 2026-10-28  
 > **Traceability:** Spec §24, §25, v4.0 Proof Preservation Strategy  
 

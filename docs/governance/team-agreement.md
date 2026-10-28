@@ -1,7 +1,7 @@
 # V5.0 Two-Member Team Execution Agreement & Governance
 
 > **Status:** Binding Contract  
-> **Owning Phase:** Phase 00 (Pre-work & Governance)  
+> **Milestone:** Foundation (Repository Setup & Governance)  
 > **Last Verified:** 2026-10-28  
 > **Traceability:** Spec §1–§5, Appendix O, v5.0 Team Contract  
 
@@ -15,22 +15,22 @@ SentinelOps is developed as a genuine two-member engineering collaboration:
 - **Team Member 2 (TM2) — Shylesh Kumar (Frontend & Product Lead):**  
   Owns Next.js web application, UI/UX design system, client component hierarchy, accessibility (WCAG AA), state management, frontend testing (Playwright E2E), demo scenario workflows, public portfolio presentation, and video walk-through storyboards.
 
-Both members contribute verified code, tests, documentation, and reciprocal code reviews throughout the 20 phases.
+Both members contribute verified code, tests, documentation, and reciprocal code reviews throughout the platform milestones.
 
 ### 1.1 Mandatory Scope Non-Interference Rule
 > [!CRITICAL]
 > **Teammate 1 (Sai Krishnaa) shall NOT touch Teammate 2 (Shylesh Kumar)'s work, and Teammate 2 (Shylesh Kumar) shall NOT touch Teammate 1 (Sai Krishnaa)'s work.**
 > - Sai Krishnaa strictly owns backend API, database, worker, cloud infrastructure, and security tooling. Shylesh Kumar must not modify these components.
 > - Shylesh Kumar strictly owns frontend application, UI/UX components, design system, accessibility, user journeys, and Playwright E2E tests. Sai Krishnaa must not modify these components.
-> - Shared files (`docs/team/phase-NN-handoff.md`, `STATUS.md`, `proof/manifest.json`) are updated only in designated teammate sections or through reviewed PRs.
+> - Shared files (`docs/team/governance-and-contracts-handoff.md`, `STATUS.md`, `proof/manifest.json`) are updated only in designated teammate sections or through reviewed PRs.
 
 ---
 
-## 2. Locked 20-Phase Ownership Matrix
+## 2. Locked Implementation Ownership Matrix
 
-| Phase | TM1: Backend / Platform Scope | TM2: Frontend / Product Scope | Shared Phase Gate |
+| Milestone | Sai Krishnaa (Backend / Platform Scope) | Shylesh Kumar (Frontend / Product Scope) | Shared Integration Gate |
 |---|---|---|---|
-| **00** | Team agreement, repo governance, cloud eligibility, cost & secret policy | Product journey, demo storyboard, evidence inventory, acceptance checklist | Approve matrix, invite collaborator, verify $0 spend |
+| **Foundation** | Team agreement, repo governance, cloud eligibility, cost & secret policy | Product journey, demo storyboard, evidence inventory, acceptance checklist | Approve matrix, invite collaborator, verify $0 spend |
 | **01** | Architecture, NestJS service boundaries, data/queue ADRs, backend acceptance IDs | Next.js UX architecture, component map, API contracts, frontend acceptance IDs | Jointly review ADRs and freeze interfaces before implementation |
 | **02** | NestJS API, shared DTO validation, database tooling, API tests | Next.js app skeleton, design system, typed API client, frontend tests | Agree DTO/schema ownership and verify workspace builds |
 | **03** | Postgres/Redis/API/worker Dockerfiles and local Compose services | Next.js Dockerfile, demo service fixtures, developer quickstart | Test Compose boot, collect separate resource reports |

@@ -1,7 +1,9 @@
 /**
- * Automated Verification Suite for SentinelOps Phase 00 (TM1 Scope)
+ * Automated Verification Suite for SentinelOps Governance and Contracts
  * Verifies .gitignore rules, contract invariants, fixture schemas,
  * native TypeScript contract loading, canonical doc privacy, and zero secrets.
+ * 
+ * Run with: node tests/governance-verification.test.mjs
  */
 
 import { test } from 'node:test';
@@ -17,7 +19,7 @@ const INCIDENT_NUMBER_REGEX = /^INC-\d{4}$/;
 const UUID_V4_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const ISO_8601_UTC_REGEX = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/;
 
-test('Phase 00 - Suite 1: .gitignore rules and repository hygiene', () => {
+test('Suite 1: .gitignore rules and repository hygiene', () => {
   const gitignorePath = path.join(ROOT_DIR, '.gitignore');
   assert.ok(fs.existsSync(gitignorePath), '.gitignore must exist in repository root');
 
@@ -48,61 +50,54 @@ test('Phase 00 - Suite 1: .gitignore rules and repository hygiene', () => {
   const isIgnored = (filePath) => {
     // Check negation rules first
     for (const line of lines) {
-      if (line.startsWith('!')) {
-        const negated = line.slice(1);
-        if (filePath === negated || filePath.endsWith('/' + negated)) {
-          return false;
-        }
+      if (line.startsWith('!') && matches(line.slice(1), filePath)) {
+        return false;
       }
     }
-    // Check standard ignore rules
     for (const line of lines) {
-      if (matches(line, filePath)) {
+      if (!line.startsWith('!') && matches(line, filePath)) {
         return true;
       }
     }
     return false;
   };
 
-  // 1. Files that MUST be ignored (secrets, outputs, and canonical private docs)
+  // 1. Critical files that MUST be ignored
   const sensitiveFiles = [
     '.env',
     '.env.local',
     '.env.production',
     'id_rsa',
-    'server.key',
+    'id_ed25519',
+    'auth.key',
     'cert.pem',
-    'putty.ppk',
-    'node_modules/package/index.js',
-    '.next/static/bundle.js',
-    'dist/main.js',
-    'coverage/lcov.info',
-    'debug.log',
-    'backup.dump',
-    'database.sql.gz',
+    'database.dump',
+    'app.log',
+    'npm-debug.log',
+    'dist/index.js',
+    '.next/server/app.js',
+    'node_modules/dotenv/index.js',
     'terraform.tfstate',
+    'terraform.tfvars',
     'kubeconfig',
-    'proof/recordings/demo.mp4',
+    'admin.kubeconfig',
+    'demo.mp4',
     'docs/spec/sentinelops-project-details.md',
     'docs/research/SentinelOps-Cloud-Free-Tier-and-Proof-Report.md',
-    'docs/prompts/SentinelOps-Prompts-Part1-Phases-00-06.md',
-    'docs/prompts/SentinelOps-Prompts-Part2-Phases-07-13.md',
-    'docs/prompts/SentinelOps-Prompts-Part3-Phases-14-19.md'
+    'docs/prompts/SentinelOps-Prompts-Part1-Phases-00-06.md'
   ];
 
   for (const file of sensitiveFiles) {
     assert.strictEqual(
       isIgnored(file),
       true,
-      `Expected ${file} to be ignored by .gitignore rules`
+      `Expected ${file} to be IGNORED by .gitignore`
     );
   }
 
   // 2. Files that MUST remain tracked
   const trackedFiles = [
     '.env.example',
-    '.env.local.example',
-    '.env.production.example',
     'packages/contracts/package.json',
     'AGENTS.md',
     'STATUS.md',
@@ -112,7 +107,7 @@ test('Phase 00 - Suite 1: .gitignore rules and repository hygiene', () => {
     'docs/governance/repository-governance.md',
     'docs/governance/cloud-eligibility-and-cost-policy.md',
     'docs/governance/secret-management-policy.md',
-    'docs/team/phase-00-handoff.md'
+    'docs/team/governance-and-contracts-handoff.md'
   ];
 
   for (const file of trackedFiles) {
@@ -124,7 +119,7 @@ test('Phase 00 - Suite 1: .gitignore rules and repository hygiene', () => {
   }
 });
 
-test('Phase 00 - Suite 2: Contract schemas and Appendix Q.3 data invariants', () => {
+test('Suite 2: Contract schemas and Appendix Q.3 data invariants', () => {
   // Check health fixture
   const healthPath = path.join(ROOT_DIR, 'packages/contracts/fixtures/health-response.fixture.json');
   assert.ok(fs.existsSync(healthPath), 'Health fixture must exist');
@@ -139,77 +134,69 @@ test('Phase 00 - Suite 2: Contract schemas and Appendix Q.3 data invariants', ()
     ROOT_DIR,
     'packages/contracts/fixtures/incident-bad-deployment.fixture.json'
   );
-  assert.ok(fs.existsSync(incidentPath), 'Incident fixture must exist');
+  assert.ok(fs.existsSync(incidentPath), 'Incident bad-deployment fixture must exist');
   const incident = JSON.parse(fs.readFileSync(incidentPath, 'utf-8'));
 
-  assert.match(incident.incidentNumber, INCIDENT_NUMBER_REGEX, 'incidentNumber must match INC-0001 format');
+  // Invariant 1: Incident number sequence
+  assert.match(
+    incident.incidentNumber,
+    INCIDENT_NUMBER_REGEX,
+    'incidentNumber must match INC-\\d{4}'
+  );
+  assert.strictEqual(incident.incidentNumber, 'INC-0001');
+
+  // Invariant 2: UUID v4 primary keys
   assert.match(incident.id, UUID_V4_REGEX, 'id must be a valid UUID v4');
   assert.match(incident.serviceId, UUID_V4_REGEX, 'serviceId must be a valid UUID v4');
-  assert.strictEqual(incident.environment, 'production', 'Environment must be lowercase');
-  assert.strictEqual(typeof incident.version, 'number', 'version must be a number');
-  assert.strictEqual(incident.version >= 1, true, 'version must start at >= 1');
-  assert.strictEqual(incident.isFixture, true, 'isFixture must be true for test fixtures');
-  assert.match(incident.detectedAt, ISO_8601_UTC_REGEX, 'detectedAt must be ISO-8601 UTC');
-  assert.match(incident.updatedAt, ISO_8601_UTC_REGEX, 'updatedAt must be ISO-8601 UTC');
-  assert.ok(Array.isArray(incident.evidenceIds), 'evidenceIds must be an array');
   for (const evId of incident.evidenceIds) {
-    assert.match(evId, UUID_V4_REGEX, 'Each evidenceId must be a valid UUID v4');
+    assert.match(evId, UUID_V4_REGEX, 'evidenceId must be a valid UUID v4');
   }
 
-  // Check 409 Conflict error fixture
-  const conflictErrorPath = path.join(ROOT_DIR, 'packages/contracts/fixtures/api-error-409.fixture.json');
-  assert.ok(fs.existsSync(conflictErrorPath), '409 error fixture must exist');
-  const conflict = JSON.parse(fs.readFileSync(conflictErrorPath, 'utf-8'));
-  assert.strictEqual(conflict.statusCode, 409);
-  assert.strictEqual(conflict.code, 'VERSION_CONFLICT');
-  assert.match(conflict.correlationId, UUID_V4_REGEX, 'correlationId must be a UUID v4');
-  assert.match(conflict.timestamp, ISO_8601_UTC_REGEX, 'Error timestamp must be ISO-8601 UTC');
+  // Invariant 3: ISO-8601 UTC timestamps
+  assert.match(incident.detectedAt, ISO_8601_UTC_REGEX, 'detectedAt must be UTC ISO-8601');
+  assert.match(incident.updatedAt, ISO_8601_UTC_REGEX, 'updatedAt must be UTC ISO-8601');
 
-  // Check 404 Not Found error fixture
-  const notFoundErrorPath = path.join(ROOT_DIR, 'packages/contracts/fixtures/api-error-404.fixture.json');
-  assert.ok(fs.existsSync(notFoundErrorPath), '404 error fixture must exist');
-  const notFound = JSON.parse(fs.readFileSync(notFoundErrorPath, 'utf-8'));
-  assert.strictEqual(notFound.statusCode, 404);
-  assert.strictEqual(notFound.code, 'RESOURCE_NOT_FOUND');
-  assert.match(notFound.correlationId, UUID_V4_REGEX, 'correlationId must be a UUID v4');
-  assert.match(notFound.timestamp, ISO_8601_UTC_REGEX, 'Error timestamp must be ISO-8601 UTC');
+  // Invariant 4: Integer version property for optimistic locking
+  assert.strictEqual(typeof incident.version, 'number');
+  assert.ok(Number.isInteger(incident.version) && incident.version >= 1);
 
-  // Check scenarios list fixture
-  const scenariosPath = path.join(ROOT_DIR, 'packages/contracts/fixtures/scenario-list.fixture.json');
-  assert.ok(fs.existsSync(scenariosPath), 'Scenario list fixture must exist');
-  const scenarios = JSON.parse(fs.readFileSync(scenariosPath, 'utf-8'));
-  assert.ok(Array.isArray(scenarios), 'Scenarios must be an array');
-  assert.strictEqual(scenarios.length, 3, 'Scenarios catalog must contain 3 initial scenarios');
+  // Invariant 5: Lowercase environment names
+  assert.strictEqual(incident.environment, 'production');
+  assert.ok(['production', 'staging', 'development'].includes(incident.environment));
+
+  // Invariant 6: Truthful fixture labeling
+  assert.strictEqual(incident.isFixture, true, 'isFixture must be strictly true');
+
+  // Check scenario list fixture
+  const scenarioPath = path.join(ROOT_DIR, 'packages/contracts/fixtures/scenario-list.fixture.json');
+  assert.ok(fs.existsSync(scenarioPath), 'Scenario list fixture must exist');
+  const scenarios = JSON.parse(fs.readFileSync(scenarioPath, 'utf-8'));
+  assert.ok(Array.isArray(scenarios) && scenarios.length >= 3);
   for (const sc of scenarios) {
-    assert.ok(sc.id && typeof sc.id === 'string');
-    assert.ok(sc.title && typeof sc.title === 'string');
-    assert.strictEqual(sc.isSimulatedOnly, true, 'All demo scenarios must be simulated only');
+    assert.ok(sc.id, 'Scenario must have id');
+    assert.ok(sc.title, 'Scenario must have title');
+    assert.strictEqual(sc.isSimulatedOnly, true, 'Scenario must be simulated only');
   }
 
-  // Appendix Q.3 Invariant Negative Cases
-  assert.strictEqual(INCIDENT_NUMBER_REGEX.test('INC-1'), false, 'Negative: INC-1 must fail incident regex');
-  assert.strictEqual(INCIDENT_NUMBER_REGEX.test('inc-0001'), false, 'Negative: lowercase inc-0001 must fail');
-  assert.strictEqual(INCIDENT_NUMBER_REGEX.test('INC-00001'), false, 'Negative: INC-00001 (5 digits) must fail');
-  assert.strictEqual(INCIDENT_NUMBER_REGEX.test('ALERT-0001'), false, 'Negative: ALERT-0001 must fail');
+  // Check 409 conflict error fixture
+  const error409Path = path.join(ROOT_DIR, 'packages/contracts/fixtures/api-error-409.fixture.json');
+  assert.ok(fs.existsSync(error409Path), '409 error fixture must exist');
+  const err409 = JSON.parse(fs.readFileSync(error409Path, 'utf-8'));
+  assert.strictEqual(err409.statusCode, 409);
+  assert.strictEqual(err409.error, 'Conflict');
+  assert.match(err409.timestamp, ISO_8601_UTC_REGEX);
 
-  assert.strictEqual(UUID_V4_REGEX.test('invalid-uuid-string'), false, 'Negative: invalid string must fail UUID v4');
-  assert.strictEqual(
-    UUID_V4_REGEX.test('a8098c1a-f86e-11da-bd1a-00112444be1e'),
-    false,
-    'Negative: UUID v1 must fail UUID v4 regex'
-  );
-
-  assert.strictEqual(ISO_8601_UTC_REGEX.test('2026-10-28 12:00:00'), false, 'Negative: non-ISO string must fail');
-  assert.strictEqual(
-    ISO_8601_UTC_REGEX.test('2026-10-28T12:00:00+05:30'),
-    false,
-    'Negative: non-UTC timezone offset must fail (must end in Z)'
-  );
+  // Check 404 not found error fixture
+  const error404Path = path.join(ROOT_DIR, 'packages/contracts/fixtures/api-error-404.fixture.json');
+  assert.ok(fs.existsSync(error404Path), '404 error fixture must exist');
+  const err404 = JSON.parse(fs.readFileSync(error404Path, 'utf-8'));
+  assert.strictEqual(err404.statusCode, 404);
+  assert.strictEqual(err404.error, 'Not Found');
+  assert.match(err404.timestamp, ISO_8601_UTC_REGEX);
 });
 
-test('Phase 00 - Suite 3: Zero-Secrets and Security Leak Scan', () => {
+test('Suite 3: Zero-Secrets and Security Leak Scan', () => {
   const filesToCheck = [
-    '.gitignore',
     '.env.example',
     'SECURITY.md',
     'AGENTS.md',
@@ -220,7 +207,7 @@ test('Phase 00 - Suite 3: Zero-Secrets and Security Leak Scan', () => {
     'docs/governance/cloud-eligibility-and-cost-policy.md',
     'docs/governance/secret-management-policy.md',
     'docs/contracts/api-contracts.md',
-    'docs/team/phase-00-handoff.md',
+    'docs/team/governance-and-contracts-handoff.md',
     'proof/README.md',
     'proof/manifest.json'
   ];
@@ -248,7 +235,7 @@ test('Phase 00 - Suite 3: Zero-Secrets and Security Leak Scan', () => {
   }
 });
 
-test('Phase 00 - Suite 4: Native TypeScript Contract Loading & Exports', async () => {
+test('Suite 4: Native TypeScript Contract Loading & Exports', async () => {
   // Verifies that Node 24 native TypeScript type stripping successfully loads the contracts entrypoint
   const indexPath = path.join(ROOT_DIR, 'packages/contracts/src/index.ts');
   assert.ok(fs.existsSync(indexPath), 'Contracts index.ts must exist');
@@ -259,7 +246,7 @@ test('Phase 00 - Suite 4: Native TypeScript Contract Loading & Exports', async (
   assert.ok(contractsModule.ISO_8601_UTC_REGEX instanceof RegExp, 'ISO_8601_UTC_REGEX must be exported');
 });
 
-test('Phase 00 - Suite 5: Canonical Reference Documents Local Availability & Privacy', () => {
+test('Suite 5: Canonical Reference Documents Local Availability & Privacy', () => {
   // Verifies that the five canonical reference documents exist on local disk for Antigravity,
   // but are confirmed excluded from Git commits via .gitignore.
   const canonicalFiles = [

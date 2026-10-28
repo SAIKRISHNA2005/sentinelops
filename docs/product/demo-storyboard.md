@@ -1,7 +1,7 @@
 # SentinelOps — Interactive Demo Storyboard & Screen Wireflows
 
 > **Author:** Shylesh Kumar (Frontend & Product Lead)  
-> **Status:** Phase 00 Deliverable  
+> **Status:** Foundation Specification  
 > **Owning Workstream:** `product-journey`  
 > **Traceability:** Spec §10 (Screens 1–10), Appendix N, Appendix P  
 

@@ -1,8 +1,8 @@
 # SentinelOps Typed API & Data Contracts Specification
 
-> **Status:** Binding Contract for Phase 00 / 01  
-> **Owning Teammate:** TM1 (Backend Lead)  
-> **Reviewing Teammate:** TM2 (Frontend Lead)  
+> **Status:** Authoritative Architecture Contract  
+> **Owning Teammate:** Sai Krishnaa (Backend & Platform Lead)  
+> **Reviewing Teammate:** Shylesh Kumar (Frontend & Product Lead)  
 > **Package Reference:** `@sentinelops/contracts` (`packages/contracts`)  
 > **Last Updated:** 2026-10-28  
 
@@ -10,9 +10,9 @@
 
 ## 1. Overview & Contract-First Principles
 
-This document specifies the authoritative data contracts, error envelopes, and synthetic scenario fixtures defined by TM1 for consumption by TM2. TM2 should consume these schemas to build Next.js UI mock workflows, typed API client functions, and scenario runners without waiting for full backend NestJS implementation.
+This document specifies the authoritative data contracts, error envelopes, and synthetic scenario fixtures authored by Sai Krishnaa for consumption by Shylesh Kumar. Shylesh Kumar consumes these schemas to build Next.js UI workflows, typed API client functions, and scenario runners without waiting for backend API endpoints.
 
-Any proposed alterations to these contracts require a formal pull request and reciprocal review between TM1 and TM2.
+Any proposed alterations to these contracts require a formal pull request and reciprocal review between Sai Krishnaa and Shylesh Kumar.
 
 ---
 
@@ -91,7 +91,7 @@ interface IncidentDetail {
 
 ---
 
-## 4. Test Fixtures Available for TM2
+## 4. Test Fixtures Available for Frontend Consumption
 
 The following ready-to-use fixtures are stored in `packages/contracts/fixtures/`:
 
@@ -105,7 +105,7 @@ The following ready-to-use fixtures are stored in `packages/contracts/fixtures/`
 
 ---
 
-## 5. TM2 Integration Guide
+## 5. Frontend Integration Guide
 
 To consume contracts and fixtures in Next.js frontend code:
 ```typescript
@@ -115,4 +115,3 @@ import type { IncidentDetail, HealthCheckResponse, ApiErrorResponse } from '@sen
 // In local mock or test suites, load fixtures directly
 import badDeploymentFixture from '@sentinelops/contracts/fixtures/incident-bad-deployment.fixture.json';
 ```
-

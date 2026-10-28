@@ -1,11 +1,11 @@
 /**
- * SentinelOps — Phase 00 Frontend & Product Verification Suite
+ * SentinelOps — Product Specification & UI Verification Suite
  * 
- * Verifies that all Phase 00 TM2 (Shylesh Kumar) deliverables meet the
- * engineering specification, product journey criteria, wireflow definitions,
- * evidence inventory, acceptance criteria, and zero-secrets security invariants.
+ * Verifies that all product journey criteria, wireflow definitions,
+ * evidence inventory, acceptance criteria, and zero-secrets security invariants
+ * meet the canonical platform specification.
  * 
- * Run with: node --test tests/phase-00-frontend-verification.test.mjs
+ * Run with: node --test tests/product-specification.test.mjs
  */
 
 import { test, describe } from 'node:test';
@@ -188,3 +188,4 @@ describe('Suite 4: Accessibility, Operations UI Invariants & Runtime Distinction
     );
   });
 });
+

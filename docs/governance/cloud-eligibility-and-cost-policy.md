@@ -1,7 +1,7 @@
 # Cloud Provider Eligibility, Free-Tier Limits & Cost Policy (2026 Audit)
 
 > **Status:** Binding Policy  
-> **Owning Phase:** Phase 00 (Pre-work & Governance)  
+> **Milestone:** Foundation (Repository Setup & Governance)  
 > **Verification Date:** 2026-10-28  
 > **Traceability:** Spec §4, §20, §24, Appendix O, Dated Research Report  
 

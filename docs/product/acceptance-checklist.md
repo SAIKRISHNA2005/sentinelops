@@ -2,15 +2,15 @@
 
 > **Document Status:** Authoritative  
 > **Traceability:** Spec §10 (Screens 1–10), Spec §25.3 (Playwright E2E Journeys A–J), Spec §31, WCAG 2.1 AA  
-> **Author & Owner:** Team Member 2 (TM2) — Shylesh Kumar (Frontend & Product Lead)  
-> **Reviewer:** Team Member 1 (TM1) — Sai Krishnaa (Backend & Platform Lead)  
+> **Author & Owner:** Shylesh Kumar (Frontend & Product Lead)  
+> **Reviewer:** Sai Krishnaa (Backend & Platform Lead)  
 > **Last Updated:** 2026-10-28  
 
 ---
 
 ## 1. Purpose & Quality Invariants
 
-This document establishes the definitive acceptance criteria for all user-facing interfaces, interaction workflows, and frontend validation suites across the SentinelOps platform. Every screen, component, and user journey must satisfy these criteria before receiving phase gate approval.
+This document establishes the definitive acceptance criteria for all user-facing interfaces, interaction workflows, and frontend validation suites across the SentinelOps platform. Every screen, component, and user journey must satisfy these criteria before receiving milestone sign-off.
 
 ### Non-Negotiable Frontend Invariants:
 1. **Operations-Console Aesthetic:** Dense, high-legibility operations dashboard styling; never a consumer chat application or generic AI template.
@@ -165,20 +165,18 @@ To satisfy the engineering evidence requirements for SentinelOps portfolio prese
 
 ---
 
-## 6. Phase Acceptance Sign-Off Matrix
+## 6. Milestone Acceptance Sign-Off Matrix
 
-| Requirement Area | Owner | Target Phase | Status | Verification Reference |
+| Requirement Area | Owner | Target Milestone | Status | Verification Reference |
 |---|---|---|---|---|
-| User Journey & Personas | Shylesh Kumar | Phase 00 | **READY** | `docs/product/product-journey.md` |
-| Console Wireflows (Screens 1–10) | Shylesh Kumar | Phase 00 | **READY** | `docs/product/demo-storyboard.md` |
-| Master Evidence Ledger | Shylesh Kumar | Phase 00 | **READY** | `docs/product/evidence-inventory.md` |
-| Frontend Acceptance Criteria | Shylesh Kumar | Phase 00 | **READY** | `docs/product/acceptance-checklist.md` |
-| Static Contracts & Data Invariants | Sai Krishnaa | Phase 00 | **APPROVED** | `packages/contracts/` & PR #1 |
-| Live Next.js Contract Fetch Integration | Shylesh Kumar | Phase 02 / 05 | **PENDING RUNTIME** | Scheduled upon Next.js app skeleton creation |
-| WCAG 2.1 AA Static Token Verification | Shylesh Kumar | Phase 00 | **PASS — automated** | `tests/phase-00-frontend-verification.test.mjs` |
-| WCAG 2.1 AA Live Browser Audit | Shylesh Kumar | Phase 02 / 13 | **PENDING RUNTIME** | Scheduled for future work via Playwright + `@axe-core` |
-| Cold-Start & Degradation UX Spec | Shylesh Kumar | Phase 00 | **READY** | Render polling banner & fallback spec |
+| User Journey & Personas | Shylesh Kumar | Foundation | **READY** | `docs/product/product-journey.md` |
+| Console Wireflows (Screens 1–10) | Shylesh Kumar | Foundation | **READY** | `docs/product/demo-storyboard.md` |
+| Master Evidence Ledger | Shylesh Kumar | Foundation | **READY** | `docs/product/evidence-inventory.md` |
+| Frontend Acceptance Criteria | Shylesh Kumar | Foundation | **READY** | `docs/product/acceptance-checklist.md` |
+| Static Contracts & Data Invariants | Sai Krishnaa | Foundation | **APPROVED** | `packages/contracts/` & PR #1 |
+| Live Next.js Contract Fetch Integration | Shylesh Kumar | Architecture & Services | **PENDING RUNTIME** | Scheduled upon Next.js app skeleton creation |
+| WCAG 2.1 AA Static Token Verification | Shylesh Kumar | Foundation | **PASS — automated** | `tests/product-specification.test.mjs` |
+| WCAG 2.1 AA Live Browser Audit | Shylesh Kumar | Security Hardening | **PENDING RUNTIME** | Scheduled for future work via Playwright + `@axe-core` |
+| Cold-Start & Degradation UX Spec | Shylesh Kumar | Foundation | **READY** | Render polling banner & fallback spec |
 
-*Approvals required prior to Phase 01 kickoff: Sai Krishnaa (TM1) and Shylesh Kumar (TM2).*
-
-
+*Approvals required prior to next implementation milestone: Sai Krishnaa and Shylesh Kumar.*

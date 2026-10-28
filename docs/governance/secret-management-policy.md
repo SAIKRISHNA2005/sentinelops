@@ -1,7 +1,7 @@
 # Secret Management, Key Inventory & Leak Incident Response Policy
 
 > **Status:** Binding Policy  
-> **Owning Phase:** Phase 00 (Pre-work & Governance)  
+> **Milestone:** Foundation (Repository Setup & Governance)  
 > **Last Verified:** 2026-10-28  
 > **Traceability:** Spec §15, §24.15, §24.16  
 
@@ -13,51 +13,40 @@
    No API keys, access tokens, database passwords, private certificates, or production connection strings may be committed to Git under any circumstances.
 2. **Password Manager Vault:**  
    All developers must maintain a dedicated password manager vault (e.g., 1Password, Bitwarden, KeePass) named `SentinelOps-Vault`.
-3. **Environment Segregation:**  
-   - Local development uses `.env` (strictly ignored by Git).
-   - Hosted environments (Vercel, Render) receive configuration solely via provider dashboard environment settings.
-   - Example templates (`.env.example`) must contain non-working placeholder values only.
+3. **Environment Separation:**  
+   Distinct credentials must exist for Profile L (local compose dummy defaults) and Profile H (hosted cloud production). Local defaults must never be reused in hosted cloud environments.
+4. **Client-Side Exclusion:**  
+   Client-side Next.js code must never receive server secrets. Only variables prefixed with `NEXT_PUBLIC_` that represent public, non-sensitive URLs are permissible.
 
 ---
 
-## 2. Key Inventory & Credential Lifecycle (Spec §24.15)
+## 2. Key Inventory Specification (Spec §24.15)
 
-All project credentials must be tracked in the owner's password manager using the following ledger format:
+Every secret required by the system is tracked in the secure vault with the following metadata schema:
 
-| Credential Name | Generation Source | Runtime Component | Exposure Tier | Rotation Procedure |
+| Secret Identifier | Purpose & Service | Rotation Cadence | Least-Privilege Scope | Emergency Revocation URL |
 |---|---|---|---|---|
-| **Supabase DB Password** | Supabase Dashboard | Backend (`DATABASE_URL`) | Server-Side Only | Reset in Supabase Dashboard → Database Settings → Connection String |
-| **Supabase Publishable Key** | Supabase Dashboard | Frontend & Backend API | Browser Safe (`sb_publishable_...`) | Roll in Supabase API Keys tab |
-| **Supabase Secret Key** | Supabase Dashboard | Backend API Only | **Strictly Server-Side** (`sb_secret_...`) | Roll in Supabase; redeploy backend |
-| **OpenRouter / Groq API Key** | Provider Consoles | Backend API (`api`) | **Strictly Server-Side** | Revoke in provider dashboard; generate new key |
-| **Ingestion API Token** | `openssl rand -hex 32` | API + Demo Services | Server-Side Only | Generate new token; update backend and services |
-| **Webhook Signing Secret** | `openssl rand -hex 32` | API + GitHub App | Server-Side Only | Generate new secret; update GitHub App and Render |
-| **Upstash REST Token** | Upstash Console | Backend API | Server-Side Only | Reset token in Upstash Redis database console |
-| **EC2 SSH Key (`.pem`)** | AWS EC2 Console | Owner Workstation Only | Local Host Only | Delete key pair in AWS; launch new key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Backend DB migrations & RLS bypass (API only) | 90 days | Full Postgres DB read/write | [supabase.com/dashboard/project/_/settings/api](https://supabase.com/dashboard/project/_/settings/api) |
+| `SUPABASE_ANON_KEY` | Public client auth sessions | 90 days | Public RLS-restricted access only | [supabase.com/dashboard/project/_/settings/api](https://supabase.com/dashboard/project/_/settings/api) |
+| `UPSTASH_REDIS_REST_TOKEN` | Rate limiting & cache writes | 90 days | REST read/write on single database | [console.upstash.com/redis](https://console.upstash.com/redis) |
+| `GITHUB_APP_PRIVATE_KEY` | Webhook verification & exact commit fetches | 180 days | Read-only repository contents on org repos | [github.com/settings/apps](https://github.com/settings/apps) |
+| `GITHUB_APP_WEBHOOK_SECRET` | HMAC SHA-256 webhook payload signing | 180 days | Webhook delivery validation | [github.com/settings/apps](https://github.com/settings/apps) |
+| `GROQ_API_KEY` | LLM investigation engine (fallback) | 90 days | Inference call quota limits | [console.groq.com/keys](https://console.groq.com/keys) |
+| `GEMINI_API_KEY` | Primary LLM investigation engine | 90 days | Generative AI API quota limits | [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey) |
 
 ---
 
-## 3. Emergency Credential Leak Runbook (Spec §24.16)
+## 3. Emergency Secret Leak Response Runbook (Spec §24.16)
 
-If a secret or credential is inadvertently exposed in Git history, chat logs, or public repositories, follow this four-step incident response procedure immediately:
+If a secret is ever detected in Git history, pull requests, issue logs, or public bundles:
 
-### Step 1: Revoke and Rotate at Provider Immediately
-- Do **not** wait to rewrite Git history.
-- Log in to the issuing provider (Supabase, Upstash, OpenRouter, GitHub, AWS).
-- Revoke the compromised credential immediately to terminate any unauthorized active sessions.
-- Generate a new replacement credential and store it in the password manager.
-
-### Step 2: Update Environments & Redeploy
-- Update local `.env` files.
-- Update hosted environment variables in Render and Vercel.
-- Trigger backend redeployment to pick up the rotated credentials.
-
-### Step 3: Remove from Git & Assume Compromise
-- Run `git rm --cached <leaked-file>` if tracked in the current index.
-- If committed in prior commits: assume the secret was compromised at the exact instant of the push.
-- Note: Rewriting Git history (`git filter-repo` or BFG) cleans local repository archives but does **not** un-compromise an already exposed secret.
-
-### Step 4: Audit Access Logs for Abuse
-- Check provider usage charts (Supabase Auth logs, Upstash command spikes, OpenRouter token billing, AWS CloudTrail).
-- Document the incident, affected keys, and rotation confirmation in the project security log.
-
+1. **Immediate Revocation (T0 to T+15m):**  
+   Access the emergency revocation URL from the Key Inventory table above and revoke the compromised token immediately. Do not attempt to rewrite Git history first.
+2. **Re-issuance & Vault Update (T+15m to T+30m):**  
+   Generate a new token with least-privilege scopes and record it in `SentinelOps-Vault`.
+3. **Environment Deployment (T+30m to T+45m):**  
+   Update the secret in Vercel / Render dashboard environment settings and trigger an immediate zero-downtime redeployment.
+4. **Git Scrubbing (T+45m to T+60m):**  
+   If unpushed, discard or amend the local commit. If pushed, use `git filter-repo` or BFG Repo-Cleaner to sanitize git history, force-push to `main` with collaborator coordination, and notify all teammates to re-clone or rebase.
+5. **Post-Incident Review:**  
+   Document the leak vector, update `.gitignore`, and add negative automated scan patterns in `tests/governance-verification.test.mjs`.

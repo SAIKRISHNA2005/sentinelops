@@ -1,7 +1,7 @@
 # Repository Governance & Git Hygiene Policy
 
 > **Status:** Binding Policy  
-> **Owning Phase:** Phase 00 (Pre-work & Governance)  
+> **Milestone:** Foundation (Repository Setup & Governance)  
 > **Last Verified:** 2026-10-28  
 > **Traceability:** Spec §17, §19, §24.2, Universal Phase-Wise Git Instructions  
 
@@ -33,8 +33,8 @@ main (protected, always deployable)
 > **Teammate 1 (Sai Krishnaa) shall NOT touch Teammate 2 (Shylesh Kumar)'s work, and Teammate 2 (Shylesh Kumar) shall NOT touch Teammate 1 (Sai Krishnaa)'s work.**
 > 
 > - **Backend / Platform Domain (Sai Krishnaa):** NestJS API (`services/api/`), Worker (`services/worker/`), PostgreSQL schema & migrations (`database/`), contracts (`packages/contracts/`), Dockerfiles, local compose, cloud deployment, and backend tests. Shylesh Kumar is strictly barred from modifying these files.
-> - **Frontend / Product Domain (Shylesh Kumar):** Next.js web application (`apps/web/`), UI/UX design tokens, client components, user journeys, demo storyboards, accessibility tests, and frontend Playwright E2E suites. Sai Krishnaa is strictly barred from modifying these files.
-> - **Shared Coordination Files (`docs/team/phase-NN-handoff.md`, `STATUS.md`, `proof/manifest.json`):** Must be updated only in designated teammate sections, or reconciled by the designated integrator following reviewed pull requests. Unilateral or cross-boundary edits are strictly prohibited.
+> - **Frontend / Product Domain (Shylesh Kumar):** Next.js web application (`apps/web/`), UI/UX design tokens, client components, user journeys, demo storyboards, accessibility tests, and frontend Playwright E2E suites. Sai Krishnaa must not modify these files.
+> - **Shared Coordination Files (`docs/team/governance-and-contracts-handoff.md`, `STATUS.md`, `proof/manifest.json`):** Must be updated only in designated teammate sections, or reconciled by the designated integrator following reviewed pull requests. Unilateral or cross-boundary edits are strictly prohibited.
 
 ---
 
@@ -106,8 +106,8 @@ error: The branch '<branch>' is not fully merged.
 
 ## 4. Phase Completion Gate Criteria
 
-A phase is officially complete **only** when all of the following criteria are satisfied:
-1. **Implementation Complete:** Both teammates have completed their assigned scope per the 20-phase matrix.
+A phase or milestone is officially complete **only** when all of the following criteria are satisfied:
+1. **Implementation Complete:** Both teammates have completed their assigned scope per the team matrix.
 2. **Automated Verification:** All unit, integration, and contract tests execute cleanly with recorded output.
 3. **Genuine Peer Review:** Each PR receives a genuine line-by-line review and approval from the peer collaborator.
 4. **Merged to `main`:** Both PRs are squashed and merged into `main`.
@@ -133,6 +133,6 @@ The repository owner must ensure the following settings are enabled on GitHub:
 
 ## 6. Repository Hygiene & `.gitignore` Maintenance
 
-- Every phase introduces new tools or artifacts and must review `.gitignore` before the first commit.
+- Every milestone introduces new tools or artifacts and must review `.gitignore` before the first commit.
 - Never ignore committed essentials: `.env.example`, lockfiles (`pnpm-lock.yaml`), SQL migrations, seeds, fixtures, test configs, or documentation.
 - Test ignore patterns using manual commands or Node.js verification scripts rather than pushing trial commits.

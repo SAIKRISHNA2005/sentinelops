@@ -1,7 +1,7 @@
 # SentinelOps — Product User Journey & Experience Architecture
 
 > **Author:** Shylesh Kumar (Frontend & Product Lead)  
-> **Status:** Phase 00 Deliverable  
+> **Status:** Foundation Specification  
 > **Owning Workstream:** `product-journey`  
 > **Traceability:** Spec §1, §6, §10, Appendix P  
 
