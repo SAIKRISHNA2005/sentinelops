@@ -1,7 +1,7 @@
 # ==============================================================================
 # SentinelOps Local Compose Topology (Profile L — Complete Local Product)
-# Traceability: Spec §4, §7, §24, §28, ADR-001, ADR-002, ADR-003, ADR-005
-# Authors: Sai Krishnaa (Backend & Platform Lead)
+# Traceability: Spec §4, §7, §8, §10, §24, §28, ADR-001, ADR-002, ADR-003, ADR-005
+# Authors: Sai Krishnaa (Backend & Platform Lead) & Shylesh Kumar (Frontend & Product Lead)
 # ==============================================================================
 
 name: sentinelops
@@ -112,6 +112,105 @@ services:
     networks:
       - sentinelops-net
 
+  # ----------------------------------------------------------------------------
+  # 5. Frontend Operations Console: Next.js 15 App Router
+  # Dark console UI, WCAG AA, typed API client (Spec §10)
+  # ----------------------------------------------------------------------------
+  web:
+    container_name: sentinelops-web
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: http://localhost:3001/api/v1
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      NEXT_PUBLIC_API_BASE_URL: http://api:3001/api/v1
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3000/"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - sentinelops-net
+
+  # ----------------------------------------------------------------------------
+  # 6. Synthetic Target Microservice: Checkout API
+  # Simulates INC-0001 Redis cache exhaustion
+  # ----------------------------------------------------------------------------
+  demo-checkout:
+    container_name: sentinelops-demo-checkout
+    build:
+      context: .
+      dockerfile: services/demo/checkout/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${CHECKOUT_PORT:-4001}:4001"
+    environment:
+      NODE_ENV: production
+      PORT: 4001
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:4001/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    networks:
+      - sentinelops-net
+
+  # ----------------------------------------------------------------------------
+  # 7. Synthetic Target Microservice: Inventory API
+  # Simulates INC-0002 Database connection pool starvation
+  # ----------------------------------------------------------------------------
+  demo-inventory:
+    container_name: sentinelops-demo-inventory
+    build:
+      context: .
+      dockerfile: services/demo/inventory/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${INVENTORY_PORT:-4002}:4002"
+    environment:
+      NODE_ENV: production
+      PORT: 4002
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:4002/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    networks:
+      - sentinelops-net
+
+  # ----------------------------------------------------------------------------
+  # 8. Synthetic Target Microservice: Notifications Service
+  # Simulates outbound alert dispatches and webhook timeouts
+  # ----------------------------------------------------------------------------
+  demo-notifications:
+    container_name: sentinelops-demo-notifications
+    build:
+      context: .
+      dockerfile: services/demo/notifications/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${NOTIFICATIONS_PORT:-4003}:4003"
+    environment:
+      NODE_ENV: production
+      PORT: 4003
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:4003/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    networks:
+      - sentinelops-net
+
 # ------------------------------------------------------------------------------
 # Isolated Internal Bridge Network & Persistent Volumes
 # ------------------------------------------------------------------------------
@@ -125,4 +224,3 @@ volumes:
     name: sentinelops_postgres_data
   redis_data:
     name: sentinelops_redis_data
-

@@ -1,0 +1,15 @@
+{
+  "name": "@sentinelops/demo-notifications",
+  "version": "0.1.0",
+  "description": "Synthetic notifications microservice fixture for SentinelOps demo walkthroughs",
+  "type": "module",
+  "main": "./src/main.ts",
+  "scripts": {
+    "start": "node --experimental-strip-types src/main.ts",
+    "start:dev": "node --watch --experimental-strip-types src/main.ts",
+    "test": "node --test"
+  },
+  "author": "Shylesh Kumar <shylesh@sentinelops.dev>",
+  "license": "MIT"
+}
+

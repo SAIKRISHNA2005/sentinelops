@@ -20,9 +20,10 @@
   - **Sai Krishnaa (Backend/Platform):** Verified & Merged to `main` (`feature/backend-api/sai`, PR #5)
   - **Shylesh Kumar (Frontend/Product):** Verified & Merged to `main` (`feature/frontend-foundation/shylesh`, PR #6)
   - **Joint Gate:** Monorepo test harness passing with 74/74 tests across 24 suites.
-- [ ] **Milestone 03 (Local Compose Harness & Service Containers):** Docker Compose & Local Service Harness — **IN PROGRESS**
-  - **Sai Krishnaa (Backend/Platform):** Verified & Staged for PR #7 (`feature/container-infrastructure/sai`, PR #7)
-  - **Shylesh Kumar (Frontend/Product):** Next.js Dockerfile, demo microservices & observability templates (Pending)
+- [x] **Milestone 03 (Local Compose Harness & Service Containers):** Docker Compose & Local Service Harness — **VERIFIED & READY TO MERGE**
+  - **Sai Krishnaa (Backend/Platform):** Verified & Merged to `main` (`feature/container-infrastructure/sai`, PR #7)
+  - **Shylesh Kumar (Frontend/Product):** Verified & Staged for PR #8 (`feature/frontend-containers/shylesh`, PR #8)
+  - **Joint Gate:** Monorepo test harness passing with 102/102 tests across 34 suites.
 - [ ] **Milestone 04:** Database Migrations, RLS & Authentication — *Not Started*
 - [ ] **Milestone 05:** Incident Lifecycle & Service Management API/UI — *Not Started*
 - [ ] **Milestone 06:** Telemetry Ingestion & GitHub App Webhook Integration — *Not Started*
@@ -92,13 +93,18 @@
 
 ### Milestone 03: Local Compose Harness & Service Containers
 - **Sai Krishnaa (Backend & Platform):**
-  - Implementation Branch: `feature/container-infrastructure/sai` (Staged for PR #7)
+  - Implementation Branch: `feature/container-infrastructure/sai` (Merged via PR #7)
   - Multi-stage Dockerfiles: `services/api/Dockerfile` (NestJS API, non-root `USER node`, `/health/liveness` probe) and `services/worker/Dockerfile` (PostgreSQL durable worker, non-root `USER node`).
   - Durable Worker Process (`services/worker/`): PostgreSQL transactional queue polling (`SKIP LOCKED`), zero BullMQ (ADR-002), SIGTERM/SIGINT graceful shutdown, and execution profile adaptation (`WORKER_ENABLED`).
   - Docker Compose Topology (`docker-compose.yml`): Profile L multi-service orchestration for `postgres:16-alpine`, `redis:7-alpine`, `api`, and `worker` with healthchecks, persistent volumes (`postgres_data`, `redis_data`), and isolated bridge network (`sentinelops-net`).
   - Verification Suite: `tests/container-infrastructure-verification.test.mjs` (14 tests passed).
 - **Shylesh Kumar (Frontend & Product):**
-  - Scope: Next.js frontend Dockerfile, synthetic demo service placeholders (`checkout`, `inventory`), and observability dashboard configurations (Pending TM2 prompt).
+  - Implementation Branch: `feature/frontend-containers/shylesh` (Verified & Staged for PR #8)
+  - `apps/web/Dockerfile`: Multi-stage Next.js standalone container with non-root `USER node` and port 3000 healthcheck.
+  - Synthetic Demo Microservices (`services/demo/`): `checkout` (4001), `inventory` (4002), and `notifications` (4003) with health probes, failure simulation endpoints (INC-0001, INC-0002), and multi-stage Dockerfiles.
+  - `docker-compose.yml`: Integrated `web` and synthetic demo microservices into Profile L topology attached to `sentinelops-net`.
+  - Observability & Docs: Grafana dashboard template (`telemetry/dashboards/sentinelops-overview.json`) and container quickstart documentation (`docs/docker.md`).
+  - Verification Suite: `tests/frontend-containers-verification.test.mjs` (14 tests passed).
 
 ---
 
