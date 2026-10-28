@@ -102,7 +102,26 @@ Every platform requirement across SentinelOps is tracked in this matrix and clas
 
 ---
 
-## 6. Profile Coverage Status
+## 6. Frontend Application Foundation & Design System Milestone: Acceptance Ledger
+
+| Req ID | Requirement Description | Spec Clause | Owner | Implementation Artifact | Verification Command / Check | Status | Evidence Ref |
+|---|---|---|---|---|---|---|---|
+| **REQ-FE-APP-001** | Next.js 15+ App Router Project Structure & Workspace Configuration | Spec §4, §8, §10 | Shylesh Kumar | [`apps/web/`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/apps/web) | `node --test tests/frontend-foundation-verification.test.mjs` (Suite 1) | **PASS — automated** | EV-006 / PR #6 |
+| **REQ-FE-APP-002** | Semantic Console Layout & WCAG 2.1 AA Skip Navigation Link | Spec §10, WCAG 2.1 AA | Shylesh Kumar | [`apps/web/app/layout.tsx`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/apps/web/app/layout.tsx) | `node --test tests/frontend-foundation-verification.test.mjs` (Suite 1) | **PASS — automated** | EV-006 / PR #6 |
+| **REQ-FE-APP-003** | Accessible Dark Console Design Tokens & Contrast Ratios (> 4.5:1) | WCAG 2.1 AA | Shylesh Kumar | [`apps/web/app/globals.css`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/apps/web/app/globals.css) | `node --test tests/frontend-foundation-verification.test.mjs` (Suite 4) | **PASS — automated** | EV-006 / PR #6 |
+| **REQ-FE-APP-004** | Strongly Typed API Client (`ApiClient`) consuming NestJS Endpoints | Spec §8, §9 | Shylesh Kumar | [`apps/web/lib/api-client.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/apps/web/lib/api-client.ts) | `node --test tests/frontend-foundation-verification.test.mjs` (Suite 2) | **PASS — automated** | EV-006 / PR #6 |
+| **REQ-FE-APP-005** | RFC 7807 Problem Details Client Error Parsing (`ProblemDetailsClientError`) | Spec §8.4, §9 | Shylesh Kumar | [`apps/web/lib/api-client.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/apps/web/lib/api-client.ts) | `node --test tests/frontend-foundation-verification.test.mjs` (Suite 3) | **PASS — automated** | EV-006 / PR #6 |
+| **REQ-FE-APP-006** | Optimistic Concurrency 409 Conflict Interception & Reload Handling | Spec §8.4, App. Q.3 | Shylesh Kumar | [`apps/web/app/incidents/[id]/page.tsx`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/apps/web/app/incidents/[id]/page.tsx) | `node --test tests/frontend-foundation-verification.test.mjs` (Suite 3) | **PASS — automated** | EV-006 / PR #6 |
+| **REQ-FE-APP-007** | Role-Based Action Gating (`ActionGateButton`) with Viewer Tooltip | Spec §24.2, §25.3 | Shylesh Kumar | [`apps/web/components/remediation/ActionGateButton.tsx`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/apps/web/components/remediation/ActionGateButton.tsx) | `node --test tests/frontend-foundation-verification.test.mjs` (Suite 5) | **PASS — automated** | EV-006 / PR #6 |
+| **REQ-FE-APP-008** | Render Free-Tier Cold-Start Radar Pulse Indicator (`ColdStartRadar`) | Spec §10 | Shylesh Kumar | [`apps/web/components/system/ColdStartRadar.tsx`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/apps/web/components/system/ColdStartRadar.tsx) | `node --test tests/frontend-foundation-verification.test.mjs` (Suite 5) | **PASS — automated** | EV-006 / PR #6 |
+| **REQ-FE-APP-009** | Truthful `[SYNTHETIC SCENARIO]` Fixture Badge (`FixturePill`) | Spec §24, App. Q.3 | Shylesh Kumar | [`apps/web/components/ui/FixturePill.tsx`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/apps/web/components/ui/FixturePill.tsx) | `node --test tests/frontend-foundation-verification.test.mjs` (Suite 4) | **PASS — automated** | EV-006 / PR #6 |
+| **REQ-FE-APP-010** | Real-Time Incident Command Grid View (`app/incidents/page.tsx`) | Spec §10 | Shylesh Kumar | [`apps/web/app/incidents/page.tsx`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/apps/web/app/incidents/page.tsx) | Page inspection & filter integration test | **PASS — automated** | EV-006 / PR #6 |
+| **REQ-FE-APP-011** | Interactive Incident Investigation & Remediation View | Spec §10 | Shylesh Kumar | [`apps/web/app/incidents/[id]/page.tsx`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/apps/web/app/incidents/[id]/page.tsx) | Conflict recovery & gating simulation verification | **PASS — automated** | EV-006 / PR #6 |
+| **REQ-FE-APP-012** | Automated Frontend Foundation Verification Suite & Zero Secrets Audit | Spec §15, §24 | Shylesh Kumar | [`tests/frontend-foundation-verification.test.mjs`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/tests/frontend-foundation-verification.test.mjs) | `node --test tests/frontend-foundation-verification.test.mjs` (Suite 6) | **PASS — automated** | EV-006 / PR #6 |
+
+---
+
+## 7. Profile Coverage Status
 
 - **Profile H (Hosted Public Portfolio):**
   - Architecture: Vercel (Frontend) + Render (API, `WORKER_ENABLED=false`) + Supabase (Postgres) + Upstash (Redis).
