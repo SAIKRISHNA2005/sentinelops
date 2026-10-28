@@ -92,7 +92,9 @@ sentinelops/
 > 
 > All Git mutations (`add`, `commit`, `push`, `switch`, `merge`, `rebase`, `tag`, `pr`) are performed exclusively by the human engineer in their local terminal. The AI agent provides exact copy-paste PowerShell commands.
 >
-> **Branch Naming Standard:** Always use `feature/<workstream-name>/tm1` or `feature/<workstream-name>/tm2`. Never include phase numbers in branch names.
+> **Branch Naming Standard:** Always use `feature/<workstream-name>/sai` (for Sai Krishnaa) or `feature/<workstream-name>/shylesh` (for Shylesh Kumar). Never include phase numbers in branch names.
+>
+> **Mandatory Scope Non-Interference Rule:** Teammate 1 (Sai Krishnaa) shall NOT touch Teammate 2 (Shylesh Kumar)'s work, and Teammate 2 (Shylesh Kumar) shall NOT touch Teammate 1 (Sai Krishnaa)'s work. Scope boundaries are strictly enforced.
 
 ---
 
