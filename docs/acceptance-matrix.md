@@ -1,0 +1,59 @@
+# SentinelOps — Master Acceptance & Verification Matrix
+
+> **Document Status:** Authoritative Proof & Verification Ledger  
+> **Traceability:** Spec §4.3, §24, §25, §31, Appendix O  
+> **Last Updated:** 2026-10-28  
+> **Integrator:** Designated Teammate Integrator (Sai Krishnaa / Shylesh Kumar)  
+
+---
+
+## 1. Classification & Evidence Standards
+
+Every platform requirement across SentinelOps is tracked in this matrix and classified using truthful statuses:
+- **`PASS — automated`**: Verified by automated test runner with recorded terminal output.
+- **`PASS — manual`**: Verified and signed off by the human engineer with verifiable steps.
+- **`PENDING RUNTIME`**: Static definitions/contracts passed; live application execution scheduled for subsequent runtime milestones.
+- **`BLOCKED`**: Execution blocked by missing upstream dependency or external credential.
+- **`NOT RUN`**: Not yet executed (e.g., optional modules or future milestone capabilities).
+
+---
+
+## 2. Foundation Milestone: Acceptance Ledger
+
+| Req ID | Requirement Description | Spec Clause | Owner | Implementation Artifact | Verification Command / Check | Status | Evidence Ref |
+|---|---|---|---|---|---|---|---|
+| **REQ-FND-001** | Repository Setup & Core `.gitignore` Hygiene | Spec §24.2 | Sai Krishnaa | [`.gitignore`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/.gitignore) | `node --test tests/governance-verification.test.mjs` (Suite 1) | **PASS — automated** | EV-001 / PR #1 |
+| **REQ-FND-002** | Master Environment Template (Zero Secrets) | Spec §24.2 | Sai Krishnaa | [`.env.example`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/.env.example) | `node --test tests/governance-verification.test.mjs` (Suite 3) | **PASS — automated** | EV-001 / PR #1 |
+| **REQ-FND-003** | Security Policy & Leak Runbook | Spec §15, §24.16 | Sai Krishnaa | [`docs/governance/secret-management-policy.md`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/docs/governance/secret-management-policy.md) | Policy inspection & vault setup (`SentinelOps-Vault`) | **PASS — manual** | PR #1 |
+| **REQ-FND-004** | Two-Member Team Agreement & Scope Non-Interference | Spec §1–§5, App. O | Sai Krishnaa | [`docs/governance/team-agreement.md`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/docs/governance/team-agreement.md) | Reciprocal signature & contract agreement | **PASS — manual** | PR #1 |
+| **REQ-FND-005** | Repository Governance & Conventional Commits | Spec §17, §19 | Sai Krishnaa | [`docs/governance/repository-governance.md`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/docs/governance/repository-governance.md) | Enforced named suffixes (`/sai`, `/shylesh`) | **PASS — manual** | PR #1 |
+| **REQ-FND-006** | Cloud Eligibility & $0 Spending Ceiling Audit | Spec §4, §20 | Sai Krishnaa | [`docs/governance/cloud-eligibility-and-cost-policy.md`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/docs/governance/cloud-eligibility-and-cost-policy.md) | Official 2026 free-tier documentation audit | **PASS — manual** | PR #1 |
+| **REQ-FND-007** | Shared TypeScript Contracts Package | Spec §8, §9 | Sai Krishnaa | [`packages/contracts/`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/packages/contracts) | `node --test tests/governance-verification.test.mjs` (Suite 4) | **PASS — automated** | EV-001 / PR #1 |
+| **REQ-FND-008** | Appendix Q.3 Invariants & Incident Fixtures | Spec App. Q.3 | Sai Krishnaa | [`packages/contracts/fixtures/`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/packages/contracts/fixtures) | `node --test tests/governance-verification.test.mjs` (Suite 2) | **PASS — automated** | EV-001 / PR #1 |
+| **REQ-FND-009** | Product User Journey & 6-Stage Lifecycle | Spec §1, §6, §10 | Shylesh Kumar | [`docs/product/product-journey.md`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/docs/product/product-journey.md) | `node --test tests/product-specification.test.mjs` (Suite 1) | **PASS — automated** | EV-002 / PR #2 |
+| **REQ-FND-010** | Operations Console 10-Screen Storyboard | Spec §10 | Shylesh Kumar | [`docs/product/demo-storyboard.md`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/docs/product/demo-storyboard.md) | `node --test tests/product-specification.test.mjs` (Suite 1, 4) | **PASS — automated** | EV-002 / PR #2 |
+| **REQ-FND-011** | Master Evidence Inventory & Video Scripts | Spec §24, §25 | Shylesh Kumar | [`docs/product/evidence-inventory.md`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/docs/product/evidence-inventory.md) | EV-001 to EV-011 mapping & Video A/B scripts | **PASS — manual** | EV-002 / PR #2 |
+| **REQ-FND-012** | Frontend Acceptance Checklist | Spec §10, §25.3, §31 | Shylesh Kumar | [`docs/product/acceptance-checklist.md`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/docs/product/acceptance-checklist.md) | E2E Journeys A–J and viewport bounds | **PASS — manual** | EV-002 / PR #2 |
+| **REQ-FND-013** | WCAG 2.1 AA Static Token Verification | WCAG 2.1 AA | Shylesh Kumar | [`docs/product/demo-storyboard.md`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/docs/product/demo-storyboard.md) | `node --test tests/product-specification.test.mjs` (Suite 4) | **PASS — automated** | EV-002 / PR #2 |
+| **REQ-FND-014** | WCAG 2.1 AA Live Browser Audit | WCAG 2.1 AA | Shylesh Kumar | `apps/web/` (Playwright + axe) | Scheduled for execution upon Next.js app build | **PENDING RUNTIME** | Future Work |
+| **REQ-FND-015** | Live Next.js Contract Fetch Integration | Spec §8, §10 | Shylesh Kumar | `apps/web/` | Scheduled for execution upon Next.js app build | **PENDING RUNTIME** | Future Work |
+| **REQ-FND-016** | Render Free Cold-Start Loader Spec | Spec §10 | Shylesh Kumar | [`docs/product/product-journey.md`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/docs/product/product-journey.md) | Radar pulse state and polling fallback spec | **PASS — manual** | PR #2 |
+| **REQ-FND-017** | Simulated-Only Remediation Guardrail | Spec §10, §24 | Both | [`docs/governance/team-agreement.md`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/docs/governance/team-agreement.md) | Locked `REMEDIATION_EXECUTION_MODE=simulate` | **PASS — manual** | PR #1, PR #2 |
+| **REQ-FND-018** | Public Viewer Read-Only Security Boundary | Spec §24.2, §25.3 | Both | [`docs/product/product-journey.md`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/docs/product/product-journey.md) | Viewer authorization restriction spec | **PASS — manual** | PR #1, PR #2 |
+| **REQ-FND-019** | Zero Cloud Purchases / $0 Budget Verification | Spec §20 | Both | [`docs/governance/cloud-eligibility-and-cost-policy.md`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/docs/governance/cloud-eligibility-and-cost-policy.md) | Verified $0 cloud spending ceiling | **PASS — manual** | PR #1, PR #2 |
+| **REQ-FND-020** | Reciprocal Peer Review & PR Integration Gate | Spec §4.3 | Both | [`docs/team/governance-and-contracts-handoff.md`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/docs/team/governance-and-contracts-handoff.md) | PR #1 and PR #2 reviewed and merged into `main` | **PASS — manual** | PR #1, PR #2 |
+
+---
+
+## 3. Profile Coverage Status
+
+- **Profile H (Hosted Public Portfolio):**
+  - Architecture: Vercel (Frontend) + Render (API, `WORKER_ENABLED=false`) + Supabase (Postgres) + Upstash (Redis).
+  - Remediation Mode: Strictly locked to `simulate`.
+  - Cost: Verified $0 spending ceiling.
+- **Profile L (Complete Local Product):**
+  - Architecture: Docker Compose with NestJS API, PostgreSQL durable job worker (`SKIP LOCKED`), local Prometheus, Loki, Tempo.
+  - Queue Decision: Frozen to transactional `background_jobs` table (no BullMQ).
+- **Profile E (Optional Time-Boxed EC2 Proof):**
+  - Architecture: Owner-controlled temporary AWS instance with immediate teardown policy.
+

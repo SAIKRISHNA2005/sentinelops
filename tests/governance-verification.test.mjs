@@ -107,7 +107,8 @@ test('Suite 1: .gitignore rules and repository hygiene', () => {
     'docs/governance/repository-governance.md',
     'docs/governance/cloud-eligibility-and-cost-policy.md',
     'docs/governance/secret-management-policy.md',
-    'docs/team/governance-and-contracts-handoff.md'
+    'docs/team/governance-and-contracts-handoff.md',
+    'docs/acceptance-matrix.md'
   ];
 
   for (const file of trackedFiles) {
@@ -208,6 +209,7 @@ test('Suite 3: Zero-Secrets and Security Leak Scan', () => {
     'docs/governance/secret-management-policy.md',
     'docs/contracts/api-contracts.md',
     'docs/team/governance-and-contracts-handoff.md',
+    'docs/acceptance-matrix.md',
     'proof/README.md',
     'proof/manifest.json'
   ];
