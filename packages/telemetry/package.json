@@ -1,0 +1,17 @@
+{
+  "name": "@sentinelops/telemetry",
+  "version": "0.1.0",
+  "description": "Pino-compatible structured logger factory with redaction paths and correlation ID helpers",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "author": "SentinelOps Core Team",
+  "license": "MIT"
+}
+
