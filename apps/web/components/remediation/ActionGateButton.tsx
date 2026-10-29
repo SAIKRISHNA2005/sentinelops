@@ -2,12 +2,13 @@
 
 /**
  * Role-Based Action Gate Button
- * Traceability: Spec §24.2, §25.3
+ * Traceability: Spec §24.2, §25.3, Appendix A (RBAC Matrix)
  * Authors: Shylesh Kumar (Frontend & Product Lead)
  */
 
 import React from 'react';
 import type { UserRole } from '../../lib/contracts';
+import { useAuth } from '../../contexts/AuthContext';
 
 export interface ActionGateButtonProps {
   role?: UserRole;
@@ -23,7 +24,7 @@ export interface ActionGateButtonProps {
 }
 
 export function ActionGateButton({
-  role = 'viewer',
+  role,
   userRole,
   label,
   actionLabel,
@@ -34,9 +35,11 @@ export function ActionGateButton({
   allowedRoles = ['operator', 'lead', 'admin', 'responder'],
   disabled = false,
 }: ActionGateButtonProps) {
-  const currentRole = userRole || role;
-  const isViewer = role === 'viewer' || currentRole === 'viewer';
-  const isAllowed = !isViewer && allowedRoles.includes(currentRole) && !disabled;
+  const auth = useAuth();
+  // If role is explicitly provided, use it; otherwise fall back to active session role
+  const activeRole: UserRole = userRole || role || auth.role || 'viewer';
+  const isViewer = role === 'viewer' || activeRole === 'viewer';
+  const isAllowed = !isViewer && allowedRoles.includes(activeRole) && !disabled;
   const clickHandler = onExecute || onClick;
   const buttonContent = children || label || actionLabel || 'Execute Action';
 

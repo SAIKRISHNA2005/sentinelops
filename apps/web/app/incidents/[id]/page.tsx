@@ -6,6 +6,7 @@ import type { IncidentDetail, UserRole } from '../../../lib/contracts';
 import { SeverityBadge, StatusBadge } from '../../../components/ui/Badge';
 import { FixturePill } from '../../../components/ui/FixturePill';
 import { ActionGateButton } from '../../../components/remediation/ActionGateButton';
+import { useAuth } from '../../../contexts/AuthContext';
 
 // Pre-seeded detail fixture for offline or waking instances
 const FALLBACK_DETAIL_FIXTURE: IncidentDetail = {
@@ -41,7 +42,7 @@ export default function IncidentDetailPage({ params }: IncidentPageProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isConflict, setIsConflict] = useState(false);
-  const [userRole, setUserRole] = useState<UserRole>('viewer');
+  const { role: userRole, switchRole } = useAuth();
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
 
   const apiClient = useMemo(() => new ApiClient('', userRole), [userRole]);
@@ -161,7 +162,7 @@ export default function IncidentDetailPage({ params }: IncidentPageProps) {
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Active Role Profile:</span>
           <select
             value={userRole}
-            onChange={(e) => setUserRole(e.target.value as UserRole)}
+            onChange={(e) => switchRole(e.target.value as UserRole)}
             className="rounded border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-200 focus:border-emerald-500 focus:outline-none"
           >
             <option value="viewer">Viewer (Read-Only Demo)</option>

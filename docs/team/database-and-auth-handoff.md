@@ -104,3 +104,38 @@ The following synthetic fixtures are available in `packages/contracts/src/fixtur
 3. **Role-Aware UI:**
    - Use `GET /api/v1/me` upon session initialization to populate user state and toggle UI capabilities based on permissions.
 
+---
+
+## 6. Shylesh Kumar's Frontend Authentication Implementation & Evidence
+
+> **Author:** Shylesh Kumar (Frontend & Product Lead)  
+> **Topic:** Auth UI, Session State, Role-Aware Layouts, and Verification Evidence  
+
+### Delivered Scope
+1. **Authentication State & Context (`apps/web/contexts/AuthContext.tsx`):**
+   - Implemented `AuthProvider` and `useAuth()` hook managing active user session, token attachment, and role switching.
+   - Initialized with default `viewer` profile (`viewer@sentinelops.test`) conforming to Spec §24.2 public viewer policy.
+   - Synchronizes selected demo role to `localStorage` (`sentinelops_auth_role`) for seamless navigation across routes.
+   - Integrated `can(permission)` checking against the authoritative `ROLE_PERMISSIONS_MAP`.
+2. **Accessible Authentication Page (`apps/web/app/login/page.tsx`):**
+   - High-contrast console authentication interface (`/login`).
+   - Standard credentials entry form with WCAG 2.1 AA accessible labels, ARIA landmarks, and status alerts.
+   - Fast-login presets for all 3 demo personas (`viewer`, `responder`, `admin`) with instant feedback.
+   - Truthful fixture notice (`[SYNTHETIC AUTH CONSOLE]`) distinguishing simulated auth from production cloud accounts.
+3. **Role-Aware Navigation & Header (`apps/web/components/navigation/Navbar.tsx`):**
+   - Dynamic user avatar and role indicator in the top navbar.
+   - Interactive `RoleSwitcher` dropdown allowing reviewers and visitors to test Viewer, Responder, and Admin perspectives instantly.
+   - Direct link to `/login` to view or switch active credentials.
+4. **Remediation Action Gating (`apps/web/components/remediation/ActionGateButton.tsx`):**
+   - Connected directly to `useAuth()` to dynamically disable mutation buttons when the active role is `viewer`.
+   - Displays truthful contract disclaimer tooltip: *"Public Viewer access is read-only by contract (Spec §24.2)."*
+5. **Incident Detail Page Dynamic Integration (`apps/web/app/incidents/[id]/page.tsx`):**
+   - Incident triage and simulated remediation controls dynamically react to the active session role.
+
+### Verification Evidence
+- **Automated Tests:** `pnpm test` executed with 147/147 passing tests across 51 suites.
+  - Dedicated suite `tests/frontend-auth-verification.test.mjs` verifying auth context, login accessibility, role switcher, and negative gating paths.
+- **Production Build:** `pnpm build` exited with code 0 (all 6 static/dynamic routes compiled).
+- **Doc Integrity:** `node scripts/check-docs.mjs` exited with code 0 (9/9 docs passed).
+- **Zero Secrets:** Verified no private tokens, database credentials, or service role keys in client source code.
+
