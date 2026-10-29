@@ -81,6 +81,9 @@ postgres-data/
 redis-data/
 loki-data/
 prometheus-data/
+tempo-data/
+telemetry/**/data/
+demo/.runtime/
 .docker/
 
 # ------------------------------------------------------------------------------
