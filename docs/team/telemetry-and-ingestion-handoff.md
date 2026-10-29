@@ -116,3 +116,40 @@ export interface GitHubWebhookResponse {
 3. **Telemetry & Timeline Visuals:**
    - Display deployment change events and alert triggers chronologically in the Incident Workspace timeline journal.
 
+
+---
+
+## 5. Frontend Deliverables Completed by Shylesh Kumar
+
+Shylesh Kumar has implemented, verified, and integrated all frontend and product deliverables for this milestone:
+
+### 1. Synthetic Demo Scenario Trigger Modal (`apps/web/components/scenarios/ScenarioTriggerModal.tsx`)
+- Fully interactive modal exposing the 5 canonical failure modes from Spec §14.2:
+  - `bad-canary-deployment`: Checkout Service (critical, 120s TTL).
+  - `connection-pool-saturation`: Inventory Service (high, 180s TTL).
+  - `database-deadlock`: Checkout Service (high, 90s TTL).
+  - `dependency-latency-spike`: Checkout Service (critical, 240s TTL).
+  - `auth-cert-expiry`: Auth Service (critical, 60s TTL).
+- Truthful fixture notice: Prominent `[SYNTHETIC SCENARIO]` badges ensuring transparent demonstration in Profile H.
+- Role-based authorization gating: Viewer role is strictly read-only with explanatory tooltip; Responder/Admin roles can trigger scenarios.
+
+### 2. Admin Demo Environment Reset Modal (`apps/web/components/scenarios/DemoResetModal.tsx`)
+- Destructive action guard requiring exact typed confirmation string (`RESET DEMO`).
+- Strict Admin role check (`isAdmin`); Viewers and Responders are prevented from purging state.
+- Purges ephemeral `demo_scenario_runs` and synthetic telemetry rows, restoring baseline fixtures.
+
+### 3. Chronological Incident Timeline Cards (`apps/web/app/incidents/[id]/page.tsx`)
+- Enhanced `TimelineEventCard` component rendering structured visual cards:
+  - **Alert Events:** `ALERT` badge in deep rose, severity pill (`critical`, `high`, `medium`), rule name, and truthful `[SYNTHETIC SIGNAL]` pill.
+  - **Deployment Events:** `DEPLOY` badge in cyan, monospace commit SHA chip (`commit:<sha>`), version pill, and author tag.
+  - **Status Transitions & Assignments:** Distinct color-coded badges and border accents.
+  - Pre-seeded fallback telemetry alert and deployment events in `FALLBACK_EVENTS` for Profile H cold-start and waking instances.
+
+### 4. Navigation & Workspace Integration
+- `apps/web/components/navigation/Navbar.tsx`: Integrated "Scenarios" launcher button and Admin-only "Reset" button.
+- `apps/web/app/incidents/page.tsx`: Integrated "Trigger Demo Incident" button in the page header with live incident list re-fetching.
+
+### 5. Verification & Test Evidence
+- Production build: `pnpm --filter @sentinelops/web build` passed cleanly with all 7 static and dynamic pages generated.
+- Test Suite: `tests/frontend-telemetry-and-scenarios-verification.test.mjs` (13 tests passing across 6 suites).
+- Zero secrets detected across all newly introduced frontend components and contracts.

@@ -2,7 +2,7 @@
   "$schema": "./schema/manifest.schema.json",
   "project": "sentinelops",
   "version": "0.1.0-alpha.0",
-  "lastUpdated": "2026-10-29T14:15:00.000Z",
+  "lastUpdated": "2026-10-29T16:52:00.493Z",
   "milestones": {
     "foundation": {
       "name": "Repository Setup, Governance & Architecture Specification",
@@ -227,7 +227,7 @@
     },
     "telemetryAndWebhooks": {
       "name": "Telemetry Ingestion, Alert Processing & GitHub App Webhooks",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETE",
       "sai": {
         "author": "Sai Krishnaa",
         "role": "Backend & Platform Lead",
@@ -263,7 +263,31 @@
         "role": "Frontend & Product Lead",
         "workstream": "telemetry-ingestion",
         "branch": "feature/telemetry-ingestion/shylesh",
-        "status": "PENDING"
+        "status": "COMPLETE",
+        "verifiedCommands": [
+          "pnpm --filter @sentinelops/web build",
+          "node --test tests/frontend-telemetry-and-scenarios-verification.test.mjs",
+          "powershell -ExecutionPolicy Bypass -File scripts/verify-phase.ps1"
+        ],
+        "testResult": "PASS — automated",
+        "prProposed": {
+          "sourceBranch": "feature/telemetry-ingestion/shylesh",
+          "targetBranch": "main",
+          "title": "feat(scenarios): demo scenario trigger modal, environment reset & incident timeline signals [Shylesh Kumar]"
+        },
+        "evidenceFiles": [
+          "packages/contracts/src/scenarios.ts",
+          "packages/contracts/src/incidents.ts",
+          "apps/web/lib/api-client.ts",
+          "apps/web/components/scenarios/ScenarioTriggerModal.tsx",
+          "apps/web/components/scenarios/DemoResetModal.tsx",
+          "apps/web/components/navigation/Navbar.tsx",
+          "apps/web/app/incidents/page.tsx",
+          "apps/web/app/incidents/[id]/page.tsx",
+          "docs/team/telemetry-and-ingestion-handoff.md",
+          "docs/acceptance-matrix.md",
+          "tests/frontend-telemetry-and-scenarios-verification.test.mjs"
+        ]
       }
     }
   }

@@ -153,7 +153,7 @@ SentinelOps is an autonomous AI-powered reliability engineering and incident rem
   - Monorepo Test Baseline: **173 tests passing across 61 test suites** with zero failures.
 
 ### Milestone: Telemetry Ingestion, Alert Processing & GitHub App Webhooks
-- **Status:** **COMPLETED & VERIFIED (Sai Krishnaa Scope)**
+- **Status:** **COMPLETED & VERIFIED**
 - **Sai Krishnaa (Backend & Platform Lead):**
   - Implementation Branch: `feature/telemetry-ingestion/sai`
   - Sensitive Data Redactor Engine (`packages/telemetry/src/redactor.ts`):
@@ -180,8 +180,29 @@ SentinelOps is an autonomous AI-powered reliability engineering and incident rem
   - Verification Suite: `tests/telemetry-and-ingestion-verification.test.mjs` (20 tests passed).
   - Monorepo Test Baseline: **193 tests passing across 67 test suites** with zero failures.
 - **Shylesh Kumar (Frontend & Product Lead):**
-  - Implementation Branch: `feature/telemetry-ingestion/shylesh` (Pending execution)
-  - Deliverables: Synthetic demo scenario generator, scenario runner UI, telemetry charts, and incident timeline UI components.
+  - Implementation Branch: `feature/telemetry-ingestion/shylesh`
+  - Status: **COMPLETED & VERIFIED**
+  - Canonical Scenario Contracts & Definitions (`packages/contracts/src/scenarios.ts`):
+    - Exported `CANONICAL_DEMO_SCENARIOS` with the 5 canonical failure modes from Spec §14.2 (`bad-canary-deployment`, `connection-pool-saturation`, `database-deadlock`, `dependency-latency-spike`, `auth-cert-expiry`).
+  - Synthetic Demo Scenario Trigger Modal (`apps/web/components/scenarios/ScenarioTriggerModal.tsx`):
+    - Modal UI with scenario catalog cards, target services, duration estimates, failure mode descriptions, and prominent truthful `[SYNTHETIC SCENARIO]` badges.
+    - Role-based gating disabling execution for Viewer role with explanatory banner; enabled for Operator/Responder/Admin.
+  - Admin Demo Environment Reset Modal (`apps/web/components/scenarios/DemoResetModal.tsx`):
+    - Destructive action guard with `[SYNTHETIC ENVIRONMENT]` badge requiring typed confirmation `RESET DEMO`.
+    - Strict Admin role check (`isAdmin`).
+  - Chronological Incident Timeline Cards (`apps/web/app/incidents/[id]/page.tsx`):
+    - Added `TimelineEventCard` component with visual cards for `alert` (rose badge, severity pills, rule name, and truthful `[SYNTHETIC SIGNAL]` tag) and `deployment` (cyan badge, commit SHA monospace chip, version, author).
+    - Pre-seeded fallback telemetry and deployment events in `FALLBACK_EVENTS` for Profile H resilience.
+  - Navigation & Console Integration:
+    - Navbar launcher buttons ("Scenarios", Admin "Reset") in `apps/web/components/navigation/Navbar.tsx`.
+    - "Trigger Demo Incident" button in incidents list header (`apps/web/app/incidents/page.tsx`).
+  - Strongly Typed API Client (`apps/web/lib/api-client.ts`):
+    - Added `getScenarios()`, `triggerScenario()`, `resetDemoEnvironment()`, `ingestAlert()`, `ingestDeployment()`.
+  - Next.js Production Build:
+    - `pnpm --filter @sentinelops/web build` passed cleanly (exit code 0; 7 static/dynamic routes generated).
+  - Verification Suite:
+    - `tests/frontend-telemetry-and-scenarios-verification.test.mjs` (13 tests passed across 6 test suites).
+  - Monorepo Test Baseline: **206 tests passing across 73 test suites** with zero failures.
 
 ---
 

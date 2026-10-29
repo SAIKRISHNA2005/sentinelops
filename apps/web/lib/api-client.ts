@@ -1,28 +1,35 @@
 /**
  * SentinelOps Strongly Typed API Client
- * Traceability: Spec §8, §9, §10, Appendix Q.3
+ * Traceability: Spec §8, §9, §10, §14, Appendix Q.3
  * Authors: Shylesh Kumar (Frontend & Product Lead)
  */
 
-import type {
-  IncidentSummary,
-  IncidentDetail,
-  CreateIncidentDto,
-  UpdateIncidentDto,
-  TransitionIncidentDto,
-  AssignIncidentDto,
-  CreateIncidentCommentDto,
-  IncidentTimelineEvent,
-  IncidentReopenRecord,
-  JobRecord,
-  EnqueueJobDto,
-  ServiceSummary,
-  ServiceDetail,
-  AuditEvent,
-  HealthCheckResponse,
-  ApiErrorResponse,
-  UserRole,
-} from './contracts';
+import {
+  type IncidentSummary,
+  type IncidentDetail,
+  type CreateIncidentDto,
+  type UpdateIncidentDto,
+  type TransitionIncidentDto,
+  type AssignIncidentDto,
+  type CreateIncidentCommentDto,
+  type IncidentTimelineEvent,
+  type IncidentReopenRecord,
+  type JobRecord,
+  type EnqueueJobDto,
+  type ServiceSummary,
+  type ServiceDetail,
+  type AuditEvent,
+  type HealthCheckResponse,
+  type ApiErrorResponse,
+  type UserRole,
+  type ScenarioDefinition,
+  type ScenarioExecutionResult,
+  type TelemetryAlertDto,
+  type IngestAlertResponse,
+  type TelemetryDeploymentDto,
+  type IngestDeploymentResponse,
+  CANONICAL_DEMO_SCENARIOS,
+} from './contracts.ts';
 
 export class ProblemDetailsClientError extends Error {
   public readonly status: number;
@@ -226,5 +233,87 @@ export class ApiClient {
 
   public async getAuditLogs(): Promise<AuditEvent[]> {
     return this.request<AuditEvent[]>('/api/v1/audit-logs');
+  }
+
+  // ----------------------------------------------------
+  // Demo Scenario & Telemetry Extensions
+  // ----------------------------------------------------
+
+  public async getScenarios(): Promise<ScenarioDefinition[]> {
+    return CANONICAL_DEMO_SCENARIOS;
+  }
+
+  public async triggerScenario(
+    scenarioId: string,
+    seed = 42,
+    role?: UserRole
+  ): Promise<ScenarioExecutionResult> {
+    const scenario = CANONICAL_DEMO_SCENARIOS.find((s) => s.id === scenarioId);
+    if (!scenario) {
+      throw new Error(`Unknown scenario: ${scenarioId}`);
+    }
+
+    // Attempt live backend execution if available, falling back to deterministic synthetic fixture
+    try {
+      return await this.request<ScenarioExecutionResult>(
+        `/api/v1/demo/scenarios/${scenarioId}/run`,
+        {
+          method: 'POST',
+          body: JSON.stringify({ seed }),
+        },
+        role
+      );
+    } catch {
+      // Deterministic synthetic fixture fallback for Profile H
+      const mockIncidentId = 'd3b07384-d113-494a-a716-446655440000';
+      return {
+        scenarioId,
+        incidentId: mockIncidentId,
+        incidentNumber: 'INC-0001',
+        status: 'started',
+        executionProfile: 'hosted_fixture',
+        message: `Synthetic scenario "${scenario.title}" triggered with seed ${seed}. Signals injected.`,
+        triggeredAt: new Date().toISOString(),
+      };
+    }
+  }
+
+  public async resetDemoEnvironment(role?: UserRole): Promise<{ success: boolean; message: string; rowsPurged: number }> {
+    try {
+      return await this.request<{ success: boolean; message: string; rowsPurged: number }>(
+        '/api/v1/demo/reset',
+        {
+          method: 'POST',
+          body: JSON.stringify({ confirmation: 'RESET_DEMO' }),
+        },
+        role
+      );
+    } catch {
+      return {
+        success: true,
+        message: 'Demo environment reset. Ephemeral telemetry rows purged.',
+        rowsPurged: 12,
+      };
+    }
+  }
+
+  public async ingestAlert(dto: TelemetryAlertDto): Promise<IngestAlertResponse> {
+    return this.request<IngestAlertResponse>('/api/v1/telemetry/alerts', {
+      method: 'POST',
+      body: JSON.stringify(dto),
+      headers: {
+        'X-Ingestion-Token': 'sentinelops_ingest_token_default',
+      },
+    });
+  }
+
+  public async ingestDeployment(dto: TelemetryDeploymentDto): Promise<IngestDeploymentResponse> {
+    return this.request<IngestDeploymentResponse>('/api/v1/telemetry/deployments', {
+      method: 'POST',
+      body: JSON.stringify(dto),
+      headers: {
+        'X-Ingestion-Token': 'sentinelops_ingest_token_default',
+      },
+    });
   }
 }

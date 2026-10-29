@@ -71,7 +71,123 @@ const FALLBACK_EVENTS: IncidentTimelineEvent[] = [
     description: "Status transitioned from 'open' to 'investigating'",
     createdAt: '2026-10-28T14:05:00Z',
   },
+  {
+    id: 'evt-04',
+    incidentId: '550e8400-e29b-41d4-a716-446655440001',
+    type: 'alert',
+    actor: 'Telemetry Ingestion Gateway',
+    description: '[Alert Ingested] RedisMemoryExhaustion (critical): Redis memory reached 94% threshold on redis-master [SYNTHETIC SIGNAL]',
+    createdAt: '2026-10-28T14:06:00Z',
+  },
+  {
+    id: 'evt-05',
+    incidentId: '550e8400-e29b-41d4-a716-446655440001',
+    type: 'deployment',
+    actor: 'GitHub App Webhook',
+    description: '[Deployment Event] Version v2.4.1 (c7a18f2) completed in production by ci/cd [SYNTHETIC SIGNAL]',
+    createdAt: '2026-10-28T14:08:00Z',
+  },
 ];
+
+function TimelineEventCard({ evt }: { evt: IncidentTimelineEvent }) {
+  const isAlert = evt.type === 'alert' || evt.description?.toLowerCase().includes('[alert') || evt.actor?.toLowerCase().includes('telemetry');
+  const isDeployment = evt.type === 'deployment' || evt.description?.toLowerCase().includes('[deployment') || evt.actor?.toLowerCase().includes('deployment') || evt.actor?.toLowerCase().includes('github');
+  const isStatus = evt.type === 'status_change';
+  const isAssignment = evt.type === 'assignment';
+  const isReopen = evt.type === 'reopen';
+
+  // Extract commit SHA if deployment
+  const shaMatch = isDeployment ? evt.description?.match(/\b([0-9a-f]{7,40})\b/i) : null;
+  const commitSha = shaMatch ? shaMatch[1].slice(0, 7) : null;
+
+  // Extract severity if alert
+  let alertSeverity: 'critical' | 'high' | 'medium' | 'low' | null = null;
+  if (isAlert) {
+    const descLower = evt.description?.toLowerCase() || '';
+    if (descLower.includes('(critical)') || descLower.includes('critical')) alertSeverity = 'critical';
+    else if (descLower.includes('(high)') || descLower.includes('high')) alertSeverity = 'high';
+    else if (descLower.includes('(medium)') || descLower.includes('medium')) alertSeverity = 'medium';
+    else if (descLower.includes('(low)') || descLower.includes('low')) alertSeverity = 'low';
+  }
+
+  // Border & badge styling
+  let borderAccent = 'border-l-2 border-l-emerald-500 bg-slate-950/60';
+  let badgeStyle = 'bg-emerald-950 text-emerald-300 border border-emerald-700/60';
+  let badgeLabel = 'NOTE';
+
+  if (isAlert) {
+    borderAccent = 'border-l-2 border-l-rose-500 bg-rose-950/10';
+    badgeStyle = 'bg-rose-950 text-rose-300 border border-rose-700/60';
+    badgeLabel = 'ALERT';
+  } else if (isDeployment) {
+    borderAccent = 'border-l-2 border-l-cyan-500 bg-cyan-950/10';
+    badgeStyle = 'bg-cyan-950 text-cyan-300 border border-cyan-700/60';
+    badgeLabel = 'DEPLOY';
+  } else if (isStatus) {
+    borderAccent = 'border-l-2 border-l-purple-500 bg-purple-950/10';
+    badgeStyle = 'bg-purple-950 text-purple-300 border border-purple-700/60';
+    badgeLabel = 'STATUS';
+  } else if (isAssignment) {
+    borderAccent = 'border-l-2 border-l-blue-500 bg-blue-950/10';
+    badgeStyle = 'bg-blue-950 text-blue-300 border border-blue-700/60';
+    badgeLabel = 'ASSIGN';
+  } else if (isReopen) {
+    borderAccent = 'border-l-2 border-l-amber-500 bg-amber-950/10';
+    badgeStyle = 'bg-amber-950 text-amber-300 border border-amber-700/60';
+    badgeLabel = 'REOPEN';
+  }
+
+  const isSynthetic = evt.description?.includes('[SYNTHETIC SIGNAL]') || evt.description?.includes('[SYNTHETIC SCENARIO]');
+
+  return (
+    <div
+      key={evt.id}
+      data-testid={`timeline-event-${evt.id}`}
+      className={`rounded border border-slate-800/80 p-3.5 flex items-start gap-3.5 transition-colors ${borderAccent}`}
+    >
+      <div className={`mt-0.5 px-2 py-0.5 rounded text-[10px] font-mono font-bold shrink-0 uppercase ${badgeStyle}`}>
+        {badgeLabel}
+      </div>
+
+      <div className="flex-1 min-w-0 space-y-1.5">
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="font-semibold text-slate-200">{evt.actor}</span>
+            {isAlert && alertSeverity && (
+              <span
+                className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${
+                  alertSeverity === 'critical'
+                    ? 'bg-rose-900/60 text-rose-300 border border-rose-600/50'
+                    : alertSeverity === 'high'
+                    ? 'bg-amber-900/60 text-amber-300 border border-amber-600/50'
+                    : 'bg-blue-900/60 text-blue-300 border border-blue-600/50'
+                }`}
+              >
+                {alertSeverity}
+              </span>
+            )}
+            {isDeployment && commitSha && (
+              <code className="px-1.5 py-0.5 rounded bg-slate-900 text-cyan-300 border border-slate-700 text-[10px] font-mono">
+                commit:{commitSha}
+              </code>
+            )}
+            {isSynthetic && (
+              <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                [SYNTHETIC SIGNAL]
+              </span>
+            )}
+          </div>
+          <span className="text-slate-500 font-mono text-[11px] shrink-0">
+            {new Date(evt.createdAt).toLocaleTimeString()}
+          </span>
+        </div>
+        <p className="text-xs text-slate-300 leading-relaxed break-words font-sans">
+          {evt.description}
+        </p>
+      </div>
+    </div>
+  );
+}
 
 interface IncidentPageProps {
   params: Promise<{ id: string }>;
@@ -633,34 +749,7 @@ export default function IncidentDetailPage({ params }: IncidentPageProps) {
         {/* Events Feed */}
         <div className="space-y-3 pt-2">
           {timelineEvents.map((evt) => (
-            <div
-              key={evt.id}
-              className="rounded border border-slate-800/80 bg-slate-950/60 p-3.5 flex items-start gap-3.5"
-            >
-              <div
-                className={`mt-0.5 p-1.5 rounded-full text-[10px] font-mono shrink-0 ${
-                  evt.type === 'status_change'
-                    ? 'bg-purple-950 text-purple-300 border border-purple-700/60'
-                    : evt.type === 'assignment'
-                    ? 'bg-blue-950 text-blue-300 border border-blue-700/60'
-                    : evt.type === 'reopen'
-                    ? 'bg-amber-950 text-amber-300 border border-amber-700/60'
-                    : 'bg-emerald-950 text-emerald-300 border border-emerald-700/60'
-                }`}
-              >
-                {evt.type === 'status_change' ? 'STATUS' : evt.type === 'assignment' ? 'ASSIGN' : evt.type === 'reopen' ? 'REOPEN' : 'NOTE'}
-              </div>
-
-              <div className="flex-1 min-w-0 space-y-1">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-slate-200">{evt.actor}</span>
-                  <span className="text-slate-500 font-mono text-[11px]">
-                    {new Date(evt.createdAt).toLocaleTimeString()}
-                  </span>
-                </div>
-                <p className="text-xs text-slate-300 leading-relaxed break-words">{evt.description}</p>
-              </div>
-            </div>
+            <TimelineEventCard key={evt.id} evt={evt} />
           ))}
         </div>
       </div>
