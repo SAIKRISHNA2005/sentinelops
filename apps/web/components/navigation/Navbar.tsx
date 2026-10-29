@@ -1,0 +1,113 @@
+'use client';
+
+/**
+ * Global Navigation Header Component
+ * Traceability: Spec §24.2, WCAG 2.1 AA Compliance
+ * Author: Shylesh Kumar (Frontend & Product Lead)
+ */
+
+import React from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { ColdStartRadar } from '../system/ColdStartRadar';
+import { RoleSwitcher } from '../auth/RoleSwitcher';
+import { useAuth } from '../../contexts/AuthContext';
+
+export function Navbar() {
+  const pathname = usePathname();
+  const { user } = useAuth();
+
+  const isNavActive = (href: string) => {
+    if (href === '/' && pathname === '/') return true;
+    if (href !== '/' && pathname?.startsWith(href)) return true;
+    return false;
+  };
+
+  return (
+    <header
+      role="banner"
+      className="border-b border-[var(--border-subtle)] bg-[var(--surface-surface)]/80 backdrop-blur-md sticky top-0 z-40 px-4 py-3"
+    >
+      <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+        {/* Brand & Profile Indicator */}
+        <div className="flex items-center gap-3">
+          <Link
+            href="/"
+            className="flex items-center gap-2 group focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] rounded"
+          >
+            <span
+              className="w-2.5 h-2.5 rounded-full bg-[var(--status-investigating)] shadow-[0_0_8px_var(--status-investigating)]"
+              aria-hidden="true"
+            />
+            <span className="font-mono font-bold tracking-wider text-base text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors">
+              SENTINEL<span className="text-[var(--accent-primary)]">OPS</span>
+            </span>
+          </Link>
+
+          <span
+            className="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-medium border border-[var(--status-mitigated)]/40 text-[var(--status-mitigated)] bg-[var(--status-mitigated)]/10"
+            title="Current runtime profile: Profile H (Hosted Public Demo with synthetic fixtures)"
+          >
+            PROFILE H • HOSTED FIXTURE
+          </span>
+        </div>
+
+        {/* Navigation Links */}
+        <nav role="navigation" aria-label="Main Navigation" className="flex items-center gap-1 sm:gap-4 text-sm font-medium">
+          <Link
+            href="/"
+            className={`px-3 py-1.5 rounded-md transition-colors ${
+              isNavActive('/')
+                ? 'text-[var(--text-primary)] bg-[var(--surface-raised)] font-semibold'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-raised)]'
+            }`}
+          >
+            Overview
+          </Link>
+          <Link
+            href="/incidents"
+            className={`px-3 py-1.5 rounded-md transition-colors ${
+              isNavActive('/incidents')
+                ? 'text-[var(--text-primary)] bg-[var(--surface-raised)] font-semibold'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-raised)]'
+            }`}
+          >
+            Incidents
+          </Link>
+          <span
+            className="hidden md:flex px-3 py-1.5 rounded-md text-[var(--text-muted)] cursor-not-allowed opacity-60 items-center gap-1.5"
+            title="Available in Profile L (Full Local / Compose stack)"
+          >
+            Runbooks
+            <span className="text-[10px] font-mono px-1 py-0.2 rounded bg-[var(--surface-sunken)] border border-[var(--border-subtle)]">
+              Profile L
+            </span>
+          </span>
+        </nav>
+
+        {/* Right-Side Controls: Radar, Role Switcher & Auth */}
+        <div className="flex items-center gap-3">
+          <ColdStartRadar />
+
+          {/* Interactive Demo Role Switcher */}
+          <RoleSwitcher />
+
+          {/* User Profile / Login Link */}
+          <Link
+            href="/login"
+            className="flex items-center gap-2 px-2.5 py-1 text-xs font-medium rounded-md border border-[var(--border-subtle)] bg-[var(--surface-raised)] hover:bg-[var(--surface-surface)] hover:text-[var(--text-primary)] text-[var(--text-secondary)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+            title={`Signed in as ${user.displayName} (${user.email}). Click to view login options.`}
+          >
+            <span className="w-5 h-5 rounded-full bg-[var(--surface-sunken)] border border-[var(--border-subtle)] flex items-center justify-center text-[10px] font-mono font-bold text-[var(--accent-primary)]">
+              {user.displayName.charAt(0).toUpperCase()}
+            </span>
+            <span className="hidden lg:inline-block max-w-[120px] truncate">
+              {user.displayName}
+            </span>
+          </Link>
+        </div>
+      </div>
+    </header>
+  );
+}
+
