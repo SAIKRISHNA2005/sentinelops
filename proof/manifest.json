@@ -2,7 +2,7 @@
   "$schema": "./schema/manifest.schema.json",
   "project": "sentinelops",
   "version": "0.1.0-alpha.0",
-  "lastUpdated": "2026-10-29T12:30:00.000Z",
+  "lastUpdated": "2026-10-29T14:15:00.000Z",
   "milestones": {
     "foundation": {
       "name": "Repository Setup, Governance & Architecture Specification",
@@ -15,7 +15,7 @@
         "verifiedCommands": [
           "node tests/governance-verification.test.mjs"
         ],
-        "testResult": "PASS \u2014 automated",
+        "testResult": "PASS — automated",
         "prNumber": 1,
         "prStatus": "MERGED",
         "evidenceFiles": [
@@ -38,7 +38,7 @@
         "verifiedCommands": [
           "node --test tests/product-specification.test.mjs"
         ],
-        "testResult": "PASS \u2014 automated",
+        "testResult": "PASS — automated",
         "prNumber": 2,
         "prStatus": "MERGED",
         "evidenceFiles": [
@@ -62,7 +62,7 @@
         "verifiedCommands": [
           "node --test tests/architecture-verification.test.mjs"
         ],
-        "testResult": "PASS \u2014 automated",
+        "testResult": "PASS — automated",
         "prNumber": 3,
         "prStatus": "MERGED",
         "evidenceFiles": [
@@ -91,7 +91,7 @@
         "verifiedCommands": [
           "node --test tests/frontend-architecture-verification.test.mjs"
         ],
-        "testResult": "PASS \u2014 automated",
+        "testResult": "PASS — automated",
         "prNumber": 4,
         "prStatus": "MERGED",
         "evidenceFiles": [
@@ -113,7 +113,7 @@
         "verifiedCommands": [
           "node --test tests/database-and-auth-verification.test.mjs"
         ],
-        "testResult": "PASS \u2014 automated",
+        "testResult": "PASS — automated",
         "prNumber": 5,
         "prStatus": "MERGED",
         "evidenceFiles": [
@@ -146,7 +146,7 @@
         "verifiedCommands": [
           "node --test tests/frontend-auth-verification.test.mjs"
         ],
-        "testResult": "PASS \u2014 automated",
+        "testResult": "PASS — automated",
         "prNumber": 6,
         "prStatus": "MERGED",
         "evidenceFiles": [
@@ -161,6 +161,45 @@
           "docs/team/database-and-auth-handoff.md",
           "tests/frontend-auth-verification.test.mjs"
         ]
+      }
+    },
+    "servicesAndIncidents": {
+      "name": "Core Services Catalog & Incident Lifecycle State Machine",
+      "status": "IN_PROGRESS",
+      "sai": {
+        "author": "Sai Krishnaa",
+        "role": "Backend & Platform Lead",
+        "workstream": "incident-management",
+        "branch": "feature/incident-management/sai",
+        "verifiedCommands": [
+          "node --test tests/services-and-incidents-verification.test.mjs",
+          "powershell -ExecutionPolicy Bypass -File scripts/verify-phase.ps1"
+        ],
+        "testResult": "PASS — automated",
+        "prProposed": {
+          "sourceBranch": "feature/incident-management/sai",
+          "targetBranch": "main",
+          "title": "feat(incidents): core services catalog and lifecycle state machine [Sai Krishnaa]"
+        },
+        "evidenceFiles": [
+          "database/migrations/005_incident_lifecycle_and_service_registry.sql",
+          "services/api/src/services-catalog/services.service.ts",
+          "services/api/src/services-catalog/services.controller.ts",
+          "services/api/src/incidents/incidents.service.ts",
+          "services/api/src/incidents/incidents.controller.ts",
+          "services/api/src/incidents/incidents.repository.ts",
+          "services/api/src/common/interceptors/idempotency.interceptor.ts",
+          "packages/contracts/src/incidents.ts",
+          "docs/team/services-and-incidents-handoff.md",
+          "tests/services-and-incidents-verification.test.mjs"
+        ]
+      },
+      "shylesh": {
+        "author": "Shylesh Kumar",
+        "role": "Frontend & Product Lead",
+        "workstream": "incident-management",
+        "branch": "feature/incident-management/shylesh",
+        "status": "PENDING"
       }
     }
   }

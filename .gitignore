@@ -11,6 +11,8 @@
 !.env.example
 !.env.local.example
 !.env.production.example
+!apps/web/.env.example
+!**/.env.example
 *.pem
 *.key
 *.ppk
@@ -125,5 +127,3 @@ proof/raw/
 docs/spec/sentinelops-project-details.md
 docs/research/SentinelOps-Cloud-Free-Tier-and-Proof-Report.md
 docs/prompts/
-
-

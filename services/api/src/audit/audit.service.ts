@@ -73,6 +73,39 @@ export class AuditService {
     return newLog;
   }
 
+  public async recordAuditEvent(params: {
+    eventType?: string;
+    action?: any;
+    actorId?: string;
+    actorRole?: any;
+    targetEntity?: any;
+    resourceType?: any;
+    targetId?: string;
+    resourceId?: string;
+    details?: Record<string, unknown>;
+    metadata?: Record<string, unknown>;
+    ipAddress?: string;
+    userAgent?: string;
+    isFixture?: boolean;
+    [key: string]: unknown;
+  }): Promise<AuditEvent> {
+    return this.recordEvent({
+      action: (params.action || params.eventType || 'incident.update') as any,
+      actorId: params.actorId || 'system',
+      actorRole: (params.actorRole || 'responder') as any,
+      resourceType: (params.resourceType || params.targetEntity || 'incident') as any,
+      resourceId: params.resourceId || params.targetId || 'unknown',
+      details: params.details || params.metadata || {},
+      ipAddress: params.ipAddress,
+      userAgent: params.userAgent,
+      isFixture: params.isFixture ?? true,
+    });
+  }
+
+  public async record(event: any): Promise<AuditEvent> {
+    return this.recordAuditEvent(event);
+  }
+
   public async recordAuthzDenied(params: {
     actorId: string;
     actorRole: UserRole;
