@@ -4,5 +4,4 @@
  * Authors: Shylesh Kumar (Frontend & Product Lead)
  */
 
-export * from '../../../packages/contracts/src/index';
-
+export * from '../../../packages/contracts/src/index.ts';

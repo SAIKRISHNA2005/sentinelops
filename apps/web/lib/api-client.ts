@@ -9,9 +9,15 @@ import type {
   IncidentDetail,
   CreateIncidentDto,
   UpdateIncidentDto,
+  TransitionIncidentDto,
+  AssignIncidentDto,
+  CreateIncidentCommentDto,
+  IncidentTimelineEvent,
+  IncidentReopenRecord,
   JobRecord,
   EnqueueJobDto,
   ServiceSummary,
+  ServiceDetail,
   AuditEvent,
   HealthCheckResponse,
   ApiErrorResponse,
@@ -138,6 +144,59 @@ export class ApiClient {
     return this.updateIncident(id, dto);
   }
 
+  public async transitionIncident(
+    id: string,
+    dto: TransitionIncidentDto,
+    role?: UserRole
+  ): Promise<IncidentDetail> {
+    return this.request<IncidentDetail>(
+      `/api/v1/incidents/${id}/transition`,
+      {
+        method: 'POST',
+        body: JSON.stringify(dto),
+      },
+      role
+    );
+  }
+
+  public async assignIncident(
+    id: string,
+    dto: AssignIncidentDto,
+    role?: UserRole
+  ): Promise<IncidentDetail> {
+    return this.request<IncidentDetail>(
+      `/api/v1/incidents/${id}/assign`,
+      {
+        method: 'POST',
+        body: JSON.stringify(dto),
+      },
+      role
+    );
+  }
+
+  public async addIncidentComment(
+    id: string,
+    dto: CreateIncidentCommentDto,
+    role?: UserRole
+  ): Promise<IncidentTimelineEvent> {
+    return this.request<IncidentTimelineEvent>(
+      `/api/v1/incidents/${id}/comments`,
+      {
+        method: 'POST',
+        body: JSON.stringify(dto),
+      },
+      role
+    );
+  }
+
+  public async getIncidentEvents(id: string): Promise<IncidentTimelineEvent[]> {
+    return this.request<IncidentTimelineEvent[]>(`/api/v1/incidents/${id}/events`);
+  }
+
+  public async getIncidentReopens(id: string): Promise<IncidentReopenRecord[]> {
+    return this.request<IncidentReopenRecord[]>(`/api/v1/incidents/${id}/reopens`);
+  }
+
   public async getJobs(): Promise<JobRecord[]> {
     return this.request<JobRecord[]>('/api/v1/jobs');
   }
@@ -153,8 +212,16 @@ export class ApiClient {
     });
   }
 
-  public async getServices(): Promise<ServiceSummary[]> {
-    return this.request<ServiceSummary[]>('/api/v1/services');
+  public async getServices(includeArchived = false, tier?: string): Promise<ServiceSummary[]> {
+    const params = new URLSearchParams();
+    if (includeArchived) params.set('includeArchived', 'true');
+    if (tier) params.set('tier', tier);
+    const query = params.toString() ? `?${params.toString()}` : '';
+    return this.request<ServiceSummary[]>(`/api/v1/services${query}`);
+  }
+
+  public async getServiceById(id: string): Promise<ServiceDetail> {
+    return this.request<ServiceDetail>(`/api/v1/services/${id}`);
   }
 
   public async getAuditLogs(): Promise<AuditEvent[]> {

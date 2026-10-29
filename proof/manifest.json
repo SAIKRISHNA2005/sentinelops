@@ -165,7 +165,7 @@
     },
     "servicesAndIncidents": {
       "name": "Core Services Catalog & Incident Lifecycle State Machine",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETE",
       "sai": {
         "author": "Sai Krishnaa",
         "role": "Backend & Platform Lead",
@@ -199,7 +199,30 @@
         "role": "Frontend & Product Lead",
         "workstream": "incident-management",
         "branch": "feature/incident-management/shylesh",
-        "status": "PENDING"
+        "status": "COMPLETE",
+        "verifiedCommands": [
+          "pnpm --filter @sentinelops/web build",
+          "node --test tests/frontend-services-and-incidents-verification.test.mjs",
+          "powershell -ExecutionPolicy Bypass -File scripts/verify-phase.ps1"
+        ],
+        "testResult": "PASS — automated",
+        "prProposed": {
+          "sourceBranch": "feature/incident-management/shylesh",
+          "targetBranch": "main",
+          "title": "feat(incidents): services catalog, incident command grid & lifecycle state machine UI [Shylesh Kumar]"
+        },
+        "evidenceFiles": [
+          "apps/web/components/ui/Badge.tsx",
+          "apps/web/components/navigation/Navbar.tsx",
+          "apps/web/app/services/page.tsx",
+          "apps/web/app/incidents/page.tsx",
+          "apps/web/app/incidents/[id]/page.tsx",
+          "apps/web/lib/api-client.ts",
+          "apps/web/lib/contracts.ts",
+          "docs/team/services-and-incidents-handoff.md",
+          "docs/acceptance-matrix.md",
+          "tests/frontend-services-and-incidents-verification.test.mjs"
+        ]
       }
     }
   }

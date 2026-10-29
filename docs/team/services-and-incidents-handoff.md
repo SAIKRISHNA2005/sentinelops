@@ -1,7 +1,6 @@
 # Team Handoff: Core Services & Incident Lifecycle Engine
 
-> **Author:** Sai Krishnaa (Backend & Platform Lead)  
-> **Recipient:** Shylesh Kumar (Frontend & Product Lead)  
+> **Author:** Sai Krishnaa (Backend & Platform Lead) & Shylesh Kumar (Frontend & Product Lead)  
 > **Topic:** Service Registry API, Incident Lifecycle State Machine, Timeline Events, and Idempotency  
 
 ---
@@ -142,19 +141,35 @@ All mutation endpoints (`POST`, `PUT`, `PATCH`) support the `Idempotency-Key` HT
 
 ---
 
-## 4. Action Items for Shylesh Kumar (Frontend Lead)
+## 4. Completed Frontend Scope & Integration Verification (Shylesh Kumar)
 
-1. **Badge Component Update (`apps/web/components/ui/Badge.tsx`):**
-   - The contract `IncidentStatus` now includes `'open'` and `'acknowledged'`.
-   - Update `StatusBadge` in `apps/web/components/ui/Badge.tsx` to define styles for the new statuses:
-     - `open`: `'bg-zinc-950/80 text-zinc-200 border-zinc-700/60'`
-     - `acknowledged`: `'bg-blue-950/80 text-blue-200 border-blue-700/60'`
-2. **Service Catalog UI:**
-   - Consume `GET /api/v1/services` to display monitored service cards with tier filters.
-3. **Incident Workspace State Transitions:**
-   - Integrate legal transition buttons using `LEGAL_INCIDENT_TRANSITIONS[incident.status]`.
-   - Include modal prompt for `resolutionSummary` when resolving and `reason` when reopening.
-   - Attach active `incident.version` in transition requests to handle optimistic locking (409 Conflict prompt).
-4. **Timeline Feed:**
-   - Consume `GET /api/v1/incidents/:id/events` to render the incident audit trail.
+Shylesh Kumar has implemented, styled, and verified the complete frontend experience consuming the services catalog and incident lifecycle API:
 
+1. **Badge Component Updates (`apps/web/components/ui/Badge.tsx`):**
+   - Implemented styling tokens for all 6 lifecycle states (`open`, `acknowledged`, `investigating`, `identified`, `mitigating`, `resolved`).
+   - Implemented `TierBadge` supporting `tier-1`, `tier-2`, and `tier-3`.
+2. **Monitored Services Catalog View (`apps/web/app/services/page.tsx`):**
+   - Registry view displaying service cards, SLA tiers, environment badges, and topology dependencies.
+   - Interactive tier filter (`all`, `tier-1`, `tier-2`, `tier-3`) and real-time keyword search.
+   - Overview metrics banner: Total Services, Tier-1 Mission Critical count, and Total Dependencies count.
+   - Full empty state, animated shimmer loading skeleton, and RFC 7807 error recovery.
+3. **Global Navigation (`apps/web/components/navigation/Navbar.tsx`):**
+   - Added active navigation link to `/services` with active state styling.
+4. **Incident Command Grid View (`apps/web/app/incidents/page.tsx`):**
+   - Extended status filter to include `open` and `acknowledged`.
+   - Added Assignee column to grid table.
+   - Keyword search filter across incident number, title, and service name.
+5. **Incident Investigation Workspace (`apps/web/app/incidents/[id]/page.tsx`):**
+   - Lifecycle state machine transition toolbar rendering allowed actions from `LEGAL_INCIDENT_TRANSITIONS`.
+   - Resolution Modal dialog enforcing mandatory `resolutionSummary` input.
+   - Reopen Modal dialog enforcing mandatory `reason` justification.
+   - Assignee modal dialog allowing reassigning incidents.
+   - Interactive Timeline Activity Journal with real-time comment submission form.
+   - Optimistic concurrency conflict alert banner with "Reload Latest State" recovery button.
+   - Role-based action gating (disables transition, assign, comment, and remediation for `viewer` role).
+6. **Strongly Typed ApiClient Extensions (`apps/web/lib/api-client.ts`):**
+   - Added `getServices`, `getServiceById`, `transitionIncident`, `assignIncident`, `addIncidentComment`, `getIncidentEvents`, and `getIncidentReopens`.
+7. **Verification Evidence:**
+   - Production Next.js 15 App Router build succeeded with exit code 0 (`pnpm --filter @sentinelops/web build`).
+   - Frontend verification suite `tests/frontend-services-and-incidents-verification.test.mjs` passed (15/15 tests).
+   - Monorepo test baseline: **173 tests passing across 61 test suites** with zero failures.
