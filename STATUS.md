@@ -108,7 +108,7 @@ SentinelOps is an autonomous AI-powered reliability engineering and incident rem
   - Verification Suite: `tests/frontend-auth-verification.test.mjs` (12 tests passed).
 
 ### Milestone: Core Services Catalog & Incident Lifecycle State Machine
-- **Status:** **COMPLETED & VERIFIED (Sai Krishnaa Scope)**
+- **Status:** **COMPLETED & VERIFIED**
 - **Sai Krishnaa (Backend & Platform Lead):**
   - Implementation Branch: `feature/incident-management/sai`
   - Database Migration (`database/migrations/`):
@@ -126,8 +126,31 @@ SentinelOps is an autonomous AI-powered reliability engineering and incident rem
   - Verification Suite: `tests/services-and-incidents-verification.test.mjs` (11 tests passed).
   - Monorepo Test Baseline: **158 tests passing across 56 test suites** with zero failures.
 - **Shylesh Kumar (Frontend & Product Lead):**
-  - Implementation Branch: `feature/incident-management/shylesh` (Pending execution)
-  - Deliverables: Service registry UI, incident workspace tabs, assignment modals, status badge styling update for `open` and `acknowledged`.
+  - Implementation Branch: `feature/incident-management/shylesh`
+  - Status: **COMPLETED & VERIFIED**
+  - Operations Console Status & Tier Badges (`apps/web/components/ui/Badge.tsx`):
+    - Added high-contrast dark-mode status badges for `open` and `acknowledged` alongside existing `investigating`, `identified`, `mitigating`, and `resolved` badges.
+    - Implemented `TierBadge` supporting `tier-1`, `tier-2`, and `tier-3` service criticality tiers.
+  - Monitored Services Catalog (`apps/web/app/services/page.tsx`):
+    - Created modern services directory with SLA uptime metrics overview, tier filter dropdown, real-time keyword search, loading skeletons, empty states, and resilient fallback fixtures for Profile H.
+  - Global Navigation (`apps/web/components/navigation/Navbar.tsx`):
+    - Added active `/services` route indicator in main navigation bar.
+  - Incident Command Grid (`apps/web/app/incidents/page.tsx`):
+    - Extended status filtering to include `open` and `acknowledged` lifecycle states.
+    - Added Assignee column displaying user assignment badges and search filtering.
+  - Incident Workspace & Detail View (`apps/web/app/incidents/[id]/page.tsx`):
+    - Enforced Spec Appendix B.1 state machine transitions (`open` -> `acknowledged`/`investigating`/`resolved`, `acknowledged` -> `investigating`/`mitigating`/`resolved`, `investigating` -> `identified`/`mitigating`/`resolved`, `identified` -> `mitigating`/`resolved`, `mitigating` -> `resolved`, `resolved` -> `open`).
+    - Added interactive Resolution modal requiring non-empty `resolutionSummary`.
+    - Added Reopen modal requiring non-empty `reason`.
+    - Added Assignment modal for responder reassignment.
+    - Added Timeline activity journal with note/comment submission form.
+    - Handled HTTP 409 Optimistic Concurrency conflict with reload banner and state preservation.
+    - Role-based action gating disabling mutations for Viewer role with contract tooltip.
+  - Strongly Typed API Client (`apps/web/lib/api-client.ts`):
+    - Integrated service catalog queries, lifecycle transitions, incident assignments, timeline notes, and event feeds.
+  - Verification Suite: `tests/frontend-services-and-incidents-verification.test.mjs` (15 tests passed).
+  - Next.js Web Build: `pnpm --filter @sentinelops/web build` passed cleanly (exit code 0; all 6 static/dynamic routes generated).
+  - Monorepo Test Baseline: **173 tests passing across 61 test suites** with zero failures.
 
 ---
 

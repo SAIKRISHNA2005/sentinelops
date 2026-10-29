@@ -65,6 +65,16 @@ export function Navbar() {
             Overview
           </Link>
           <Link
+            href="/services"
+            className={`px-3 py-1.5 rounded-md transition-colors ${
+              isNavActive('/services')
+                ? 'text-[var(--text-primary)] bg-[var(--surface-raised)] font-semibold'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-raised)]'
+            }`}
+          >
+            Services
+          </Link>
+          <Link
             href="/incidents"
             className={`px-3 py-1.5 rounded-md transition-colors ${
               isNavActive('/incidents')
@@ -110,4 +120,3 @@ export function Navbar() {
     </header>
   );
 }
-

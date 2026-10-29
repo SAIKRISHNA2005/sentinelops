@@ -1,6 +1,13 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+/**
+ * Real-Time Incident Command Grid View
+ * Traceability: Spec §6, §10, Appendix B.1 Lifecycle State Machine
+ * Author: Shylesh Kumar (Frontend & Product Lead)
+ */
+
+import React, { useState, useEffect, useMemo } from 'react';
+import Link from 'next/link';
 import { ApiClient } from '../../lib/api-client';
 import type { IncidentSummary, IncidentSeverity, IncidentStatus } from '../../lib/contracts';
 import { SeverityBadge, StatusBadge } from '../../components/ui/Badge';
@@ -16,6 +23,7 @@ const FALLBACK_FIXTURES: IncidentSummary[] = [
     status: 'investigating',
     environment: 'production',
     serviceName: 'checkout-service',
+    assigneeName: 'SRE On-Call',
     detectedAt: '2026-10-28T14:00:00Z',
     isFixture: true,
   },
@@ -27,7 +35,19 @@ const FALLBACK_FIXTURES: IncidentSummary[] = [
     status: 'identified',
     environment: 'production',
     serviceName: 'checkout-service',
+    assigneeName: 'Payment PSP Team',
     detectedAt: '2026-10-28T13:45:00Z',
+    isFixture: true,
+  },
+  {
+    id: '550e8400-e29b-41d4-a716-446655440003',
+    incidentNumber: 'INC-0003',
+    title: 'Inventory Database Replica Lag Exceeding Threshold',
+    severity: 'medium',
+    status: 'open',
+    environment: 'production',
+    serviceName: 'inventory-service',
+    detectedAt: '2026-10-28T13:10:00Z',
     isFixture: true,
   },
 ];
@@ -37,6 +57,7 @@ export default function IncidentsPage() {
   const [loading, setLoading] = useState(true);
   const [severityFilter, setSeverityFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
 
   const apiClient = useMemo(() => new ApiClient(), []);
 
@@ -69,9 +90,14 @@ export default function IncidentsPage() {
     return incidents.filter((inc) => {
       const matchesSeverity = severityFilter === 'all' || inc.severity === severityFilter;
       const matchesStatus = statusFilter === 'all' || inc.status === statusFilter;
-      return matchesSeverity && matchesStatus;
+      const matchesSearch =
+        !searchQuery.trim() ||
+        inc.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        inc.incidentNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (inc.serviceName && inc.serviceName.toLowerCase().includes(searchQuery.toLowerCase()));
+      return matchesSeverity && matchesStatus && matchesSearch;
     });
-  }, [incidents, severityFilter, statusFilter]);
+  }, [incidents, severityFilter, statusFilter, searchQuery]);
 
   return (
     <div className="space-y-6">
@@ -80,13 +106,14 @@ export default function IncidentsPage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-100">Incident Triage Queue</h1>
           <p className="text-sm text-slate-400">
-            Real-time feed of ingested alerts, LangGraph agent investigations, and active remediation proposals.
+            Real-time feed of ingested alerts, legal lifecycle state transitions, responder assignments, and simulated remediation proposals.
           </p>
         </div>
       </div>
 
       {/* Filter Toolbar */}
       <div className="flex flex-wrap items-center gap-4 rounded-lg border border-slate-800 bg-slate-900/60 p-4">
+        {/* Severity Filter */}
         <div className="flex items-center gap-2">
           <label htmlFor="severity-filter" className="text-xs font-semibold uppercase tracking-wider text-slate-400">
             Severity:
@@ -105,6 +132,7 @@ export default function IncidentsPage() {
           </select>
         </div>
 
+        {/* Status Filter (Spec Appendix B.1 6-state machine) */}
         <div className="flex items-center gap-2">
           <label htmlFor="status-filter" className="text-xs font-semibold uppercase tracking-wider text-slate-400">
             Status:
@@ -116,11 +144,24 @@ export default function IncidentsPage() {
             className="rounded border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-200 focus:border-emerald-500 focus:outline-none"
           >
             <option value="all">All Statuses</option>
+            <option value="open">Open</option>
+            <option value="acknowledged">Acknowledged</option>
             <option value="investigating">Investigating</option>
             <option value="identified">Identified</option>
             <option value="mitigating">Mitigating</option>
             <option value="resolved">Resolved</option>
           </select>
+        </div>
+
+        {/* Search Input */}
+        <div className="flex-1 min-w-[200px]">
+          <input
+            type="text"
+            placeholder="Search incident number, title, or service..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full rounded border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+          />
         </div>
 
         <div className="ml-auto text-xs text-slate-400">
@@ -138,7 +179,19 @@ export default function IncidentsPage() {
         </div>
       ) : filteredIncidents.length === 0 ? (
         <div className="rounded-lg border border-slate-800 bg-slate-900/20 p-8 text-center text-slate-400">
-          No incidents matching the active filter criteria.
+          <p>No incidents matching the active filter criteria.</p>
+          {(severityFilter !== 'all' || statusFilter !== 'all' || searchQuery) && (
+            <button
+              onClick={() => {
+                setSeverityFilter('all');
+                setStatusFilter('all');
+                setSearchQuery('');
+              }}
+              className="mt-3 px-3 py-1 text-xs font-semibold rounded bg-slate-800 text-slate-200 hover:bg-slate-700 transition-colors"
+            >
+              Reset Filters
+            </button>
+          )}
         </div>
       ) : (
         <div className="overflow-hidden rounded-lg border border-slate-800 bg-slate-900/40">
@@ -149,6 +202,7 @@ export default function IncidentsPage() {
                 <th className="px-6 py-3">Title & Summary</th>
                 <th className="px-6 py-3">Severity</th>
                 <th className="px-6 py-3">Status</th>
+                <th className="px-6 py-3">Assignee</th>
                 <th className="px-6 py-3">Environment</th>
                 <th className="px-6 py-3">Origin / Time</th>
                 <th className="px-6 py-3 text-right">Action</th>
@@ -160,9 +214,9 @@ export default function IncidentsPage() {
                   <td className="px-6 py-4 font-bold text-emerald-400">{incident.incidentNumber}</td>
                   <td className="max-w-md px-6 py-4 font-sans text-sm font-medium text-slate-200">
                     <div className="flex items-center gap-2">
-                      <a href={`/incidents/${incident.id}`} className="hover:text-emerald-400 hover:underline">
+                      <Link href={`/incidents/${incident.id}`} className="hover:text-emerald-400 hover:underline">
                         {incident.title}
-                      </a>
+                      </Link>
                       {incident.isFixture && <FixturePill />}
                     </div>
                   </td>
@@ -172,17 +226,27 @@ export default function IncidentsPage() {
                   <td className="px-6 py-4">
                     <StatusBadge status={incident.status as IncidentStatus} />
                   </td>
+                  <td className="px-6 py-4 font-sans text-slate-300">
+                    {incident.assigneeName ? (
+                      <span className="inline-flex items-center gap-1.5 text-xs">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                        {incident.assigneeName}
+                      </span>
+                    ) : (
+                      <span className="text-slate-400 text-xs italic">Unassigned</span>
+                    )}
+                  </td>
                   <td className="px-6 py-4 text-slate-400">{incident.environment}</td>
                   <td className="px-6 py-4 text-slate-400">
                     {new Date(incident.detectedAt || incident.createdAt || Date.now()).toLocaleTimeString()}
                   </td>
                   <td className="px-6 py-4 text-right font-sans">
-                    <a
+                    <Link
                       href={`/incidents/${incident.id}`}
                       className="inline-block rounded bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-200 hover:bg-slate-700"
                     >
                       Investigate &rarr;
-                    </a>
+                    </Link>
                   </td>
                 </tr>
               ))}

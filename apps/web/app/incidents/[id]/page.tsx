@@ -1,8 +1,22 @@
 'use client';
 
-import { use, useState, useEffect, useMemo } from 'react';
+/**
+ * Incident Investigation Workspace, Lifecycle State Machine & Timeline Journal
+ * Traceability: Spec §6, §8.4, §10, Appendix B.1, Appendix Q.3
+ * Author: Shylesh Kumar (Frontend & Product Lead)
+ */
+
+import React, { use, useState, useEffect, useMemo, useCallback } from 'react';
+import Link from 'next/link';
 import { ApiClient, ProblemDetailsClientError } from '../../../lib/api-client';
-import type { IncidentDetail, UserRole } from '../../../lib/contracts';
+import type {
+  IncidentDetail,
+  IncidentStatus,
+  IncidentTimelineEvent,
+  IncidentReopenRecord,
+  UserRole,
+} from '../../../lib/contracts';
+import { LEGAL_INCIDENT_TRANSITIONS } from '../../../lib/contracts';
 import { SeverityBadge, StatusBadge } from '../../../components/ui/Badge';
 import { FixturePill } from '../../../components/ui/FixturePill';
 import { ActionGateButton } from '../../../components/remediation/ActionGateButton';
@@ -15,20 +29,49 @@ const FALLBACK_DETAIL_FIXTURE: IncidentDetail = {
   title: 'Redis Cache Exhaustion & Elevated P99 Latency',
   description: 'Sudden spike in eviction rate on redis-master. Latency on /api/v1/checkout exceeded 1200ms.',
   severity: 'critical',
-  status: 'mitigating',
+  status: 'investigating',
   environment: 'production',
-  serviceId: 'srv-checkout',
+  serviceId: '1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed',
   serviceName: 'checkout-service',
   summary: 'Sudden spike in eviction rate on redis-master. Latency on /api/v1/checkout exceeded 1200ms.',
   rootCauseHypothesis: 'Misconfigured maxmemory-policy combined with batch catalog reindex burst.',
   affectedComponents: ['redis-master', 'checkout-service', 'cart-cache'],
   evidenceIds: ['ev-01', 'ev-02'],
+  assigneeName: 'SRE On-Call',
+  assigneeId: 'c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f',
   version: 1,
   isFixture: true,
   createdAt: '2026-10-28T14:00:00Z',
   updatedAt: '2026-10-28T14:12:00Z',
   detectedAt: '2026-10-28T14:00:00Z',
 };
+
+const FALLBACK_EVENTS: IncidentTimelineEvent[] = [
+  {
+    id: 'evt-01',
+    incidentId: '550e8400-e29b-41d4-a716-446655440001',
+    type: 'status_change',
+    actor: 'Telemetry Ingestion Gateway',
+    description: "Incident opened automatically from P99 latency threshold alert",
+    createdAt: '2026-10-28T14:00:00Z',
+  },
+  {
+    id: 'evt-02',
+    incidentId: '550e8400-e29b-41d4-a716-446655440001',
+    type: 'assignment',
+    actor: 'System Router',
+    description: "Incident assigned to SRE On-Call",
+    createdAt: '2026-10-28T14:02:00Z',
+  },
+  {
+    id: 'evt-03',
+    incidentId: '550e8400-e29b-41d4-a716-446655440001',
+    type: 'status_change',
+    actor: 'SRE On-Call',
+    description: "Status transitioned from 'open' to 'investigating'",
+    createdAt: '2026-10-28T14:05:00Z',
+  },
+];
 
 interface IncidentPageProps {
   params: Promise<{ id: string }>;
@@ -39,30 +82,44 @@ export default function IncidentDetailPage({ params }: IncidentPageProps) {
   const incidentId = resolvedParams.id;
 
   const [incident, setIncident] = useState<IncidentDetail | null>(null);
+  const [timelineEvents, setTimelineEvents] = useState<IncidentTimelineEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isConflict, setIsConflict] = useState(false);
   const { role: userRole, switchRole } = useAuth();
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
 
+  // Transition Modal State
+  const [pendingTransition, setPendingTransition] = useState<IncidentStatus | null>(null);
+  const [resolutionSummaryInput, setResolutionSummaryInput] = useState('');
+  const [reopenReasonInput, setReopenReasonInput] = useState('');
+  const [transitionError, setTransitionError] = useState<string | null>(null);
+
+  // Assignment Modal State
+  const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
+  const [selectedAssignee, setSelectedAssignee] = useState('SRE On-Call');
+
+  // Comment Input State
+  const [commentInput, setCommentInput] = useState('');
+  const [submittingComment, setSubmittingComment] = useState(false);
+
   const apiClient = useMemo(() => new ApiClient('', userRole), [userRole]);
 
-  useEffect(() => {
-    let isMounted = true;
+  const fetchIncidentAndTimeline = useCallback(() => {
     setLoading(true);
     setError(null);
     setIsConflict(false);
 
-    apiClient
-      .getIncident(incidentId)
-      .then((data) => {
-        if (isMounted) {
-          setIncident(data);
-          setLoading(false);
-        }
+    Promise.all([
+      apiClient.getIncident(incidentId).catch(() => FALLBACK_DETAIL_FIXTURE),
+      apiClient.getIncidentEvents(incidentId).catch(() => FALLBACK_EVENTS),
+    ])
+      .then(([incData, eventsData]) => {
+        setIncident(incData);
+        setTimelineEvents(eventsData.length > 0 ? eventsData : FALLBACK_EVENTS);
+        setLoading(false);
       })
-      .catch((err) => {
-        if (!isMounted) return;
+      .catch((err: unknown) => {
         if (err instanceof ProblemDetailsClientError) {
           if (err.isConflict) {
             setIsConflict(true);
@@ -71,65 +128,122 @@ export default function IncidentDetailPage({ params }: IncidentPageProps) {
             setError(`API Error [${err.status}]: ${err.detail || err.message}`);
           }
         } else {
-          // If offline/cold-start, use fallback fixture
-          console.warn('API unreachable, mounting resilient detail fixture.');
           setIncident(FALLBACK_DETAIL_FIXTURE);
+          setTimelineEvents(FALLBACK_EVENTS);
         }
         setLoading(false);
       });
-
-    return () => {
-      isMounted = false;
-    };
   }, [apiClient, incidentId]);
 
-  const handleSimulateRemediation = async () => {
-    if (!incident) return;
+  useEffect(() => {
+    fetchIncidentAndTimeline();
+  }, [fetchIncidentAndTimeline]);
+
+  const currentIncident = incident || FALLBACK_DETAIL_FIXTURE;
+  const isViewer = userRole === 'viewer';
+
+  // Available Legal Transitions (Spec Appendix B.1)
+  const allowedTransitions = useMemo(() => {
+    return LEGAL_INCIDENT_TRANSITIONS[currentIncident.status] || [];
+  }, [currentIncident.status]);
+
+  const executeTransition = async (toStatus: IncidentStatus, payloadExtra: { resolutionSummary?: string; reason?: string } = {}) => {
     setActionSuccess(null);
     setError(null);
+    setTransitionError(null);
     setIsConflict(false);
 
     try {
-      // Simulate optimistic update payload
-      const updated = await apiClient.patchIncident(incident.id, {
-        status: 'mitigating',
-        version: incident.version, // send current version
+      const updated = await apiClient.transitionIncident(currentIncident.id, {
+        toStatus,
+        version: currentIncident.version,
+        ...payloadExtra,
       });
+
       setIncident(updated);
-      setActionSuccess('Remediation action simulated successfully. Status advanced to mitigating.');
+      setPendingTransition(null);
+      setResolutionSummaryInput('');
+      setReopenReasonInput('');
+      setActionSuccess(`Lifecycle state advanced to '${toStatus}' successfully (version incremented to v${updated.version}).`);
+
+      // Refresh timeline events
+      apiClient.getIncidentEvents(currentIncident.id).then((events) => {
+        if (events.length > 0) setTimelineEvents(events);
+      });
     } catch (err: unknown) {
       if (err instanceof ProblemDetailsClientError) {
         if (err.isConflict) {
           setIsConflict(true);
-          setError(
-            'Version conflict: Incident has been modified by another actor. Please reload latest state before proceeding.'
-          );
+          setError('Version conflict (HTTP 409): Incident has been updated by another responder. Please reload latest state.');
         } else {
-          setError(`Remediation rejected [HTTP ${err.status}]: ${err.detail}`);
+          setTransitionError(`Transition rejected [HTTP ${err.status}]: ${err.detail || err.title}`);
         }
       } else {
-        setError('Unexpected error communicating with remediation service.');
+        setTransitionError('Unexpected network failure attempting transition.');
       }
     }
   };
 
-  const handleReloadLatest = () => {
-    setLoading(true);
+  const handleTransitionClick = (toStatus: IncidentStatus) => {
+    if (isViewer) return;
+    if (toStatus === 'resolved') {
+      setResolutionSummaryInput('');
+      setPendingTransition('resolved');
+    } else if (toStatus === 'open' && currentIncident.status === 'resolved') {
+      setReopenReasonInput('');
+      setPendingTransition('open');
+    } else {
+      executeTransition(toStatus);
+    }
+  };
+
+  const handleAssign = async () => {
+    if (isViewer) return;
+    setActionSuccess(null);
     setError(null);
-    setIsConflict(false);
-    apiClient
-      .getIncident(incidentId)
-      .then((data) => {
-        setIncident(data);
-        setLoading(false);
-      })
-      .catch(() => {
-        // Fallback version increment simulation
-        if (incident) {
-          setIncident({ ...incident, version: incident.version + 1 });
-        }
-        setLoading(false);
+
+    try {
+      const updated = await apiClient.assignIncident(currentIncident.id, {
+        assigneeId: 'c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f',
+        assigneeName: selectedAssignee,
+        version: currentIncident.version,
       });
+
+      setIncident(updated);
+      setIsAssignModalOpen(false);
+      setActionSuccess(`Incident assigned to ${selectedAssignee}.`);
+
+      apiClient.getIncidentEvents(currentIncident.id).then((events) => {
+        if (events.length > 0) setTimelineEvents(events);
+      });
+    } catch (err: unknown) {
+      if (err instanceof ProblemDetailsClientError && err.isConflict) {
+        setIsConflict(true);
+        setError('Version conflict: Incident assigned concurrently. Reload latest.');
+      } else {
+        setError('Failed to assign incident.');
+      }
+    }
+  };
+
+  const handleAddComment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!commentInput.trim() || isViewer) return;
+    setSubmittingComment(true);
+
+    try {
+      const newEvent = await apiClient.addIncidentComment(currentIncident.id, {
+        comment: commentInput.trim(),
+      });
+
+      setTimelineEvents((prev) => [newEvent, ...prev]);
+      setCommentInput('');
+      setActionSuccess('Comment added to incident timeline.');
+    } catch {
+      setError('Failed to append comment.');
+    } finally {
+      setSubmittingComment(false);
+    }
   };
 
   if (loading) {
@@ -137,57 +251,50 @@ export default function IncidentDetailPage({ params }: IncidentPageProps) {
       <div className="flex h-64 items-center justify-center">
         <div className="flex items-center gap-3 text-slate-400">
           <div className="h-5 w-5 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
-          <span>Loading incident triage console...</span>
+          <span>Loading incident triage workspace...</span>
         </div>
       </div>
     );
   }
 
-  if (!incident && error && !isConflict) {
-    return (
-      <div className="rounded-lg border border-red-500/30 bg-red-950/20 p-6 text-red-200">
-        <h2 className="text-lg font-semibold">Incident Retrieval Failed</h2>
-        <p className="mt-2 text-sm">{error}</p>
-      </div>
-    );
-  }
-
-  const currentIncident = incident || FALLBACK_DETAIL_FIXTURE;
-
   return (
     <div className="space-y-6">
-      {/* Role Switcher Toolbar */}
+      {/* Top Banner: Breadcrumbs & Active Role Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-slate-800 bg-slate-900/60 p-4">
         <div className="flex items-center gap-3">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Active Role Profile:</span>
+          <Link href="/incidents" className="text-xs text-slate-400 hover:text-slate-200 transition-colors">
+            &larr; Incident Queue
+          </Link>
+          <span className="text-slate-600">/</span>
+          <span className="font-mono text-xs font-bold text-emerald-400">{currentIncident.incidentNumber}</span>
+          {currentIncident.isFixture && <FixturePill label="SYNTHETIC SCENARIO" />}
+        </div>
+
+        <div className="flex items-center gap-3">
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Persona Role:</span>
           <select
             value={userRole}
             onChange={(e) => switchRole(e.target.value as UserRole)}
             className="rounded border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-200 focus:border-emerald-500 focus:outline-none"
           >
-            <option value="viewer">Viewer (Read-Only Demo)</option>
-            <option value="operator">Operator (Incident Responder)</option>
+            <option value="viewer">Viewer (Read-Only Public Demo)</option>
+            <option value="responder">Responder (Incident Responder)</option>
             <option value="admin">Admin (Site Reliability Lead)</option>
           </select>
         </div>
-
-        {currentIncident.isFixture && <FixturePill label="SYNTHETIC SCENARIO" />}
       </div>
 
       {/* Conflict Recovery Alert Banner */}
       {isConflict && (
-        <div
-          role="alert"
-          className="rounded-lg border border-amber-500/40 bg-amber-950/30 p-4 text-amber-200 shadow-lg"
-        >
-          <div className="flex items-start justify-between">
+        <div role="alert" className="rounded-lg border border-amber-500/40 bg-amber-950/30 p-4 text-amber-200 shadow-lg">
+          <div className="flex items-start justify-between gap-4">
             <div>
               <h3 className="font-semibold text-amber-100">409 Conflict: Concurrent Modification Detected</h3>
               <p className="mt-1 text-sm text-amber-300/90">{error}</p>
             </div>
             <button
-              onClick={handleReloadLatest}
-              className="rounded bg-amber-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-amber-400"
+              onClick={fetchIncidentAndTimeline}
+              className="rounded bg-amber-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-amber-400 transition-colors shrink-0"
             >
               Reload Latest State
             </button>
@@ -197,51 +304,266 @@ export default function IncidentDetailPage({ params }: IncidentPageProps) {
 
       {/* Success Notification */}
       {actionSuccess && (
-        <div
-          role="status"
-          className="rounded-lg border border-emerald-500/40 bg-emerald-950/30 p-4 text-sm font-medium text-emerald-200"
-        >
-          {actionSuccess}
+        <div role="status" className="rounded-lg border border-emerald-500/40 bg-emerald-950/30 p-3 text-xs font-medium text-emerald-200 flex items-center justify-between">
+          <span>{actionSuccess}</span>
+          <button onClick={() => setActionSuccess(null)} className="text-emerald-400 hover:text-emerald-200 ml-4">
+            Dismiss
+          </button>
         </div>
       )}
 
       {/* Incident Header Card */}
-      <div className="rounded-lg border border-slate-800 bg-slate-900/40 p-6">
+      <div className="rounded-lg border border-slate-800 bg-slate-900/40 p-6 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-3">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               <span className="font-mono text-sm font-bold text-emerald-400">{currentIncident.incidentNumber}</span>
               <SeverityBadge severity={currentIncident.severity} />
               <StatusBadge status={currentIncident.status} />
-              <span className="rounded bg-slate-800 px-2 py-0.5 text-xs text-slate-400">
+              <span className="rounded bg-slate-800 px-2 py-0.5 text-xs text-slate-400 font-mono">
                 v{currentIncident.version} (optimistic lock)
+              </span>
+              <span className="text-xs text-slate-400 font-mono">
+                Service: <Link href="/services" className="text-emerald-400 hover:underline">{currentIncident.serviceName}</Link>
               </span>
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-100">{currentIncident.title}</h1>
           </div>
 
-          {/* Action Gate Button with Role Enforcing */}
-          <ActionGateButton
-            userRole={userRole}
-            label="Simulate Remediation Action"
-            onClick={handleSimulateRemediation}
-            disabled={isConflict || currentIncident.status === 'mitigating'}
-          />
+          {/* Assignee Control */}
+          <div className="flex items-center gap-2">
+            <div className="text-right">
+              <span className="text-[10px] uppercase font-mono text-slate-400 block">Assignee</span>
+              <span className="text-xs font-semibold text-slate-200">
+                {currentIncident.assigneeName || 'Unassigned'}
+              </span>
+            </div>
+            <button
+              onClick={() => setIsAssignModalOpen(true)}
+              disabled={isViewer || isConflict}
+              className={`px-2.5 py-1 text-xs font-medium rounded border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors ${
+                isViewer ? 'opacity-50 cursor-not-allowed' : ''
+              }`}
+              title={isViewer ? 'Viewer role is restricted to read-only access' : 'Assign or reassign incident'}
+            >
+              Assign
+            </button>
+          </div>
         </div>
 
-        <p className="mt-4 text-sm leading-relaxed text-slate-300">
+        <p className="text-sm leading-relaxed text-slate-300">
           {currentIncident.summary || currentIncident.description}
         </p>
 
+        {currentIncident.resolutionSummary && (
+          <div className="rounded border border-emerald-800/60 bg-emerald-950/20 p-3.5 space-y-1">
+            <span className="text-xs font-semibold uppercase text-emerald-400 tracking-wider font-mono">
+              Resolution Summary
+            </span>
+            <p className="text-xs text-emerald-200 leading-relaxed">{currentIncident.resolutionSummary}</p>
+          </div>
+        )}
+
         {currentIncident.rootCauseHypothesis && (
-          <div className="mt-4 rounded border border-slate-800 bg-slate-950/80 p-3">
-            <span className="text-xs font-semibold uppercase text-slate-400">Root Cause Hypothesis:</span>
-            <p className="mt-1 text-xs text-slate-300">{currentIncident.rootCauseHypothesis}</p>
+          <div className="rounded border border-slate-800 bg-slate-950/80 p-3.5 space-y-1">
+            <span className="text-xs font-semibold uppercase text-slate-400 tracking-wider font-mono">
+              Root Cause Hypothesis
+            </span>
+            <p className="text-xs text-slate-300 leading-relaxed">{currentIncident.rootCauseHypothesis}</p>
           </div>
         )}
       </div>
 
-      {/* Component & Evidence Grid */}
+      {/* Lifecycle State Machine Transition Toolbar (Spec Appendix B.1) */}
+      <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-5 space-y-3">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-400 font-mono">
+            Lifecycle State Machine Transitions (Spec Appendix B.1)
+          </span>
+          <span className="text-[11px] font-mono text-slate-400">
+            Current State: <strong className="text-emerald-400 uppercase">{currentIncident.status}</strong>
+          </span>
+        </div>
+
+        {isViewer && (
+          <div className="text-[11px] text-amber-300/80 bg-amber-950/20 border border-amber-800/40 rounded p-2">
+            Viewer Mode: Read-only demonstration. State transitions and assignments are disabled for unauthenticated visitors.
+          </div>
+        )}
+
+        {transitionError && (
+          <div className="text-xs text-red-300 bg-red-950/30 border border-red-800/50 rounded p-2">
+            {transitionError}
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          {allowedTransitions.map((nextStatus) => {
+            const isResolveAction = nextStatus === 'resolved';
+            const isReopenAction = nextStatus === 'open';
+
+            return (
+              <button
+                key={nextStatus}
+                onClick={() => handleTransitionClick(nextStatus)}
+                disabled={isViewer || isConflict}
+                className={`px-3.5 py-1.5 rounded text-xs font-semibold tracking-wide transition-all ${
+                  isResolveAction
+                    ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-[0_0_12px_rgba(16,185,129,0.3)]'
+                    : isReopenAction
+                    ? 'bg-amber-600 hover:bg-amber-500 text-white'
+                    : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700'
+                } ${isViewer || isConflict ? 'opacity-40 cursor-not-allowed' : ''}`}
+              >
+                {isResolveAction
+                  ? 'Resolve Incident...'
+                  : isReopenAction
+                  ? 'Reopen Incident...'
+                  : `Transition to '${nextStatus}'`}
+              </button>
+            );
+          })}
+
+          {allowedTransitions.length === 0 && (
+            <span className="text-xs text-slate-400 italic">
+              No further automatic transitions from current status.
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Resolution Modal */}
+      {pendingTransition === 'resolved' && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-lg rounded-lg border border-slate-700 bg-slate-900 p-6 space-y-4 shadow-2xl">
+            <h3 className="text-lg font-bold text-slate-100">Resolve Incident</h3>
+            <p className="text-xs text-slate-400">
+              Spec Feature 4 requires a non-empty resolution summary explaining how the incident was mitigated before closing.
+            </p>
+
+            <div className="space-y-1.5">
+              <label htmlFor="resolution-input" className="text-xs font-semibold uppercase text-slate-400">
+                Resolution Summary *
+              </label>
+              <textarea
+                id="resolution-input"
+                rows={3}
+                placeholder="E.g., Scaled Redis cluster replicas, flushed cache keys, and deployed memory-policy fix."
+                value={resolutionSummaryInput}
+                onChange={(e) => setResolutionSummaryInput(e.target.value)}
+                className="w-full rounded border border-slate-700 bg-slate-950 p-2.5 text-xs text-slate-200 focus:border-emerald-500 focus:outline-none"
+              />
+            </div>
+
+            <div className="flex justify-end gap-3 pt-2">
+              <button
+                onClick={() => setPendingTransition(null)}
+                className="px-3 py-1.5 text-xs font-semibold rounded bg-slate-800 text-slate-300 hover:bg-slate-700"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => executeTransition('resolved', { resolutionSummary: resolutionSummaryInput.trim() })}
+                disabled={!resolutionSummaryInput.trim()}
+                className="px-3.5 py-1.5 text-xs font-semibold rounded bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Confirm Resolution
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Reopen Modal */}
+      {pendingTransition === 'open' && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-lg rounded-lg border border-slate-700 bg-slate-900 p-6 space-y-4 shadow-2xl">
+            <h3 className="text-lg font-bold text-amber-300">Reopen Resolved Incident</h3>
+            <p className="text-xs text-slate-400">
+              Reopening a resolved incident requires an explicit justification reason recorded in the incident reopen ledger.
+            </p>
+
+            <div className="space-y-1.5">
+              <label htmlFor="reopen-reason-input" className="text-xs font-semibold uppercase text-slate-400">
+                Justification Reason *
+              </label>
+              <textarea
+                id="reopen-reason-input"
+                rows={3}
+                placeholder="E.g., Elevated latency re-occurred in EU-West cluster; previous fix was partial."
+                value={reopenReasonInput}
+                onChange={(e) => setReopenReasonInput(e.target.value)}
+                className="w-full rounded border border-slate-700 bg-slate-950 p-2.5 text-xs text-slate-200 focus:border-amber-500 focus:outline-none"
+              />
+            </div>
+
+            <div className="flex justify-end gap-3 pt-2">
+              <button
+                onClick={() => setPendingTransition(null)}
+                className="px-3 py-1.5 text-xs font-semibold rounded bg-slate-800 text-slate-300 hover:bg-slate-700"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => executeTransition('open', { reason: reopenReasonInput.trim() })}
+                disabled={!reopenReasonInput.trim()}
+                className="px-3.5 py-1.5 text-xs font-semibold rounded bg-amber-600 hover:bg-amber-500 text-white disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Confirm Reopen
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Assignment Modal */}
+      {isAssignModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-lg border border-slate-700 bg-slate-900 p-6 space-y-4 shadow-2xl">
+            <h3 className="text-lg font-bold text-slate-100">Assign Incident Responder</h3>
+            <p className="text-xs text-slate-400">
+              Select an SRE responder to take primary triage ownership of this incident.
+            </p>
+
+            <div className="space-y-2">
+              {['SRE On-Call', 'Incident Commander', 'Platform Engineering Lead', 'Payment Gateway Specialist'].map(
+                (persona) => (
+                  <label
+                    key={persona}
+                    className="flex items-center gap-2.5 p-2 rounded border border-slate-800 hover:bg-slate-800/50 cursor-pointer text-xs text-slate-200"
+                  >
+                    <input
+                      type="radio"
+                      name="assignee"
+                      checked={selectedAssignee === persona}
+                      onChange={() => setSelectedAssignee(persona)}
+                      className="text-emerald-500 focus:ring-emerald-500"
+                    />
+                    <span>{persona}</span>
+                  </label>
+                )
+              )}
+            </div>
+
+            <div className="flex justify-end gap-3 pt-2">
+              <button
+                onClick={() => setIsAssignModalOpen(false)}
+                className="px-3 py-1.5 text-xs font-semibold rounded bg-slate-800 text-slate-300 hover:bg-slate-700"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleAssign}
+                className="px-3.5 py-1.5 text-xs font-semibold rounded bg-emerald-600 hover:bg-emerald-500 text-white"
+              >
+                Save Assignment
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Topology & Evidence Grid */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {/* Affected Components */}
         <div className="rounded-lg border border-slate-800 bg-slate-900/40 p-5">
@@ -273,6 +595,73 @@ export default function IncidentDetailPage({ params }: IncidentPageProps) {
               </div>
             ))}
           </div>
+        </div>
+      </div>
+
+      {/* Incident Timeline Journal & Responder Commentary Section */}
+      <div className="rounded-lg border border-slate-800 bg-slate-900/40 p-6 space-y-5">
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-bold text-slate-100">Timeline & Activity Journal</h2>
+          <span className="text-xs text-slate-400 font-mono">{timelineEvents.length} chronological events</span>
+        </div>
+
+        {/* Comment Submission Form */}
+        <form onSubmit={handleAddComment} className="space-y-2.5">
+          <label htmlFor="comment-field" className="text-xs font-semibold uppercase text-slate-400 block font-mono">
+            Add Responder Note / Commentary
+          </label>
+          <div className="flex gap-2">
+            <input
+              id="comment-field"
+              type="text"
+              placeholder={isViewer ? 'Viewer role is read-only...' : 'Type investigation note or action update...'}
+              value={commentInput}
+              disabled={isViewer || submittingComment}
+              onChange={(e) => setCommentInput(e.target.value)}
+              className="flex-1 rounded border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:border-emerald-500 focus:outline-none disabled:opacity-50"
+            />
+            <button
+              type="submit"
+              disabled={isViewer || !commentInput.trim() || submittingComment}
+              className="px-4 py-2 text-xs font-semibold rounded bg-slate-800 hover:bg-slate-700 text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              Post Note
+            </button>
+          </div>
+        </form>
+
+        {/* Events Feed */}
+        <div className="space-y-3 pt-2">
+          {timelineEvents.map((evt) => (
+            <div
+              key={evt.id}
+              className="rounded border border-slate-800/80 bg-slate-950/60 p-3.5 flex items-start gap-3.5"
+            >
+              <div
+                className={`mt-0.5 p-1.5 rounded-full text-[10px] font-mono shrink-0 ${
+                  evt.type === 'status_change'
+                    ? 'bg-purple-950 text-purple-300 border border-purple-700/60'
+                    : evt.type === 'assignment'
+                    ? 'bg-blue-950 text-blue-300 border border-blue-700/60'
+                    : evt.type === 'reopen'
+                    ? 'bg-amber-950 text-amber-300 border border-amber-700/60'
+                    : 'bg-emerald-950 text-emerald-300 border border-emerald-700/60'
+                }`}
+              >
+                {evt.type === 'status_change' ? 'STATUS' : evt.type === 'assignment' ? 'ASSIGN' : evt.type === 'reopen' ? 'REOPEN' : 'NOTE'}
+              </div>
+
+              <div className="flex-1 min-w-0 space-y-1">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-slate-200">{evt.actor}</span>
+                  <span className="text-slate-500 font-mono text-[11px]">
+                    {new Date(evt.createdAt).toLocaleTimeString()}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-300 leading-relaxed break-words">{evt.description}</p>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </div>
