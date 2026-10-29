@@ -2,7 +2,7 @@
   "$schema": "./schema/manifest.schema.json",
   "project": "sentinelops",
   "version": "0.1.0-alpha.0",
-  "lastUpdated": "2026-10-28T17:55:00.000Z",
+  "lastUpdated": "2026-10-29T12:30:00.000Z",
   "milestones": {
     "foundation": {
       "name": "Repository Setup, Governance & Architecture Specification",
@@ -15,7 +15,7 @@
         "verifiedCommands": [
           "node tests/governance-verification.test.mjs"
         ],
-        "testResult": "PASS — automated",
+        "testResult": "PASS \u2014 automated",
         "prNumber": 1,
         "prStatus": "MERGED",
         "evidenceFiles": [
@@ -38,7 +38,7 @@
         "verifiedCommands": [
           "node --test tests/product-specification.test.mjs"
         ],
-        "testResult": "PASS — automated",
+        "testResult": "PASS \u2014 automated",
         "prNumber": 2,
         "prStatus": "MERGED",
         "evidenceFiles": [
@@ -62,7 +62,7 @@
         "verifiedCommands": [
           "node --test tests/architecture-verification.test.mjs"
         ],
-        "testResult": "PASS — automated",
+        "testResult": "PASS \u2014 automated",
         "prNumber": 3,
         "prStatus": "MERGED",
         "evidenceFiles": [
@@ -91,7 +91,7 @@
         "verifiedCommands": [
           "node --test tests/frontend-architecture-verification.test.mjs"
         ],
-        "testResult": "PASS — automated",
+        "testResult": "PASS \u2014 automated",
         "prNumber": 4,
         "prStatus": "MERGED",
         "evidenceFiles": [
@@ -99,6 +99,67 @@
           "docs/team/frontend-architecture-handoff.md",
           "docs/acceptance-matrix.md",
           "tests/frontend-architecture-verification.test.mjs"
+        ]
+      }
+    },
+    "databaseAndAuth": {
+      "name": "Database Migrations, RLS, Auth Verification & Session UI",
+      "status": "COMPLETE",
+      "sai": {
+        "author": "Sai Krishnaa",
+        "role": "Backend & Platform Lead",
+        "workstream": "database-auth",
+        "branch": "feature/database-auth/sai",
+        "verifiedCommands": [
+          "node --test tests/database-and-auth-verification.test.mjs"
+        ],
+        "testResult": "PASS \u2014 automated",
+        "prNumber": 5,
+        "prStatus": "MERGED",
+        "evidenceFiles": [
+          "database/migrations/002_core_domain_tables.sql",
+          "database/migrations/003_rls_policies.sql",
+          "database/migrations/004_supabase_auth_integration.sql",
+          "database/seeds/001_initial_seeds.sql",
+          "database/seeds/seed.ts",
+          "database/README.md",
+          "services/api/src/auth/auth.service.ts",
+          "services/api/src/auth/auth.guard.ts",
+          "services/api/src/auth/permissions.guard.ts",
+          "services/api/src/auth/auth.controller.ts",
+          "packages/contracts/src/auth.ts",
+          "packages/contracts/src/permissions.ts",
+          "packages/contracts/src/fixtures/user-profiles.fixture.json",
+          "packages/contracts/src/fixtures/jwks.fixture.json",
+          "docs/data-model.md",
+          "docs/authentication.md",
+          "docs/security.md",
+          "docs/team/database-and-auth-handoff.md",
+          "tests/database-and-auth-verification.test.mjs"
+        ]
+      },
+      "shylesh": {
+        "author": "Shylesh Kumar",
+        "role": "Frontend & Product Lead",
+        "workstream": "database-auth",
+        "branch": "feature/database-auth/shylesh",
+        "verifiedCommands": [
+          "node --test tests/frontend-auth-verification.test.mjs"
+        ],
+        "testResult": "PASS \u2014 automated",
+        "prNumber": 6,
+        "prStatus": "MERGED",
+        "evidenceFiles": [
+          "apps/web/contexts/AuthContext.tsx",
+          "apps/web/components/providers/AppProviders.tsx",
+          "apps/web/components/auth/RoleSwitcher.tsx",
+          "apps/web/components/navigation/Navbar.tsx",
+          "apps/web/app/login/page.tsx",
+          "apps/web/app/layout.tsx",
+          "apps/web/components/remediation/ActionGateButton.tsx",
+          "apps/web/app/incidents/[id]/page.tsx",
+          "docs/team/database-and-auth-handoff.md",
+          "tests/frontend-auth-verification.test.mjs"
         ]
       }
     }
