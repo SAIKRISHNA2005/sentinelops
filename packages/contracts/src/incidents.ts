@@ -145,7 +145,9 @@ export type IncidentTimelineEventType =
   | 'comment'
   | 'remediation'
   | 'investigation'
-  | 'reopen';
+  | 'reopen'
+  | 'alert'
+  | 'deployment';
 
 export interface IncidentTimelineEvent {
   id: string; // UUID v4

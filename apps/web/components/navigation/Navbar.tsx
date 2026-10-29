@@ -6,16 +6,20 @@
  * Author: Shylesh Kumar (Frontend & Product Lead)
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ColdStartRadar } from '../system/ColdStartRadar';
 import { RoleSwitcher } from '../auth/RoleSwitcher';
 import { useAuth } from '../../contexts/AuthContext';
+import { ScenarioTriggerModal } from '../scenarios/ScenarioTriggerModal';
+import { DemoResetModal } from '../scenarios/DemoResetModal';
 
 export function Navbar() {
   const pathname = usePathname();
   const { user } = useAuth();
+  const [isScenarioModalOpen, setIsScenarioModalOpen] = useState(false);
+  const [isResetModalOpen, setIsResetModalOpen] = useState(false);
 
   const isNavActive = (href: string) => {
     if (href === '/' && pathname === '/') return true;
@@ -95,9 +99,30 @@ export function Navbar() {
           </span>
         </nav>
 
-        {/* Right-Side Controls: Radar, Role Switcher & Auth */}
-        <div className="flex items-center gap-3">
+        {/* Right-Side Controls: Radar, Scenario Button, Role Switcher & Auth */}
+        <div className="flex items-center gap-2 sm:gap-3">
           <ColdStartRadar />
+
+          {/* Demo Scenario Picker Trigger Button */}
+          <button
+            onClick={() => setIsScenarioModalOpen(true)}
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md border border-amber-500/40 bg-amber-950/20 text-amber-200 hover:bg-amber-950/40 hover:border-amber-500/60 transition-colors"
+            title="Trigger synthetic demo incidents and telemetry failure modes"
+          >
+            <span className="text-amber-400">⚡</span>
+            <span>Scenarios</span>
+          </button>
+
+          {/* Admin Demo Reset Button */}
+          {user.role === 'admin' && (
+            <button
+              onClick={() => setIsResetModalOpen(true)}
+              className="hidden lg:inline-flex items-center gap-1 px-2 py-1 text-[11px] font-mono rounded-md border border-red-500/30 text-red-300 bg-red-950/20 hover:bg-red-950/40 transition-colors"
+              title="Purge ephemeral demo rows (Admin only)"
+            >
+              <span>↺ Reset</span>
+            </button>
+          )}
 
           {/* Interactive Demo Role Switcher */}
           <RoleSwitcher />
@@ -111,12 +136,22 @@ export function Navbar() {
             <span className="w-5 h-5 rounded-full bg-[var(--surface-sunken)] border border-[var(--border-subtle)] flex items-center justify-center text-[10px] font-mono font-bold text-[var(--accent-primary)]">
               {user.displayName.charAt(0).toUpperCase()}
             </span>
-            <span className="hidden lg:inline-block max-w-[120px] truncate">
+            <span className="hidden xl:inline-block max-w-[120px] truncate">
               {user.displayName}
             </span>
           </Link>
         </div>
       </div>
+
+      {/* Scenario Trigger & Reset Modals */}
+      <ScenarioTriggerModal
+        isOpen={isScenarioModalOpen}
+        onClose={() => setIsScenarioModalOpen(false)}
+      />
+      <DemoResetModal
+        isOpen={isResetModalOpen}
+        onClose={() => setIsResetModalOpen(false)}
+      />
     </header>
   );
 }

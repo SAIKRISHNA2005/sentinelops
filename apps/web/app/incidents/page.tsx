@@ -12,6 +12,7 @@ import { ApiClient } from '../../lib/api-client';
 import type { IncidentSummary, IncidentSeverity, IncidentStatus } from '../../lib/contracts';
 import { SeverityBadge, StatusBadge } from '../../components/ui/Badge';
 import { FixturePill } from '../../components/ui/FixturePill';
+import { ScenarioTriggerModal } from '../../components/scenarios/ScenarioTriggerModal';
 
 // Fallback fixtures matching the contract when backend is in cold-start
 const FALLBACK_FIXTURES: IncidentSummary[] = [
@@ -58,6 +59,7 @@ export default function IncidentsPage() {
   const [severityFilter, setSeverityFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [isScenarioModalOpen, setIsScenarioModalOpen] = useState(false);
 
   const apiClient = useMemo(() => new ApiClient(), []);
 
@@ -108,6 +110,15 @@ export default function IncidentsPage() {
           <p className="text-sm text-slate-400">
             Real-time feed of ingested alerts, legal lifecycle state transitions, responder assignments, and simulated remediation proposals.
           </p>
+        </div>
+        <div className="flex items-center gap-3 shrink-0">
+          <button
+            onClick={() => setIsScenarioModalOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-amber-500/40 bg-amber-950/20 text-amber-200 hover:bg-amber-950/40 text-xs font-semibold transition-all shadow-sm"
+          >
+            <span className="text-amber-400">⚡</span>
+            <span>Trigger Demo Incident</span>
+          </button>
         </div>
       </div>
 
@@ -254,6 +265,14 @@ export default function IncidentsPage() {
           </table>
         </div>
       )}
+
+      <ScenarioTriggerModal
+        isOpen={isScenarioModalOpen}
+        onClose={() => setIsScenarioModalOpen(false)}
+        onScenarioTriggered={() => {
+          apiClient.getIncidents().then(setIncidents).catch(() => {});
+        }}
+      />
     </div>
   );
 }
