@@ -1,0 +1,13 @@
+{
+  "keys": [
+    {
+      "kty": "RSA",
+      "kid": "sentinelops-test-key-2026",
+      "use": "sig",
+      "alg": "RS256",
+      "n": "u1L8JbQ7...mock-modulus...",
+      "e": "AQAB"
+    }
+  ]
+}
+

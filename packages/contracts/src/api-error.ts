@@ -1,6 +1,6 @@
 /**
  * Standard API Error Contract for SentinelOps
- * Traceability: Spec §9, Appendix Q.3
+ * Traceability: Spec §9, Appendix Q.3, RFC 7807
  */
 
 export type ApiErrorCode =
@@ -21,13 +21,19 @@ export interface FieldValidationError {
 }
 
 export interface ApiErrorResponse {
-  statusCode: number;
-  error: string;
-  code: ApiErrorCode;
-  message: string;
-  timestamp: string; // ISO-8601 UTC
-  path: string;
-  correlationId: string; // UUID v4
+  statusCode?: number;
+  error?: string;
+  code?: ApiErrorCode;
+  message?: string;
+  timestamp?: string; // ISO-8601 UTC
+  path?: string;
+  correlationId?: string; // UUID v4
   details?: FieldValidationError[];
+  // RFC 7807 Problem Details fields
+  status?: number;
+  title?: string;
+  detail?: string;
+  type?: string;
+  instance?: string;
+  invalidParams?: Array<{ name: string; reason: string }>;
 }
-

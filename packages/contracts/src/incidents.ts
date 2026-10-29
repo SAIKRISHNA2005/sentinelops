@@ -23,19 +23,24 @@ export interface IncidentSummary {
   severity: IncidentSeverity;
   status: IncidentStatus;
   environment: EnvironmentName;
-  serviceId: string;
-  serviceName: string;
-  version: number; // Optimistic locking version
+  serviceId?: string;
+  serviceName?: string;
+  version?: number; // Optimistic locking version
   isFixture: boolean; // Truthful fixture flag
-  detectedAt: string; // ISO-8601 UTC
-  updatedAt: string; // ISO-8601 UTC
+  detectedAt?: string; // ISO-8601 UTC
+  updatedAt?: string; // ISO-8601 UTC
+  createdAt?: string; // ISO-8601 UTC
 }
 
 export interface IncidentDetail extends IncidentSummary {
+  version: number; // Required on detail for optimistic locking
+  updatedAt: string;
   summary: string;
+  description?: string;
   rootCauseHypothesis?: string;
   affectedComponents: string[];
   evidenceIds: string[]; // UUID references
+  evidence?: Array<{ type: string; name: string; value: string }>;
   remediationPlanId?: string;
   resolvedAt?: string; // ISO-8601 UTC
   archivedAt?: string; // ISO-8601 UTC (soft-delete / archive only)
@@ -56,6 +61,5 @@ export interface UpdateIncidentDto {
   status?: IncidentStatus;
   summary?: string;
   rootCauseHypothesis?: string;
-  version: number; // Required for optimistic concurrency check
+  version: number; // Optimistic locking: required on updates
 }
-

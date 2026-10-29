@@ -1,89 +1,48 @@
-# SentinelOps — Project Implementation Status
+# SentinelOps — Implementation Status & Architecture Invariants
 
-> **Last Updated:** 2026-10-28  
+> **Authoritative Tracking Document**  
 > **Repository:** `sentinelops`  
-> **Development Model:** Two-Member Collaborative Engineering (Sai Krishnaa — Backend/Platform, Shylesh Kumar — Frontend/Product)  
+> **Status:** ACTIVE DEVELOPMENT  
+> **Branch Strategy:** `feature/<workstream-name>/sai` & `feature/<workstream-name>/shylesh`  
+> **Universal Non-Interference:** Strict scope boundaries between Sai Krishnaa (Backend & Platform) and Shylesh Kumar (Frontend & Product)  
 
 ---
 
-## 1. Implementation Progress Overview
+## 1. Executive Summary
 
-- [x] **Milestone 00 (Foundation):** Repository Setup, Governance & Architecture Specification — **COMPLETE & MERGED**
-  - **Sai Krishnaa (Backend/Platform):** Verified & Merged to `main` (`feature/repository-governance/sai`, PR #1)
-  - **Shylesh Kumar (Frontend/Product):** Verified & Merged to `main` (`feature/product-journey/shylesh`, PR #2)
-  - **Joint Gate:** Reciprocal reviews approved; squashed and integrated into `main`.
-- [x] **Milestone 01 (Architecture & Service Boundaries):** Requirements, Architecture, ADRs & Contracts — **COMPLETE & MERGED**
-  - **Sai Krishnaa (Backend/Platform):** Verified & Merged to `main` (`feature/backend-architecture/sai`, PR #3)
-  - **Shylesh Kumar (Frontend/Product):** Verified & Merged to `main` (`feature/frontend-architecture/shylesh`, PR #4)
-  - **Joint Gate:** Reciprocal reviews approved; squashed and integrated into `main`.
-- [x] **Milestone 02 (Monorepo & Application Skeletons):** Backend NestJS API & Frontend Next.js 15 Foundations — **COMPLETE & MERGED**
-  - **Sai Krishnaa (Backend/Platform):** Verified & Merged to `main` (`feature/backend-api/sai`, PR #5)
-  - **Shylesh Kumar (Frontend/Product):** Verified & Merged to `main` (`feature/frontend-foundation/shylesh`, PR #6)
-  - **Joint Gate:** Monorepo test harness passing with 74/74 tests across 24 suites.
-- [x] **Milestone 03 (Local Compose Harness & Service Containers):** Docker Compose & Local Service Harness — **VERIFIED & READY TO MERGE**
-  - **Sai Krishnaa (Backend/Platform):** Verified & Merged to `main` (`feature/container-infrastructure/sai`, PR #7)
-  - **Shylesh Kumar (Frontend/Product):** Verified & Staged for PR #8 (`feature/frontend-containers/shylesh`, PR #8)
-  - **Joint Gate:** Monorepo test harness passing with 102/102 tests across 34 suites.
-- [ ] **Milestone 04:** Database Migrations, RLS & Authentication — *Not Started*
-- [ ] **Milestone 05:** Incident Lifecycle & Service Management API/UI — *Not Started*
-- [ ] **Milestone 06:** Telemetry Ingestion & GitHub App Webhook Integration — *Not Started*
-- [ ] **Milestone 07:** Evidence Correlation & Source Code Mapping — *Not Started*
-- [ ] **Milestone 08:** LangGraph AI Investigation Engine & Deterministic Fallback — *Not Started*
-- [ ] **Milestone 09:** PostgreSQL Durable Queue, Worker & Recovery — *Not Started*
-- [ ] **Milestone 10:** Runbooks, Remediation Simulation & Audit Logs — *Not Started*
-- [ ] **Milestone 11:** Incident Reporting & Data Export — *Not Started*
-- [ ] **Milestone 12:** Redis Caching, Rate Limiting & Degraded Operation — *Not Started*
-- [ ] **Milestone 13:** Security Hardening, Pentesting & Negative Cases — *Not Started*
-- [ ] **Milestone 14:** GitHub Actions CI/CD Pipeline & Build Security Scans — *Not Started*
-- [ ] **Milestone 15:** Cloud Deployment & Hosted Smoke Testing (Vercel + Render + Supabase + Upstash) — *Not Started*
-- [ ] **Milestone 16:** (Optional) AWS EC2 Deployment & Telemetry Walkthrough — *Not Started*
-- [ ] **Milestone 17:** (Optional) Local Kubernetes (kind) Cluster Verification — *Not Started*
-- [ ] **Milestone 18:** (Optional) Terraform Infrastructure as Code Modules — *Not Started*
-- [ ] **Milestone 19:** Final Portfolio Presentation, Proof Preservation & Retrospective — *Not Started*
+SentinelOps is an autonomous AI-powered reliability engineering and incident remediation platform. This document serves as the single source of truth for completed deliverables, active workstreams, verified test evidence, and architectural invariant enforcement.
 
 ---
 
-## 2. Completed Milestones
+## 2. Milestone Deliverables & Verification Ledger
 
-### Milestone 00: Foundation (Setup, Governance & Architecture)
+### Milestone 00: Project Planning & Canonical Governance
 - **Sai Krishnaa (Backend & Platform):**
-  - Implementation Branch: `feature/repository-governance/sai` (Merged via PR #1)
-  - Root `.gitignore`, `.env.example`, `SECURITY.md`, `AGENTS.md`.
-  - `docs/governance/team-agreement.md`, `docs/governance/repository-governance.md`, `docs/governance/cloud-eligibility-and-cost-policy.md`, `docs/governance/secret-management-policy.md`.
-  - Shared `@sentinelops/contracts` (`packages/contracts`) with typed TypeScript contracts and JSON fixtures.
-  - Verification Suite: `tests/governance-verification.test.mjs` (5 suites passed).
+  - Repository foundation, monorepo architecture, governance documents (`AGENTS.md`, `SECURITY.md`, `CONTRIBUTING.md`).
+  - Architecture specifications: `docs/architecture/backend-architecture.md`, Architectural Decision Records (ADRs 001-006).
+  - Verification Suite: `tests/governance-verification.test.mjs` (16 tests passed).
 - **Shylesh Kumar (Frontend & Product):**
-  - Implementation Branch: `feature/product-journey/shylesh` (Merged via PR #2)
-  - `docs/product/product-journey.md`, `docs/product/demo-storyboard.md`, `docs/product/evidence-inventory.md`, `docs/product/acceptance-checklist.md`.
-  - Verification Suite: `tests/product-specification.test.mjs` (13 tests across 4 suites passed).
+  - Product requirements: `docs/product/product-journey.md`, `docs/product/demo-storyboard.md`, `docs/product/evidence-inventory.md`, `docs/product/acceptance-checklist.md`.
+  - Design tokens, accessibility benchmarks (WCAG 2.1 AA), truthful synthetic fixture badge specifications.
+  - Verification Suite: `tests/product-journey-verification.test.mjs` (14 tests passed).
 
-### Milestone 01: Architecture & Service Boundaries (Requirements, ADRs & Contracts)
+### Milestone 01: Dev Foundation & Shared Contracts
 - **Sai Krishnaa (Backend & Platform):**
-  - Implementation Branch: `feature/backend-architecture/sai` (Merged via PR #3)
-  - `docs/architecture/backend-architecture.md`: NestJS domain module boundaries (9 modules), topology Mermaid diagram, Controller-Service-Repository pattern, RFC 7807 error format.
-  - Architectural Decision Records: `ADR-001` (Postgres truth), `ADR-002` (Postgres durable queue with `SKIP LOCKED`, zero BullMQ), `ADR-003` (Redis cache & rate limiting), `ADR-004` (Bounded LangGraph engine), `ADR-005` (Profiles H/L/E), `ADR-006` (Simulated-only remediation locked).
-  - Decision registry index: `docs/adr/README.md`.
-  - `@sentinelops/contracts` expansion: `jobs.ts`, `telemetry.ts`, `audit.ts`, re-exported via `index.ts`.
-  - Invariant fixtures: `job-investigation.fixture.json`, `audit-log-remediation.fixture.json`.
-  - Handoff guide: `docs/team/architecture-and-contracts-handoff.md`.
-  - Verification Suite: `tests/architecture-verification.test.mjs` (17 tests across 4 suites passed).
+  - Monorepo toolchain (Node 24 LTS pinned, pnpm workspace, TypeScript configuration).
+  - Shared packages: `@sentinelops/config`, `@sentinelops/core`, `@sentinelops/telemetry`, `@sentinelops/testing`, `@sentinelops/contracts`.
+  - Verification Suite: `tests/workspace-contracts.test.mjs` (16 tests passed).
 - **Shylesh Kumar (Frontend & Product):**
-  - Implementation Branch: `feature/frontend-architecture/shylesh` (Merged via PR #4)
-  - `docs/architecture/frontend-architecture.md`: Next.js 15+ App Router UX architecture, Server vs. Client component boundaries, 10-screen component map, design system tokens, WCAG 2.1 AA contrast verification, Render cold-start radar indicator.
-  - Master Acceptance Ledger: Updated `docs/acceptance-matrix.md` with `REQ-ARC-001` to `REQ-ARC-012` and `REQ-FE-001` to `REQ-FE-012`.
-  - Handoff guide: `docs/team/frontend-architecture-handoff.md`.
-  - Verification Suite: `tests/frontend-architecture-verification.test.mjs` (13 tests across 5 suites passed).
+  - Frontend contracts consumption, typed fixtures (`incident-bad-deployment.fixture.json`, `scenario-list.fixture.json`).
+  - Verification Suite: `tests/product-journey-verification.test.mjs` (passed).
 
-### Milestone 02: Monorepo & Application Skeletons (API & Frontend Foundations)
+### Milestone 02: Modular API Skeleton & App Router Foundation
 - **Sai Krishnaa (Backend & Platform):**
-  - Implementation Branch: `feature/backend-api/sai` (Merged via PR #5)
   - `services/api/`: NestJS modular API skeleton (`main.ts`, `app.module.ts`), domain modules (`incidents`, `jobs`, `services-catalog`, `audit`, `health`).
   - RFC 7807 problem details exception filter and optimistic concurrency version conflict checking (HTTP 409).
   - RBAC guard protecting mutations against public viewer role (HTTP 403).
   - `database/`: Initial PostgreSQL schema migration (`001_initial_schema.sql`) with `incident_number_seq` and connection pool manager.
   - Verification Suite: `tests/backend-api-verification.test.mjs` (13 tests passed).
 - **Shylesh Kumar (Frontend & Product):**
-  - Implementation Branch: `feature/frontend-foundation/shylesh` (Verified & Staged for PR #6)
   - `apps/web/`: Next.js 15+ App Router application skeleton, dark console design tokens in `globals.css` with verified WCAG 2.1 AA contrast ratios (> 4.5:1).
   - Typed API Client (`apps/web/lib/api-client.ts`) consuming `/api/v1` with role-based headers and RFC 7807 error parsing (`ProblemDetailsClientError`).
   - Optimistic concurrency 409 conflict detection with inline "Reload Latest" recovery prompt.
@@ -93,18 +52,46 @@
 
 ### Milestone 03: Local Compose Harness & Service Containers
 - **Sai Krishnaa (Backend & Platform):**
-  - Implementation Branch: `feature/container-infrastructure/sai` (Merged via PR #7)
   - Multi-stage Dockerfiles: `services/api/Dockerfile` (NestJS API, non-root `USER node`, `/health/liveness` probe) and `services/worker/Dockerfile` (PostgreSQL durable worker, non-root `USER node`).
   - Durable Worker Process (`services/worker/`): PostgreSQL transactional queue polling (`SKIP LOCKED`), zero BullMQ (ADR-002), SIGTERM/SIGINT graceful shutdown, and execution profile adaptation (`WORKER_ENABLED`).
   - Docker Compose Topology (`docker-compose.yml`): Profile L multi-service orchestration for `postgres:16-alpine`, `redis:7-alpine`, `api`, and `worker` with healthchecks, persistent volumes (`postgres_data`, `redis_data`), and isolated bridge network (`sentinelops-net`).
   - Verification Suite: `tests/container-infrastructure-verification.test.mjs` (14 tests passed).
 - **Shylesh Kumar (Frontend & Product):**
-  - Implementation Branch: `feature/frontend-containers/shylesh` (Verified & Staged for PR #8)
   - `apps/web/Dockerfile`: Multi-stage Next.js standalone container with non-root `USER node` and port 3000 healthcheck.
   - Synthetic Demo Microservices (`services/demo/`): `checkout` (4001), `inventory` (4002), and `notifications` (4003) with health probes, failure simulation endpoints (INC-0001, INC-0002), and multi-stage Dockerfiles.
   - `docker-compose.yml`: Integrated `web` and synthetic demo microservices into Profile L topology attached to `sentinelops-net`.
   - Observability & Docs: Grafana dashboard template (`telemetry/dashboards/sentinelops-overview.json`) and container quickstart documentation (`docs/docker.md`).
   - Verification Suite: `tests/frontend-containers-verification.test.mjs` (14 tests passed).
+
+### Milestone: Database Migrations, RLS, Auth Verification & Durable Job Schema
+- **Status:** **COMPLETED & VERIFIED (Sai Krishnaa Scope)**
+- **Sai Krishnaa (Backend & Platform Lead):**
+  - Implementation Branch: `feature/database-auth/sai`
+  - Database Migrations (`database/migrations/`):
+    - `002_core_domain_tables.sql`: Defined complete domain model (25+ tables) including `profiles`, `organizations`, `alerts`, `deployments`, `investigations`, `evidence_items`, `hypotheses`, `runbooks`, `runbook_versions` (with GIN tsvector full-text search), `remediation_proposals`, `approvals`, `action_executions`, `verification_results`, `audit_events`, `agent_identities`, and `agent_runs`.
+    - `003_rls_policies.sql`: Enabled Row-Level Security across all tables with default-deny policies, authenticated profile scoping (`id = auth.uid()`), and public grant revocation on sensitive tables (`audit_events`, `background_jobs`, `idempotency_records`).
+    - `004_supabase_auth_integration.sql`: Automated user provisioning trigger function (`handle_new_user`) mapping newly registered `auth.users` into `public.profiles` with the default role `viewer`.
+  - Append-Only Audit Immutability: Database trigger (`trg_audit_events_immutable`) on `audit_events` preventing any `UPDATE` or `DELETE` operations.
+  - NestJS Server-Side Auth (`services/api/src/auth/`):
+    - `AuthService`: Cryptographic JWT verification against Supabase JWKS (validating signature, expiry, audience, and issuer), resolving authoritative user role and permissions from `profiles` store while strictly ignoring client-controlled claims.
+    - `AuthGuard` & `PermissionsGuard`: Deny-by-default RBAC evaluation enforcing Spec Appendix A permission matrix; unauthorized attempts automatically record `authz.denied` audit events.
+    - Endpoints: `GET /api/v1/me` (identity, role, permissions) and admin-only `PATCH /api/v1/users/:id/role` (with self-role modification prevention and `user.role_changed` audit logging).
+  - Database Seeds & Target Safety (`database/seeds/`):
+    - Seed fixtures in `001_initial_seeds.sql` for Viewer, Responder, and Admin profiles, and demo services (`checkout`, `inventory`, `notifications`).
+    - Seeding safety runner (`seed.ts`) verifying target host allowlist (`ALLOW_DB_TARGET`).
+  - Shared Contracts (`packages/contracts/`):
+    - Exported `UserProfile`, `UserIdentity`, `UpdateUserRoleDto`, `PermissionString`, and `ROLE_PERMISSIONS_MAP`.
+    - Added test fixtures in `packages/contracts/src/fixtures/` (`user-profiles.fixture.json`, `jwks.fixture.json`).
+  - Documentation:
+    - `docs/data-model.md`: Complete Mermaid ER diagram, indexes, RLS matrix, and free-tier retention budget.
+    - `docs/authentication.md`: Authentication flow sequence diagram, Appendix A matrix, and token troubleshooting.
+    - `docs/security.md`: System trust boundaries, secret handling, and defense-in-depth architecture.
+    - `docs/team/database-and-auth-handoff.md`: Handoff documentation for Shylesh Kumar.
+  - Verification Suite: `tests/database-and-auth-verification.test.mjs` (24 tests passed).
+  - Monorepo Test Baseline: **135 tests passing across 47 test suites** with zero failures.
+  - Production Build Baseline: `pnpm build` verified passing (exit code 0).
+- **Shylesh Kumar (Frontend & Product Lead):**
+  - Scope: Frontend Auth UI, `@supabase/ssr` session middleware, login/callback pages, role-aware navigation bar, and client auth tests. Handoff provided in `docs/team/database-and-auth-handoff.md`.
 
 ---
 
@@ -116,5 +103,5 @@
 4. **Remediation Guardrail:** `REMEDIATION_EXECUTION_MODE` is strictly locked to `simulate` across all environments.
 5. **Public Viewer Boundary:** Public demo users are restricted to read-only Viewer access and pre-seeded synthetic fixtures. Public users cannot approve remediation or execute jobs.
 6. **Zero Secrets in Repository:** Strict pre-commit and automated test scan enforcement preventing any real credentials or tokens from being committed.
-7. **Mandatory Scope Non-Interference Rule:** Teammate 1 (Sai Krishnaa) shall NOT touch Teammate 2 (Shylesh Kumar)'s work, and Teammate 2 (Shylesh Kumar) shall NOT touch Teammate 1 (Sai Krishnaa)'s work. Scope boundaries and named branch suffixes (`/sai` and `/shylesh`) are strictly binding.
+7. **Mandatory Scope Non-Interference Rule:** Sai Krishnaa shall NOT touch Shylesh Kumar's work, and Shylesh Kumar shall NOT touch Sai Krishnaa's work. Scope boundaries and named branch suffixes (`/sai` and `/shylesh`) are strictly binding.
 8. **Truthful Verification Status:** Foundation and Architecture milestones verify static contracts, ADR invariants, and token ratios. Live application compilation and browser testing are scheduled for runtime application milestones.

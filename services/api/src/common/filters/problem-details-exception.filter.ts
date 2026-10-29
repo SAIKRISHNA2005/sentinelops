@@ -74,6 +74,26 @@ export function createForbiddenError(detail: string, instance?: string): Problem
   });
 }
 
+export function createUnauthorizedError(detail: string = 'Authentication required', instance?: string): ProblemDetailsError {
+  return new ProblemDetailsError({
+    status: 401,
+    type: 'https://sentinelops.dev/errors/unauthorized',
+    title: 'Unauthorized',
+    detail,
+    instance,
+  });
+}
+
+export function createBadRequestError(detail: string, instance?: string): ProblemDetailsError {
+  return new ProblemDetailsError({
+    status: 400,
+    type: 'https://sentinelops.dev/errors/bad-request',
+    title: 'Bad Request',
+    detail,
+    instance,
+  });
+}
+
 export function createValidationError(invalidParams: Array<{ name: string; reason: string }>, instance?: string): ProblemDetailsError {
   return new ProblemDetailsError({
     status: 422,

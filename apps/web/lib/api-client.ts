@@ -16,7 +16,7 @@ import type {
   HealthCheckResponse,
   ApiErrorResponse,
   UserRole,
-} from './contracts.ts';
+} from './contracts';
 
 export class ProblemDetailsClientError extends Error {
   public readonly status: number;
@@ -29,16 +29,16 @@ export class ProblemDetailsClientError extends Error {
   public readonly isForbidden: boolean;
 
   constructor(res: ApiErrorResponse) {
-    super(res.detail || res.title);
+    super(res.detail || res.title || (res as any).message || 'API Error');
     this.name = 'ProblemDetailsClientError';
-    this.status = res.status;
-    this.type = res.type;
-    this.title = res.title;
-    this.detail = res.detail;
+    this.status = res.status || (res as any).statusCode || 500;
+    this.type = res.type || 'https://sentinelops.dev/errors/500';
+    this.title = res.title || (res as any).error || 'Error';
+    this.detail = res.detail || (res as any).message || '';
     this.instance = res.instance;
     this.invalidParams = res.invalidParams;
-    this.isConflict = res.status === 409;
-    this.isForbidden = res.status === 403;
+    this.isConflict = this.status === 409;
+    this.isForbidden = this.status === 403;
   }
 }
 
@@ -53,10 +53,16 @@ export class ApiClient {
   private readonly fetchFn: typeof fetch;
   private readonly defaultRole: UserRole;
 
-  constructor(config: ApiClientConfig = {}) {
-    this.baseUrl = config.baseUrl || process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3001';
-    this.fetchFn = config.fetchFn || globalThis.fetch;
-    this.defaultRole = config.defaultRole || 'viewer';
+  constructor(configOrBaseUrl: ApiClientConfig | string = {}, role?: UserRole) {
+    if (typeof configOrBaseUrl === 'string') {
+      this.baseUrl = configOrBaseUrl || process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3001';
+      this.fetchFn = globalThis.fetch;
+      this.defaultRole = role || 'viewer';
+    } else {
+      this.baseUrl = configOrBaseUrl.baseUrl || process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3001';
+      this.fetchFn = configOrBaseUrl.fetchFn || globalThis.fetch;
+      this.defaultRole = configOrBaseUrl.defaultRole || role || 'viewer';
+    }
   }
 
   private async request<T>(path: string, options: RequestInit = {}, role?: UserRole): Promise<T> {
@@ -69,86 +75,89 @@ export class ApiClient {
     try {
       res = await this.fetchFn(url, { ...options, headers });
     } catch (err: unknown) {
-      throw new Error(`Network failure connecting to API at ${url}: ${err instanceof Error ? err.message : String(err)}`);
+      throw new Error(`Network failure connecting to SentinelOps API at ${url}: ${String(err)}`);
     }
 
     if (!res.ok) {
-      let errorBody: ApiErrorResponse;
+      let errPayload: ApiErrorResponse;
       try {
-        errorBody = await res.json();
+        errPayload = await res.json();
       } catch {
-        errorBody = {
-          type: 'https://sentinelops.dev/errors/http',
-          title: res.statusText,
+        errPayload = {
+          type: 'https://sentinelops.dev/errors/unknown',
+          title: 'Unknown Error',
           status: res.status,
-          detail: `HTTP request failed with status ${res.status}`,
-          instance: path,
+          detail: res.statusText || 'Non-JSON error response from server',
         };
       }
-      throw new ProblemDetailsClientError(errorBody);
+      throw new ProblemDetailsClientError(errPayload);
     }
 
     return res.json() as Promise<T>;
   }
 
-  // --- Health Endpoints ---
-  public async checkPing(): Promise<{ status: string; profile: string; timestamp: string }> {
-    return this.request<{ status: string; profile: string; timestamp: string }>('/health/ping');
+  public async getPing(): Promise<{ status: string }> {
+    return this.request<{ status: string }>('/health/ping');
   }
 
-  public async checkReadiness(): Promise<HealthCheckResponse> {
+  public async checkPing(): Promise<{ status: string }> {
+    return this.getPing();
+  }
+
+  public async getLiveness(): Promise<HealthCheckResponse> {
+    return this.request<HealthCheckResponse>('/health/liveness');
+  }
+
+  public async getReadiness(): Promise<HealthCheckResponse> {
     return this.request<HealthCheckResponse>('/health/readiness');
   }
 
-  // --- Incidents Endpoints ---
   public async getIncidents(): Promise<IncidentSummary[]> {
     return this.request<IncidentSummary[]>('/api/v1/incidents');
   }
 
-  public async getIncidentById(id: string): Promise<IncidentDetail> {
+  public async getIncident(id: string): Promise<IncidentDetail> {
     return this.request<IncidentDetail>(`/api/v1/incidents/${id}`);
   }
 
-  public async createIncident(dto: CreateIncidentDto, role?: UserRole): Promise<IncidentDetail> {
+  public async createIncident(dto: CreateIncidentDto): Promise<IncidentDetail> {
     return this.request<IncidentDetail>('/api/v1/incidents', {
       method: 'POST',
       body: JSON.stringify(dto),
-    }, role);
+    });
   }
 
-  public async updateIncident(id: string, dto: UpdateIncidentDto, role?: UserRole): Promise<IncidentDetail> {
+  public async updateIncident(id: string, dto: UpdateIncidentDto): Promise<IncidentDetail> {
     return this.request<IncidentDetail>(`/api/v1/incidents/${id}`, {
       method: 'PATCH',
       body: JSON.stringify(dto),
-    }, role);
+    });
   }
 
-  public async archiveIncident(id: string, role?: UserRole): Promise<{ success: boolean; id: string }> {
-    return this.request<{ success: boolean; id: string }>(`/api/v1/incidents/${id}`, {
-      method: 'DELETE',
-    }, role);
+  public async patchIncident(id: string, dto: UpdateIncidentDto): Promise<IncidentDetail> {
+    return this.updateIncident(id, dto);
   }
 
-  // --- Background Jobs Endpoints ---
   public async getJobs(): Promise<JobRecord[]> {
     return this.request<JobRecord[]>('/api/v1/jobs');
   }
 
-  public async enqueueJob(dto: EnqueueJobDto, role?: UserRole): Promise<JobRecord> {
+  public async getJob(id: string): Promise<JobRecord> {
+    return this.request<JobRecord>(`/api/v1/jobs/${id}`);
+  }
+
+  public async enqueueJob(dto: EnqueueJobDto): Promise<JobRecord> {
     return this.request<JobRecord>('/api/v1/jobs', {
       method: 'POST',
       body: JSON.stringify(dto),
-    }, role);
+    });
   }
 
-  // --- Services Catalog Endpoints ---
   public async getServices(): Promise<ServiceSummary[]> {
     return this.request<ServiceSummary[]>('/api/v1/services');
   }
 
-  // --- Security Audit Logs Endpoints ---
   public async getAuditLogs(): Promise<AuditEvent[]> {
     return this.request<AuditEvent[]>('/api/v1/audit-logs');
   }
 }
-

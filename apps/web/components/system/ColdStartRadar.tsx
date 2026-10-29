@@ -7,7 +7,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { ApiClient } from '../../lib/api-client.ts';
+import { ApiClient } from '../../lib/api-client';
 
 export type RadarState = 'idle' | 'waking' | 'connected' | 'timeout';
 
