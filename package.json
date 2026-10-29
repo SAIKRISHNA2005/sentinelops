@@ -1,0 +1,31 @@
+{
+  "name": "sentinelops",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Autonomous AI-powered reliability engineering & incident remediation platform",
+  "type": "module",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=24.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:packages": "pnpm -r --if-present test",
+    "lint": "node --test tests/governance-verification.test.mjs",
+    "typecheck": "node scripts/check-types.mjs",
+    "format": "node scripts/check-format.mjs",
+    "verify": "powershell -ExecutionPolicy Bypass -File scripts/verify-phase.ps1",
+    "verify-phase": "powershell -ExecutionPolicy Bypass -File scripts/verify-phase.ps1",
+    "build": "pnpm -r --if-present build"
+  },
+  "keywords": [
+    "sentinelops",
+    "sre",
+    "langgraph",
+    "opentelemetry",
+    "incident-remediation"
+  ],
+  "author": "SentinelOps Core Team",
+  "license": "MIT"
+}

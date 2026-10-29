@@ -1,0 +1,17 @@
+{
+  "name": "@sentinelops/core",
+  "version": "0.1.0",
+  "description": "Shared domain utilities, invariant assertions, and RFC 7807 problem details for SentinelOps",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "author": "SentinelOps Core Team",
+  "license": "MIT"
+}
+
