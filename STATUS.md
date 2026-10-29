@@ -152,6 +152,37 @@ SentinelOps is an autonomous AI-powered reliability engineering and incident rem
   - Next.js Web Build: `pnpm --filter @sentinelops/web build` passed cleanly (exit code 0; all 6 static/dynamic routes generated).
   - Monorepo Test Baseline: **173 tests passing across 61 test suites** with zero failures.
 
+### Milestone: Telemetry Ingestion, Alert Processing & GitHub App Webhooks
+- **Status:** **COMPLETED & VERIFIED (Sai Krishnaa Scope)**
+- **Sai Krishnaa (Backend & Platform Lead):**
+  - Implementation Branch: `feature/telemetry-ingestion/sai`
+  - Sensitive Data Redactor Engine (`packages/telemetry/src/redactor.ts`):
+    - Recursive zero-dependency redactor masking JWTs, AWS access keys (`AKIA*`), GitHub tokens (`ghp_*`), Bearer tokens, emails, Luhn-valid credit card numbers, database connection strings, asymmetric private keys, and script injection tags per Spec Appendix F.1.
+  - Telemetry Log Streaming API (`services/api/src/telemetry/`):
+    - Endpoints `POST /api/v1/telemetry/logs`, `POST /api/v1/telemetry/alerts`, `POST /api/v1/telemetry/deployments`.
+    - Protected via `X-Ingestion-Token` authentication and token-based rate limiting (60 req/min).
+    - Batch size limits (`INGEST_MAX_BATCH_EVENTS` = 500) and payload byte limits (`INGEST_MAX_BODY_BYTES` = 1MB returning HTTP 413 Payload Too Large on overflow).
+    - Severity and ISO-8601 UTC timestamp normalization with event hash deduplication.
+  - Alert Ingestion & Dynamic Incident Routing:
+    - Deduplication key windowing (5-minute window) preventing alert floods.
+    - Automatic correlation: links alert to active incident on the service (appending timeline commentary), or dynamically creates a new incident with matching severity when no active incident exists.
+  - Deployment Change Event Tracking:
+    - Records version, commit SHA, and repository details; correlates change events to active incident timelines.
+  - GitHub App Webhook Integration (`services/api/src/webhooks/`):
+    - Cryptographic raw-body HMAC SHA-256 signature verification (`X-Hub-Signature-256`) against `GITHUB_WEBHOOK_SECRET` using timing-safe comparison (`crypto.timingSafeEqual`).
+    - Delivery deduplication via `X-GitHub-Delivery` ID preventing duplicate event processing.
+    - Handles `push`, `workflow_run` (alert generation on CI failure), `deployment_status`, and `ping` events.
+  - Database Migration (`database/migrations/006_telemetry_and_webhooks.sql`):
+    - Created `telemetry_logs` and `github_deliveries` tables with indexes and RLS.
+  - Shared Contracts (`packages/contracts/src/telemetry.ts`):
+    - Exported `TelemetryLogEntry`, `IngestLogsDto`, `IngestLogsResponse`, `TelemetryAlertDto`, `IngestAlertResponse`, `TelemetryDeploymentDto`, `IngestDeploymentResponse`, `GitHubWebhookResponse`.
+  - Handoff & Coordination: `docs/team/telemetry-and-ingestion-handoff.md`.
+  - Verification Suite: `tests/telemetry-and-ingestion-verification.test.mjs` (20 tests passed).
+  - Monorepo Test Baseline: **193 tests passing across 67 test suites** with zero failures.
+- **Shylesh Kumar (Frontend & Product Lead):**
+  - Implementation Branch: `feature/telemetry-ingestion/shylesh` (Pending execution)
+  - Deliverables: Synthetic demo scenario generator, scenario runner UI, telemetry charts, and incident timeline UI components.
+
 ---
 
 ## 3. Decisions Made (Binding Architecture)

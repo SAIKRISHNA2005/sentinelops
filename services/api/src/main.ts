@@ -1,6 +1,6 @@
 /**
  * SentinelOps NestJS API Entry Point
- * Traceability: Spec §7, §8, §20, §24, Appendix Q.3
+ * Traceability: Spec §7, §8, §14, §15, §20, §24, Appendix Q.3
  * Authors: Sai Krishnaa (Backend & Platform Lead)
  */
 
@@ -10,6 +10,10 @@ import { IncidentsService } from './incidents/incidents.service.ts';
 import { JobsService } from './jobs/jobs.service.ts';
 import { ServicesCatalogService } from './services-catalog/services.service.ts';
 import { AuditService } from './audit/audit.service.ts';
+import { TelemetryService } from './telemetry/telemetry.service.ts';
+import { TelemetryController } from './telemetry/telemetry.controller.ts';
+import { GitHubWebhookService } from './webhooks/github-webhook.service.ts';
+import { GitHubWebhookController } from './webhooks/github-webhook.controller.ts';
 import { authControllerInstance } from './auth/auth.controller.ts';
 import { authGuardInstance, type RequestWithUser } from './auth/auth.guard.ts';
 import { IdempotencyInterceptor } from './common/interceptors/idempotency.interceptor.ts';
@@ -26,12 +30,16 @@ export function createApiServer() {
   const servicesCatalogService = new ServicesCatalogService();
   const auditService = new AuditService();
   const idempotencyInterceptor = new IdempotencyInterceptor();
+  const telemetryService = new TelemetryService(incidentsService, servicesCatalogService);
+  const telemetryController = new TelemetryController(telemetryService);
+  const githubWebhookService = new GitHubWebhookService(telemetryService, auditService);
+  const githubWebhookController = new GitHubWebhookController(githubWebhookService);
 
   const server = http.createServer(async (req, res) => {
-    // Enable CORS for Next.js frontend
+    // Enable CORS for Next.js frontend & webhooks
     res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-user-role, Idempotency-Key, idempotency-key');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, PUT, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-user-role, Idempotency-Key, idempotency-key, X-Ingestion-Token, x-ingestion-token, X-Hub-Signature-256, x-hub-signature-256, X-GitHub-Delivery, x-github-delivery, X-GitHub-Event, x-github-event');
 
     if (req.method === 'OPTIONS') {
       res.writeHead(204);
@@ -55,21 +63,29 @@ export function createApiServer() {
       sendJson(err.status, err.toResponse(), true);
     };
 
-    const parseJsonBody = async (): Promise<Record<string, unknown>> => {
+    const parseRawBody = async (): Promise<{ rawBody: string; byteLength: number; json: Record<string, unknown> }> => {
       return new Promise((resolve, reject) => {
         let body = '';
+        let byteLength = 0;
         req.on('data', (chunk) => {
+          byteLength += chunk.length;
           body += chunk.toString();
         });
         req.on('end', () => {
           try {
-            resolve(body ? JSON.parse(body) : {});
-          } catch (err) {
-            reject(err);
+            const json = body ? JSON.parse(body) : {};
+            resolve({ rawBody: body, byteLength, json });
+          } catch {
+            resolve({ rawBody: body, byteLength, json: {} });
           }
         });
         req.on('error', reject);
       });
+    };
+
+    const parseJsonBody = async (): Promise<Record<string, unknown>> => {
+      const { json } = await parseRawBody();
+      return json;
     };
 
     try {
@@ -98,104 +114,113 @@ export function createApiServer() {
         await authGuardInstance.canActivate(reqWithUser);
         const body = await parseJsonBody();
         const updated = await authControllerInstance.updateUserRole(
-          reqWithUser.user!,
           targetUserId,
-          body as unknown as { role: any; reason: string }
+          body.role as any,
+          reqWithUser.user,
         );
         return sendJson(200, updated);
       }
 
-      // 3. Services Catalog (/api/v1/services)
+      // 3. Services Catalog Endpoints (/api/v1/services)
       if (pathname === '/api/v1/services' && method === 'GET') {
         const includeArchived = url.searchParams.get('includeArchived') === 'true';
-        const tier = url.searchParams.get('tier') as any;
+        const tier = url.searchParams.get('tier') as any || undefined;
         const services = await servicesCatalogService.getServices(includeArchived, tier);
         return sendJson(200, services);
       }
       if (pathname === '/api/v1/services' && method === 'POST') {
         const body = await parseJsonBody();
-        const result = await idempotencyInterceptor.execute(
-          idempotencyKey,
-          '/api/v1/services',
-          'system',
-          body,
-          async () => {
-            const created = await servicesCatalogService.createService(body as any);
-            return { status: 201, data: created };
-          }
-        );
-        return sendJson(result.status, result.data);
+        const reqWithUser = req as RequestWithUser;
+        await authGuardInstance.canActivate(reqWithUser);
+        const created = await servicesCatalogService.createService(body as any, reqWithUser.user?.email || 'admin@sentinelops.test');
+        return sendJson(201, created);
       }
       if (pathname.startsWith('/api/v1/services/') && method === 'GET') {
         const id = pathname.replace('/api/v1/services/', '');
         const service = await servicesCatalogService.getServiceById(id);
         return sendJson(200, service);
       }
-      if (pathname.startsWith('/api/v1/services/') && method === 'PATCH') {
+      if (pathname.startsWith('/api/v1/services/') && method === 'PUT') {
         const id = pathname.replace('/api/v1/services/', '');
         const body = await parseJsonBody();
-        const updated = await servicesCatalogService.updateService(id, body as any);
+        const reqWithUser = req as RequestWithUser;
+        await authGuardInstance.canActivate(reqWithUser);
+        const updated = await servicesCatalogService.updateService(id, body as any, reqWithUser.user?.email || 'admin@sentinelops.test');
         return sendJson(200, updated);
       }
       if (pathname.startsWith('/api/v1/services/') && method === 'DELETE') {
         const id = pathname.replace('/api/v1/services/', '');
-        const archived = await servicesCatalogService.archiveService(id);
+        const reqWithUser = req as RequestWithUser;
+        await authGuardInstance.canActivate(reqWithUser);
+        const archived = await servicesCatalogService.archiveService(id, reqWithUser.user?.email || 'admin@sentinelops.test');
         return sendJson(200, archived);
       }
 
       // 4. Incidents Endpoints (/api/v1/incidents)
       if (pathname === '/api/v1/incidents' && method === 'GET') {
-        const status = url.searchParams.get('status') as any;
-        const severity = url.searchParams.get('severity') as any;
+        const status = url.searchParams.get('status') as any || undefined;
+        const severity = url.searchParams.get('severity') as any || undefined;
         const serviceId = url.searchParams.get('serviceId') || undefined;
-        const incidents = await incidentsService.getIncidents({ status, severity, serviceId });
+        const cursor = url.searchParams.get('cursor') || undefined;
+        const limit = url.searchParams.get('limit') ? parseInt(url.searchParams.get('limit')!, 10) : 25;
+        const incidents = await incidentsService.getIncidents({ status, severity, serviceId, cursor, limit });
         return sendJson(200, incidents);
       }
       if (pathname === '/api/v1/incidents' && method === 'POST') {
         const body = await parseJsonBody();
-        const result = await idempotencyInterceptor.execute(
-          idempotencyKey,
-          '/api/v1/incidents',
-          'system',
-          body,
-          async () => {
-            const created = await incidentsService.createIncident(body as any);
-            return { status: 201, data: created };
+
+        // Idempotency check for POST
+        if (idempotencyKey) {
+          const cached = idempotencyInterceptor.check(idempotencyKey, body);
+          if (cached) {
+            return sendJson(200, cached);
           }
-        );
-        return sendJson(result.status, result.data);
+        }
+
+        const incident = await incidentsService.createIncident(body as any);
+
+        if (idempotencyKey) {
+          idempotencyInterceptor.record(idempotencyKey, body, incident);
+        }
+
+        return sendJson(201, incident);
       }
-      // Transition State Machine Endpoint (/api/v1/incidents/:id/transition)
+      // State Machine Transition (/api/v1/incidents/:id/transition)
       if (pathname.startsWith('/api/v1/incidents/') && pathname.endsWith('/transition') && method === 'POST') {
         const id = pathname.replace('/api/v1/incidents/', '').replace('/transition', '');
         const body = await parseJsonBody();
-        const result = await idempotencyInterceptor.execute(
-          idempotencyKey,
-          `/api/v1/incidents/${id}/transition`,
-          'system',
-          body,
-          async () => {
-            const transitioned = await incidentsService.transitionIncident(id, body as any);
-            return { status: 200, data: transitioned };
+
+        if (idempotencyKey) {
+          const cached = idempotencyInterceptor.check(idempotencyKey, body);
+          if (cached) {
+            return sendJson(200, cached);
           }
-        );
-        return sendJson(result.status, result.data);
+        }
+
+        const transitioned = await incidentsService.transitionIncident(id, body as any);
+
+        if (idempotencyKey) {
+          idempotencyInterceptor.record(idempotencyKey, body, transitioned);
+        }
+
+        return sendJson(200, transitioned);
       }
-      // Assign Incident Endpoint (/api/v1/incidents/:id/assign)
-      if (pathname.startsWith('/api/v1/incidents/') && pathname.endsWith('/assign') && method === 'PATCH') {
+      // Assign Incident (/api/v1/incidents/:id/assign)
+      if (pathname.startsWith('/api/v1/incidents/') && pathname.endsWith('/assign') && method === 'POST') {
         const id = pathname.replace('/api/v1/incidents/', '').replace('/assign', '');
         const body = await parseJsonBody();
         const assigned = await incidentsService.assignIncident(id, body as any);
         return sendJson(200, assigned);
       }
-      // Incident Events / Timeline (/api/v1/incidents/:id/events)
+      // Incident Timeline Events (/api/v1/incidents/:id/events)
       if (pathname.startsWith('/api/v1/incidents/') && pathname.endsWith('/events') && method === 'GET') {
         const id = pathname.replace('/api/v1/incidents/', '').replace('/events', '');
         const events = await incidentsService.getTimelineEvents(id);
         return sendJson(200, events);
       }
-      if (pathname.startsWith('/api/v1/incidents/') && pathname.endsWith('/events') && method === 'POST') {
-        const id = pathname.replace('/api/v1/incidents/', '').replace('/events', '');
+      // Incident Comments (/api/v1/incidents/:id/comments)
+      if (pathname.startsWith('/api/v1/incidents/') && pathname.endsWith('/comments') && method === 'POST') {
+        const id = pathname.replace('/api/v1/incidents/', '').replace('/comments', '');
         const body = await parseJsonBody();
         const event = await incidentsService.addComment(id, body as any);
         return sendJson(201, event);
@@ -226,7 +251,39 @@ export function createApiServer() {
         return sendJson(200, archived);
       }
 
-      // 5. Jobs Endpoints (/api/v1/jobs)
+      // 5. Telemetry Ingestion Endpoints (/api/v1/telemetry/*)
+      if (pathname === '/api/v1/telemetry/logs' && method === 'POST') {
+        const token = (req.headers['x-ingestion-token'] || req.headers['X-Ingestion-Token']) as string | undefined;
+        const { byteLength, json } = await parseRawBody();
+        const result = await telemetryController.handleIngestLogs(json as any, token, byteLength);
+        return sendJson(200, result);
+      }
+
+      if (pathname === '/api/v1/telemetry/alerts' && method === 'POST') {
+        const token = (req.headers['x-ingestion-token'] || req.headers['X-Ingestion-Token']) as string | undefined;
+        const { json } = await parseRawBody();
+        const result = await telemetryController.handleIngestAlert(json as any, token);
+        return sendJson(200, result);
+      }
+
+      if (pathname === '/api/v1/telemetry/deployments' && method === 'POST') {
+        const token = (req.headers['x-ingestion-token'] || req.headers['X-Ingestion-Token']) as string | undefined;
+        const { json } = await parseRawBody();
+        const result = await telemetryController.handleIngestDeployment(json as any, token);
+        return sendJson(200, result);
+      }
+
+      // 6. GitHub App Webhooks (/api/v1/webhooks/github, /webhooks/github)
+      if ((pathname === '/api/v1/webhooks/github' || pathname === '/webhooks/github') && method === 'POST') {
+        const signature = (req.headers['x-hub-signature-256'] || req.headers['X-Hub-Signature-256']) as string | undefined;
+        const deliveryId = (req.headers['x-github-delivery'] || req.headers['X-GitHub-Delivery']) as string | undefined;
+        const eventType = (req.headers['x-github-event'] || req.headers['X-GitHub-Event']) as string | undefined;
+        const { rawBody } = await parseRawBody();
+        const result = await githubWebhookController.handleWebhook(rawBody, signature, deliveryId, eventType);
+        return sendJson(200, result);
+      }
+
+      // 7. Jobs Endpoints (/api/v1/jobs)
       if (pathname === '/api/v1/jobs' && method === 'GET') {
         const jobs = await jobsService.getJobs();
         return sendJson(200, jobs);
@@ -237,7 +294,7 @@ export function createApiServer() {
         return sendJson(200, job);
       }
 
-      // 6. Audit Logs (/api/v1/audit-logs)
+      // 8. Audit Logs (/api/v1/audit-logs)
       if (pathname === '/api/v1/audit-logs' && method === 'GET') {
         const logs = await auditService.getAuditLogs();
         return sendJson(200, logs);

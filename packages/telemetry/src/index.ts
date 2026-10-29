@@ -2,10 +2,14 @@
  * SentinelOps Telemetry & Structured Logging Factory
  * Enforces zero-secrets logging via automated path redaction and attaches
  * correlation/request IDs for cross-service distributed tracing.
- * Traceability: Spec §14, §15, Appendix O.4
+ * Traceability: Spec §14, §15, Appendix F.1, Appendix O.4
+ * Authors: Sai Krishnaa (Backend & Platform Lead)
  */
 
 import crypto from 'node:crypto';
+import { Redactor } from './redactor.ts';
+
+export * from './redactor.ts';
 
 export const DEFAULT_REDACT_PATHS = [
   'req.headers.authorization',
@@ -38,33 +42,32 @@ export interface StructuredLogMessage {
 }
 
 /**
- * Redacts values in nested objects based on matching keys.
+ * Redacts values in nested objects based on matching keys and regex pattern detection.
  */
 export function redactObject(obj: unknown, paths: string[] = DEFAULT_REDACT_PATHS): unknown {
-  if (!obj || typeof obj !== 'object') {
-    return obj;
-  }
+  return Redactor.redactObject(obj);
+}
 
-  if (Array.isArray(obj)) {
-    return obj.map((item) => redactObject(item, paths));
-  }
+/**
+ * Redacts sensitive patterns in a single string.
+ */
+export function redactString(text: string): string {
+  return Redactor.redactString(text);
+}
 
-  const result: Record<string, unknown> = {};
-  for (const [key, val] of Object.entries(obj as Record<string, unknown>)) {
-    const isSensitive = paths.some((path) => {
-      const target = path.split('.').pop()?.toLowerCase();
-      return target === key.toLowerCase() || key.toLowerCase().includes('secret') || key.toLowerCase().includes('password');
-    });
-
-    if (isSensitive) {
-      result[key] = '[REDACTED]';
-    } else if (typeof val === 'object' && val !== null) {
-      result[key] = redactObject(val, paths);
-    } else {
-      result[key] = val;
-    }
+/**
+ * Returns correlation ID from header or generates a random UUID v4
+ */
+export function getCorrelationId(headers: Record<string, string | string[] | undefined> = {}): string {
+  const headerVal =
+    headers['x-correlation-id'] ||
+    headers['X-Correlation-ID'] ||
+    headers['x-request-id'] ||
+    headers['X-Request-ID'];
+  if (typeof headerVal === 'string' && headerVal.trim().length > 0) {
+    return headerVal.trim();
   }
-  return result;
+  return crypto.randomUUID();
 }
 
 /**
@@ -73,16 +76,16 @@ export function redactObject(obj: unknown, paths: string[] = DEFAULT_REDACT_PATH
 export function createLogger(options: LoggerOptions = {}) {
   const serviceName = options.serviceName || process.env.SERVICE_NAME || 'sentinelops-service';
   const level = options.level || process.env.LOG_LEVEL || 'info';
-  const redactPaths = options.redactPaths || DEFAULT_REDACT_PATHS;
 
   function log(lvl: string, msg: string, metadata: Record<string, unknown> = {}, correlationId?: string) {
-    const sanitizedMeta = redactObject(metadata, redactPaths) as Record<string, unknown>;
+    const sanitizedMeta = Redactor.redactObject(metadata) as Record<string, unknown>;
+    const sanitizedMsg = Redactor.redactString(msg);
     const payload: StructuredLogMessage = {
       level: lvl,
       time: new Date().toISOString(),
       service: serviceName,
       correlationId: correlationId || getCorrelationId(),
-      msg,
+      msg: sanitizedMsg,
       ...sanitizedMeta,
     };
     // Format as single-line JSON log entry for Loki / CloudWatch ingest
@@ -98,17 +101,9 @@ export function createLogger(options: LoggerOptions = {}) {
   }
 
   return {
-    debug: (msg: string, meta?: Record<string, unknown>, cid?: string) => (level === 'debug' ? log('debug', msg, meta, cid) : null),
+    debug: (msg: string, meta?: Record<string, unknown>, cid?: string) => log('debug', msg, meta, cid),
     info: (msg: string, meta?: Record<string, unknown>, cid?: string) => log('info', msg, meta, cid),
     warn: (msg: string, meta?: Record<string, unknown>, cid?: string) => log('warn', msg, meta, cid),
     error: (msg: string, meta?: Record<string, unknown>, cid?: string) => log('error', msg, meta, cid),
   };
 }
-
-/**
- * Extracts or generates a W3C / correlation ID for request tracing.
- */
-export function getCorrelationId(headers: Record<string, string | undefined> = {}): string {
-  return headers['x-correlation-id'] || headers['x-request-id'] || crypto.randomUUID();
-}
-

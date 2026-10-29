@@ -224,6 +224,47 @@
           "tests/frontend-services-and-incidents-verification.test.mjs"
         ]
       }
+    },
+    "telemetryAndWebhooks": {
+      "name": "Telemetry Ingestion, Alert Processing & GitHub App Webhooks",
+      "status": "IN_PROGRESS",
+      "sai": {
+        "author": "Sai Krishnaa",
+        "role": "Backend & Platform Lead",
+        "workstream": "telemetry-ingestion",
+        "branch": "feature/telemetry-ingestion/sai",
+        "verifiedCommands": [
+          "node --test tests/telemetry-and-ingestion-verification.test.mjs",
+          "powershell -ExecutionPolicy Bypass -File scripts/verify-phase.ps1"
+        ],
+        "testResult": "PASS — automated",
+        "prProposed": {
+          "sourceBranch": "feature/telemetry-ingestion/sai",
+          "targetBranch": "main",
+          "title": "feat(telemetry): OTLP adapters, alert deduplication, redactor & GitHub App webhooks [Sai Krishnaa]"
+        },
+        "evidenceFiles": [
+          "packages/telemetry/src/redactor.ts",
+          "packages/telemetry/src/index.ts",
+          "packages/contracts/src/telemetry.ts",
+          "database/migrations/006_telemetry_and_webhooks.sql",
+          "services/api/src/telemetry/telemetry.service.ts",
+          "services/api/src/telemetry/telemetry.controller.ts",
+          "services/api/src/telemetry/telemetry.module.ts",
+          "services/api/src/webhooks/github-webhook.service.ts",
+          "services/api/src/webhooks/github-webhook.controller.ts",
+          "services/api/src/webhooks/webhooks.module.ts",
+          "docs/team/telemetry-and-ingestion-handoff.md",
+          "tests/telemetry-and-ingestion-verification.test.mjs"
+        ]
+      },
+      "shylesh": {
+        "author": "Shylesh Kumar",
+        "role": "Frontend & Product Lead",
+        "workstream": "telemetry-ingestion",
+        "branch": "feature/telemetry-ingestion/shylesh",
+        "status": "PENDING"
+      }
     }
   }
 }
