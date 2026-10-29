@@ -9,6 +9,8 @@ export * from './scenarios.ts';
 export * from './jobs.ts';
 export * from './telemetry.ts';
 export * from './audit.ts';
+export * from './auth.ts';
+export * from './permissions.ts';
 
 // Regex constants for invariant validation (Appendix Q.3)
 export const INCIDENT_NUMBER_REGEX = /^INC-\d{4}$/;

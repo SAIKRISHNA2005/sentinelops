@@ -1,10 +1,29 @@
 /**
  * Security Audit Log Service
- * Traceability: Spec §28.3, ADR-001, ADR-006, Appendix Q.3
+ * Traceability: Spec §28.3, ADR-001, ADR-006, Appendix G, Appendix Q.3
  * Authors: Sai Krishnaa (Backend & Platform Lead)
  */
 
-import type { AuditEvent, CreateAuditEventDto } from '../contracts.ts';
+import type { AuditEvent, CreateAuditEventDto, UserRole } from '../contracts.ts';
+
+const SENSITIVE_KEY_PATTERNS = [/token/i, /password/i, /secret/i, /authorization/i, /cookie/i, /api[-_]?key/i, /private/i];
+
+export function redactAuditMetadata(details: Record<string, unknown>): Record<string, unknown> {
+  const sanitized: Record<string, unknown> = {};
+
+  for (const [key, value] of Object.entries(details)) {
+    const isSensitive = SENSITIVE_KEY_PATTERNS.some((pattern) => pattern.test(key));
+    if (isSensitive) {
+      sanitized[key] = '[REDACTED]';
+    } else if (value && typeof value === 'object' && !Array.isArray(value)) {
+      sanitized[key] = redactAuditMetadata(value as Record<string, unknown>);
+    } else {
+      sanitized[key] = value;
+    }
+  }
+
+  return sanitized;
+}
 
 export class AuditService {
   private auditLogs: AuditEvent[] = [
@@ -34,6 +53,8 @@ export class AuditService {
 
   public async recordEvent(dto: CreateAuditEventDto): Promise<AuditEvent> {
     const crypto = await import('node:crypto');
+    const sanitizedDetails = redactAuditMetadata(dto.details);
+
     const newLog: AuditEvent = {
       id: crypto.randomUUID(),
       action: dto.action,
@@ -42,7 +63,7 @@ export class AuditService {
       resourceType: dto.resourceType,
       resourceId: dto.resourceId,
       timestamp: new Date().toISOString(),
-      details: dto.details,
+      details: sanitizedDetails,
       ipAddress: dto.ipAddress,
       userAgent: dto.userAgent,
       isFixture: dto.isFixture ?? true,
@@ -51,4 +72,31 @@ export class AuditService {
     this.auditLogs.unshift(newLog);
     return newLog;
   }
+
+  public async recordAuthzDenied(params: {
+    actorId: string;
+    actorRole: UserRole;
+    resourceType: 'incident' | 'remediation' | 'job' | 'service' | 'user' | 'system';
+    resourceId: string;
+    requiredPermission?: string;
+    ipAddress?: string;
+    userAgent?: string;
+  }): Promise<AuditEvent> {
+    return this.recordEvent({
+      action: 'authz.denied',
+      actorId: params.actorId,
+      actorRole: params.actorRole,
+      resourceType: params.resourceType,
+      resourceId: params.resourceId,
+      details: {
+        outcome: 'denied',
+        reason: 'Missing required RBAC permission',
+        requiredPermission: params.requiredPermission || 'unspecified',
+      },
+      ipAddress: params.ipAddress,
+      userAgent: params.userAgent,
+    });
+  }
 }
+
+export const auditServiceInstance = new AuditService();

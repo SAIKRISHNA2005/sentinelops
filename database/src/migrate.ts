@@ -1,6 +1,6 @@
 /**
  * SentinelOps Migration Runner & SQL Validator
- * Traceability: Spec §7, §28, ADR-001
+ * Traceability: Spec §7, §8, §28, ADR-001
  * Authors: Sai Krishnaa (Backend & Platform Lead)
  */
 
@@ -59,3 +59,43 @@ export function validateMigrationSql(sqlContent: string): { valid: boolean; erro
   };
 }
 
+export function validateAllMigrations(migrations: MigrationFile[]): { valid: boolean; errors: string[] } {
+  const errors: string[] = [];
+  const combinedSql = migrations.map((m) => m.sqlContent).join('\n');
+
+  const domainTables = [
+    'services',
+    'incidents',
+    'background_jobs',
+    'audit_logs',
+    'profiles',
+    'incident_events',
+    'alerts',
+    'deployments',
+    'investigations',
+    'evidence_items',
+    'hypotheses',
+    'runbooks',
+    'runbook_versions',
+    'remediation_proposals',
+    'approvals',
+    'action_executions',
+    'verification_results',
+    'audit_events',
+  ];
+
+  for (const table of domainTables) {
+    if (!combinedSql.includes(`CREATE TABLE IF NOT EXISTS ${table}`) && !combinedSql.includes(`CREATE TABLE ${table}`)) {
+      errors.push(`Missing domain table definition in migrations: ${table}`);
+    }
+  }
+
+  if (!combinedSql.includes('ROW LEVEL SECURITY')) {
+    errors.push('Missing Row Level Security enablement across tables');
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+  };
+}

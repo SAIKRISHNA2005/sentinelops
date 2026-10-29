@@ -10,6 +10,8 @@ import { IncidentsService } from './incidents/incidents.service.ts';
 import { JobsService } from './jobs/jobs.service.ts';
 import { ServicesCatalogService } from './services-catalog/services.service.ts';
 import { AuditService } from './audit/audit.service.ts';
+import { authControllerInstance } from './auth/auth.controller.ts';
+import { authGuardInstance, type RequestWithUser } from './auth/auth.guard.ts';
 import { ProblemDetailsError } from './common/filters/problem-details-exception.filter.ts';
 
 export interface AppServerOptions {
@@ -50,6 +52,23 @@ export function createApiServer() {
       sendJson(err.status, err.toResponse(), true);
     };
 
+    const parseJsonBody = async (): Promise<Record<string, unknown>> => {
+      return new Promise((resolve, reject) => {
+        let body = '';
+        req.on('data', (chunk) => {
+          body += chunk.toString();
+        });
+        req.on('end', () => {
+          try {
+            resolve(body ? JSON.parse(body) : {});
+          } catch (err) {
+            reject(err);
+          }
+        });
+        req.on('error', reject);
+      });
+    };
+
     try {
       // 1. Health Endpoints
       if (pathname === '/health/liveness' && method === 'GET') {
@@ -63,7 +82,27 @@ export function createApiServer() {
         return sendJson(readiness.status === 'error' ? 503 : 200, readiness);
       }
 
-      // 2. Incidents Endpoints (/api/v1/incidents)
+      // 2. Authentication & User Profile Endpoints (/api/v1/me, /api/v1/users/:id/role)
+      if (pathname === '/api/v1/me' && method === 'GET') {
+        const reqWithUser = req as RequestWithUser;
+        await authGuardInstance.canActivate(reqWithUser);
+        const me = await authControllerInstance.getMe(reqWithUser.user);
+        return sendJson(200, me);
+      }
+      if (pathname.startsWith('/api/v1/users/') && pathname.endsWith('/role') && method === 'PATCH') {
+        const targetUserId = pathname.replace('/api/v1/users/', '').replace('/role', '');
+        const reqWithUser = req as RequestWithUser;
+        await authGuardInstance.canActivate(reqWithUser);
+        const body = await parseJsonBody();
+        const updated = await authControllerInstance.updateUserRole(
+          reqWithUser.user!,
+          targetUserId,
+          body as unknown as { role: any; reason: string }
+        );
+        return sendJson(200, updated);
+      }
+
+      // 3. Incidents Endpoints (/api/v1/incidents)
       if (pathname === '/api/v1/incidents' && method === 'GET') {
         const incidents = await incidentsService.getIncidents();
         return sendJson(200, incidents);
@@ -74,7 +113,7 @@ export function createApiServer() {
         return sendJson(200, incident);
       }
 
-      // 3. Jobs Endpoints (/api/v1/jobs)
+      // 4. Jobs Endpoints (/api/v1/jobs)
       if (pathname === '/api/v1/jobs' && method === 'GET') {
         const jobs = await jobsService.getJobs();
         return sendJson(200, jobs);
@@ -85,38 +124,46 @@ export function createApiServer() {
         return sendJson(200, job);
       }
 
-      // 4. Services Catalog (/api/v1/services)
+      // 5. Services Catalog (/api/v1/services)
       if (pathname === '/api/v1/services' && method === 'GET') {
         const services = await servicesCatalogService.getServices();
         return sendJson(200, services);
       }
 
-      // 5. Audit Logs (/api/v1/audit-logs)
+      // 6. Audit Logs (/api/v1/audit-logs)
       if (pathname === '/api/v1/audit-logs' && method === 'GET') {
         const logs = await auditService.getAuditLogs();
         return sendJson(200, logs);
       }
 
       // Route Not Found (RFC 7807)
-      sendJson(404, {
-        type: 'https://sentinelops.dev/errors/not-found',
-        title: 'Not Found',
-        status: 404,
-        detail: `Cannot ${method} ${pathname}`,
-        instance: pathname,
-      }, true);
+      sendJson(
+        404,
+        {
+          type: 'https://sentinelops.dev/errors/not-found',
+          title: 'Not Found',
+          status: 404,
+          detail: `Cannot ${method} ${pathname}`,
+          instance: pathname,
+        },
+        true
+      );
     } catch (err: unknown) {
       if (err instanceof ProblemDetailsError) {
         return sendProblemDetails(err);
       }
       const message = err instanceof Error ? err.message : 'Internal Server Error';
-      sendJson(500, {
-        type: 'https://sentinelops.dev/errors/500',
-        title: 'Internal Server Error',
-        status: 500,
-        detail: message,
-        instance: pathname,
-      }, true);
+      sendJson(
+        500,
+        {
+          type: 'https://sentinelops.dev/errors/500',
+          title: 'Internal Server Error',
+          status: 500,
+          detail: message,
+          instance: pathname,
+        },
+        true
+      );
     }
   });
 
@@ -142,4 +189,3 @@ if (process.argv[1] && process.argv[1].endsWith('main.ts')) {
     process.exit(1);
   });
 }
-

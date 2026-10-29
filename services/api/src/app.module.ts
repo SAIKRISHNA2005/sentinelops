@@ -9,6 +9,7 @@ import { IncidentsModule } from './incidents/incidents.module.ts';
 import { JobsModule } from './jobs/jobs.module.ts';
 import { ServicesCatalogModule } from './services-catalog/services.module.ts';
 import { AuditModule } from './audit/audit.module.ts';
+import { AuthModule } from './auth/auth.module.ts';
 
 export class AppModule {
   public static readonly modules = [
@@ -17,6 +18,6 @@ export class AppModule {
     JobsModule,
     ServicesCatalogModule,
     AuditModule,
+    AuthModule,
   ];
 }
-

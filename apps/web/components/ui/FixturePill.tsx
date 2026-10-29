@@ -6,7 +6,7 @@
 
 import React from 'react';
 
-export function FixturePill({ isFixture }: { isFixture?: boolean }) {
+export function FixturePill({ isFixture = true, label }: { isFixture?: boolean; label?: string }) {
   if (!isFixture) {
     return null;
   }
@@ -25,4 +25,3 @@ export function FixturePill({ isFixture }: { isFixture?: boolean }) {
     </span>
   );
 }
-

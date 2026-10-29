@@ -1,0 +1,27 @@
+[
+  {
+    "id": "00000000-0000-0000-0000-000000000001",
+    "email": "viewer@sentinelops.test",
+    "displayName": "Viewer User",
+    "role": "viewer",
+    "createdAt": "2026-10-25T00:00:00.000Z",
+    "updatedAt": "2026-10-25T00:00:00.000Z"
+  },
+  {
+    "id": "00000000-0000-0000-0000-000000000002",
+    "email": "responder@sentinelops.test",
+    "displayName": "Incident Responder",
+    "role": "responder",
+    "createdAt": "2026-10-25T00:00:00.000Z",
+    "updatedAt": "2026-10-25T00:00:00.000Z"
+  },
+  {
+    "id": "00000000-0000-0000-0000-000000000003",
+    "email": "admin@sentinelops.test",
+    "displayName": "System Administrator",
+    "role": "admin",
+    "createdAt": "2026-10-25T00:00:00.000Z",
+    "updatedAt": "2026-10-25T00:00:00.000Z"
+  }
+]
+

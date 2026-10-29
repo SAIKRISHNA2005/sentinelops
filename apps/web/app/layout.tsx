@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { ColdStartRadar } from '../components/system/ColdStartRadar.tsx';
+import { ColdStartRadar } from '../components/system/ColdStartRadar';
 
 export const metadata: Metadata = {
   title: 'SentinelOps — Autonomous SRE Engine',
@@ -50,54 +50,47 @@ export default function RootLayout({
             <nav role="navigation" aria-label="Main Navigation" className="flex items-center gap-1 sm:gap-4 text-sm font-medium">
               <a
                 href="/"
-                className="px-2.5 py-1.5 rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+                className="px-3 py-1.5 rounded-md text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors"
               >
-                Dashboard
+                Overview
               </a>
               <a
                 href="/incidents"
-                className="px-2.5 py-1.5 rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+                className="px-3 py-1.5 rounded-md text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors"
               >
                 Incidents
               </a>
+              <span
+                className="px-3 py-1.5 rounded-md text-[var(--text-muted)] cursor-not-allowed opacity-60 flex items-center gap-1.5"
+                title="Available in Profile L (Full Local / Compose stack)"
+              >
+                Runbooks
+                <span className="text-[10px] font-mono px-1 py-0.2 rounded bg-[var(--surface-sunken)] border border-[var(--border-subtle)]">
+                  Profile L
+                </span>
+              </span>
             </nav>
 
-            {/* Cold Start Radar & Role Indicator */}
+            {/* Right-Side Health & Radar Indicators */}
             <div className="flex items-center gap-3">
               <ColdStartRadar />
-
-              <div
-                className="px-2.5 py-1 rounded text-xs font-mono border border-[var(--border-strong)] bg-[var(--surface-raised)] text-[var(--text-secondary)]"
-                title="Public demonstration role with read-only privileges"
-              >
-                Role: <span className="text-[var(--text-primary)] font-semibold">Viewer</span>
-              </div>
             </div>
           </div>
         </header>
 
-        {/* Main Console Viewport */}
-        <main id="main-content" role="main" className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+        {/* Main Content Area with Landmark Role */}
+        <main id="main-content" role="main" className="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
           {children}
         </main>
 
-        {/* Global Footer with Honest Architecture Disclaimer */}
-        <footer
-          role="contentinfo"
-          className="border-t border-[var(--border-subtle)] bg-[var(--surface-base)] py-4 px-4 text-center text-xs text-[var(--text-muted)] font-mono"
-        >
+        {/* Footer with Contract & Proof Meta */}
+        <footer role="contentinfo" className="border-t border-[var(--border-subtle)] bg-[var(--surface-surface)] py-4 px-4 text-xs text-[var(--text-muted)]">
           <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-            <div>
-              SentinelOps Autonomous SRE Platform • Architecture v5.0
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)]" aria-hidden="true" />
-              <span>Remediation Mode: <strong className="text-[var(--text-secondary)]">SIMULATE ONLY</strong></span>
-            </div>
+            <span>SentinelOps Autonomous SRE • Spec Appendix Q.3 Compliant</span>
+            <span className="font-mono">Profile H: Hosted Fixture Mode (Simulated Actions Only)</span>
           </div>
         </footer>
       </body>
     </html>
   );
 }
-

@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import type { IncidentSeverity, IncidentStatus } from '../../lib/contracts.ts';
+import type { IncidentSeverity, IncidentStatus } from '../../lib/contracts';
 
 export function SeverityBadge({ severity }: { severity: IncidentSeverity }) {
   const styles: Record<IncidentSeverity, string> = {
