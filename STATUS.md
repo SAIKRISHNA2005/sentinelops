@@ -64,7 +64,7 @@ SentinelOps is an autonomous AI-powered reliability engineering and incident rem
   - Verification Suite: `tests/frontend-containers-verification.test.mjs` (14 tests passed).
 
 ### Milestone: Database Migrations, RLS, Auth Verification & Durable Job Schema
-- **Status:** **COMPLETED & VERIFIED (Sai Krishnaa Scope)**
+- **Status:** **COMPLETED & VERIFIED**
 - **Sai Krishnaa (Backend & Platform Lead):**
   - Implementation Branch: `feature/database-auth/sai`
   - Database Migrations (`database/migrations/`):
@@ -88,8 +88,6 @@ SentinelOps is an autonomous AI-powered reliability engineering and incident rem
     - `docs/security.md`: System trust boundaries, secret handling, and defense-in-depth architecture.
     - `docs/team/database-and-auth-handoff.md`: Handoff documentation for Shylesh Kumar.
   - Verification Suite: `tests/database-and-auth-verification.test.mjs` (24 tests passed).
-  - Monorepo Test Baseline: **135 tests passing across 47 test suites** with zero failures.
-  - Production Build Baseline: `pnpm build` verified passing (exit code 0).
 - **Shylesh Kumar (Frontend & Product Lead):**
   - Implementation Branch: `feature/database-auth/shylesh`
   - Authentication State & Context (`apps/web/contexts/AuthContext.tsx`):
@@ -108,8 +106,28 @@ SentinelOps is an autonomous AI-powered reliability engineering and incident rem
   - Incident Detail Dynamic Integration (`apps/web/app/incidents/[id]/page.tsx`):
     - Incident triage and simulated remediation controls dynamically react to active session role.
   - Verification Suite: `tests/frontend-auth-verification.test.mjs` (12 tests passed).
-  - Monorepo Test Baseline: **147 tests passing across 51 test suites** with zero failures.
-  - Production Build Baseline: `pnpm build` verified passing (exit code 0, all 6 static/dynamic routes compiled).
+
+### Milestone: Core Services Catalog & Incident Lifecycle State Machine
+- **Status:** **COMPLETED & VERIFIED (Sai Krishnaa Scope)**
+- **Sai Krishnaa (Backend & Platform Lead):**
+  - Implementation Branch: `feature/incident-management/sai`
+  - Database Migration (`database/migrations/`):
+    - `005_incident_lifecycle_and_service_registry.sql`: Extended incident status constraints for legal state machine transitions (`open`, `acknowledged`, `investigating`, `identified`, `mitigating`, `resolved`). Added `assignee_id`, `assignee_name`, and `resolution_summary` to `incidents`. Added `dependencies`, `archived_at`, `environment`, and `version` to `services`. Created `incident_reopens` table with index and RLS.
+  - Services Catalog REST API (`services/api/src/services-catalog/`):
+    - `ServicesCatalogService` & `ServicesCatalogController`: Complete CRUD with slug validation, tier filtering (`tier-1`, `tier-2`, `tier-3`), optimistic locking (`version`), soft deletion via `archivedAt`, and audit event logging (`service.registered`, `service.updated`, `service.archived`).
+  - Incident Lifecycle State Machine (`services/api/src/incidents/`):
+    - `IncidentsService` & `IncidentsController`: Enforces Spec Appendix B.1 state machine transitions (`open` -> `acknowledged`/`investigating`/`resolved`, `acknowledged` -> `investigating`/`mitigating`/`resolved`, `investigating` -> `identified`/`mitigating`/`resolved`, `identified` -> `mitigating`/`resolved`, `mitigating` -> `resolved`, `resolved` -> `open`). Rejects illegal transition jumps with HTTP 400. Rejects arbitrary status modifications via PATCH. Requires non-empty `resolutionSummary` on resolution and `reason` on reopen.
+    - Incident Assignment & Timeline Journal: Endpoints `POST /api/v1/incidents/:id/assign`, `POST /api/v1/incidents/:id/comments`, `GET /api/v1/incidents/:id/events`, `GET /api/v1/incidents/:id/reopens`.
+  - Database-Backed Idempotency Interceptor (`services/api/src/common/interceptors/idempotency.interceptor.ts`):
+    - Caches mutation responses using `Idempotency-Key` and request payload hash; detects conflicting payloads and throws HTTP 409 Conflict (`IDEMPOTENCY_CONFLICT`).
+  - Shared Contracts (`packages/contracts/src/incidents.ts`):
+    - Exported `IncidentStatus`, `LEGAL_INCIDENT_TRANSITIONS`, `ServiceSummary`, `ServiceDetail`, `CreateServiceDto`, `UpdateServiceDto`, `TransitionIncidentDto`, `AssignIncidentDto`, `CreateIncidentCommentDto`, `IncidentTimelineEvent`, `IncidentReopenRecord`.
+  - Handoff & Coordination: `docs/team/services-and-incidents-handoff.md`.
+  - Verification Suite: `tests/services-and-incidents-verification.test.mjs` (11 tests passed).
+  - Monorepo Test Baseline: **158 tests passing across 56 test suites** with zero failures.
+- **Shylesh Kumar (Frontend & Product Lead):**
+  - Implementation Branch: `feature/incident-management/shylesh` (Pending execution)
+  - Deliverables: Service registry UI, incident workspace tabs, assignment modals, status badge styling update for `open` and `acknowledged`.
 
 ---
 

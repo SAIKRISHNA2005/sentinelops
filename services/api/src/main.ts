@@ -12,6 +12,7 @@ import { ServicesCatalogService } from './services-catalog/services.service.ts';
 import { AuditService } from './audit/audit.service.ts';
 import { authControllerInstance } from './auth/auth.controller.ts';
 import { authGuardInstance, type RequestWithUser } from './auth/auth.guard.ts';
+import { IdempotencyInterceptor } from './common/interceptors/idempotency.interceptor.ts';
 import { ProblemDetailsError } from './common/filters/problem-details-exception.filter.ts';
 
 export interface AppServerOptions {
@@ -24,12 +25,13 @@ export function createApiServer() {
   const jobsService = new JobsService();
   const servicesCatalogService = new ServicesCatalogService();
   const auditService = new AuditService();
+  const idempotencyInterceptor = new IdempotencyInterceptor();
 
   const server = http.createServer(async (req, res) => {
     // Enable CORS for Next.js frontend
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-user-role');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-user-role, Idempotency-Key, idempotency-key');
 
     if (req.method === 'OPTIONS') {
       res.writeHead(204);
@@ -40,6 +42,7 @@ export function createApiServer() {
     const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
     const pathname = url.pathname;
     const method = req.method || 'GET';
+    const idempotencyKey = (req.headers['idempotency-key'] || req.headers['Idempotency-Key']) as string | undefined;
 
     const sendJson = (statusCode: number, data: unknown, isProblemDetails = false) => {
       res.writeHead(statusCode, {
@@ -102,18 +105,128 @@ export function createApiServer() {
         return sendJson(200, updated);
       }
 
-      // 3. Incidents Endpoints (/api/v1/incidents)
+      // 3. Services Catalog (/api/v1/services)
+      if (pathname === '/api/v1/services' && method === 'GET') {
+        const includeArchived = url.searchParams.get('includeArchived') === 'true';
+        const tier = url.searchParams.get('tier') as any;
+        const services = await servicesCatalogService.getServices(includeArchived, tier);
+        return sendJson(200, services);
+      }
+      if (pathname === '/api/v1/services' && method === 'POST') {
+        const body = await parseJsonBody();
+        const result = await idempotencyInterceptor.execute(
+          idempotencyKey,
+          '/api/v1/services',
+          'system',
+          body,
+          async () => {
+            const created = await servicesCatalogService.createService(body as any);
+            return { status: 201, data: created };
+          }
+        );
+        return sendJson(result.status, result.data);
+      }
+      if (pathname.startsWith('/api/v1/services/') && method === 'GET') {
+        const id = pathname.replace('/api/v1/services/', '');
+        const service = await servicesCatalogService.getServiceById(id);
+        return sendJson(200, service);
+      }
+      if (pathname.startsWith('/api/v1/services/') && method === 'PATCH') {
+        const id = pathname.replace('/api/v1/services/', '');
+        const body = await parseJsonBody();
+        const updated = await servicesCatalogService.updateService(id, body as any);
+        return sendJson(200, updated);
+      }
+      if (pathname.startsWith('/api/v1/services/') && method === 'DELETE') {
+        const id = pathname.replace('/api/v1/services/', '');
+        const archived = await servicesCatalogService.archiveService(id);
+        return sendJson(200, archived);
+      }
+
+      // 4. Incidents Endpoints (/api/v1/incidents)
       if (pathname === '/api/v1/incidents' && method === 'GET') {
-        const incidents = await incidentsService.getIncidents();
+        const status = url.searchParams.get('status') as any;
+        const severity = url.searchParams.get('severity') as any;
+        const serviceId = url.searchParams.get('serviceId') || undefined;
+        const incidents = await incidentsService.getIncidents({ status, severity, serviceId });
         return sendJson(200, incidents);
       }
+      if (pathname === '/api/v1/incidents' && method === 'POST') {
+        const body = await parseJsonBody();
+        const result = await idempotencyInterceptor.execute(
+          idempotencyKey,
+          '/api/v1/incidents',
+          'system',
+          body,
+          async () => {
+            const created = await incidentsService.createIncident(body as any);
+            return { status: 201, data: created };
+          }
+        );
+        return sendJson(result.status, result.data);
+      }
+      // Transition State Machine Endpoint (/api/v1/incidents/:id/transition)
+      if (pathname.startsWith('/api/v1/incidents/') && pathname.endsWith('/transition') && method === 'POST') {
+        const id = pathname.replace('/api/v1/incidents/', '').replace('/transition', '');
+        const body = await parseJsonBody();
+        const result = await idempotencyInterceptor.execute(
+          idempotencyKey,
+          `/api/v1/incidents/${id}/transition`,
+          'system',
+          body,
+          async () => {
+            const transitioned = await incidentsService.transitionIncident(id, body as any);
+            return { status: 200, data: transitioned };
+          }
+        );
+        return sendJson(result.status, result.data);
+      }
+      // Assign Incident Endpoint (/api/v1/incidents/:id/assign)
+      if (pathname.startsWith('/api/v1/incidents/') && pathname.endsWith('/assign') && method === 'PATCH') {
+        const id = pathname.replace('/api/v1/incidents/', '').replace('/assign', '');
+        const body = await parseJsonBody();
+        const assigned = await incidentsService.assignIncident(id, body as any);
+        return sendJson(200, assigned);
+      }
+      // Incident Events / Timeline (/api/v1/incidents/:id/events)
+      if (pathname.startsWith('/api/v1/incidents/') && pathname.endsWith('/events') && method === 'GET') {
+        const id = pathname.replace('/api/v1/incidents/', '').replace('/events', '');
+        const events = await incidentsService.getTimelineEvents(id);
+        return sendJson(200, events);
+      }
+      if (pathname.startsWith('/api/v1/incidents/') && pathname.endsWith('/events') && method === 'POST') {
+        const id = pathname.replace('/api/v1/incidents/', '').replace('/events', '');
+        const body = await parseJsonBody();
+        const event = await incidentsService.addComment(id, body as any);
+        return sendJson(201, event);
+      }
+      // Incident Reopen History (/api/v1/incidents/:id/reopens)
+      if (pathname.startsWith('/api/v1/incidents/') && pathname.endsWith('/reopens') && method === 'GET') {
+        const id = pathname.replace('/api/v1/incidents/', '').replace('/reopens', '');
+        const reopens = await incidentsService.getReopenHistory(id);
+        return sendJson(200, reopens);
+      }
+      // Single Incident Retrieval (/api/v1/incidents/:id)
       if (pathname.startsWith('/api/v1/incidents/') && method === 'GET') {
         const id = pathname.replace('/api/v1/incidents/', '');
         const incident = await incidentsService.getIncidentById(id);
         return sendJson(200, incident);
       }
+      // Update Incident Metadata (/api/v1/incidents/:id)
+      if (pathname.startsWith('/api/v1/incidents/') && method === 'PATCH') {
+        const id = pathname.replace('/api/v1/incidents/', '');
+        const body = await parseJsonBody();
+        const updated = await incidentsService.updateIncident(id, body as any);
+        return sendJson(200, updated);
+      }
+      // Soft Delete Incident (/api/v1/incidents/:id)
+      if (pathname.startsWith('/api/v1/incidents/') && method === 'DELETE') {
+        const id = pathname.replace('/api/v1/incidents/', '');
+        const archived = await incidentsService.archiveIncident(id);
+        return sendJson(200, archived);
+      }
 
-      // 4. Jobs Endpoints (/api/v1/jobs)
+      // 5. Jobs Endpoints (/api/v1/jobs)
       if (pathname === '/api/v1/jobs' && method === 'GET') {
         const jobs = await jobsService.getJobs();
         return sendJson(200, jobs);
@@ -122,12 +235,6 @@ export function createApiServer() {
         const id = pathname.replace('/api/v1/jobs/', '');
         const job = await jobsService.getJobById(id);
         return sendJson(200, job);
-      }
-
-      // 5. Services Catalog (/api/v1/services)
-      if (pathname === '/api/v1/services' && method === 'GET') {
-        const services = await servicesCatalogService.getServices();
-        return sendJson(200, services);
       }
 
       // 6. Audit Logs (/api/v1/audit-logs)
