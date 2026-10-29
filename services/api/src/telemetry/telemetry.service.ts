@@ -53,7 +53,7 @@ export class TelemetryService {
    * Validates ingestion token from header.
    */
   public validateIngestionToken(token?: string): void {
-    const configuredToken = process.env.INGESTION_TOKEN || 'sentinelops_ingest_token_default';
+    const configuredToken = process.env.INGESTION_API_TOKEN || process.env.INGESTION_TOKEN || 'sentinelops_ingest_token_default';
     if (!token) {
       throw new ProblemDetailsError({
         status: 401,

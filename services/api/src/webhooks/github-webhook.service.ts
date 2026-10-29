@@ -30,7 +30,7 @@ export class GitHubWebhookService {
    * Cryptographically verifies GitHub webhook X-Hub-Signature-256 using timing-safe comparison.
    */
   public verifySignature(rawBody: string | Buffer, signatureHeader?: string): boolean {
-    const secret = process.env.GITHUB_WEBHOOK_SECRET || 'sentinelops_github_webhook_secret_default';
+    const secret = process.env.GITHUB_WEBHOOK_SECRET || process.env.WEBHOOK_SIGNING_SECRET || 'sentinelops_github_webhook_secret_default';
 
     if (!signatureHeader || !signatureHeader.startsWith('sha256=')) {
       throw new ProblemDetailsError({

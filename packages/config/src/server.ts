@@ -30,7 +30,7 @@ export const ServerConfigSchema = z.object({
   SUPABASE_URL: z.string().optional(),
   SUPABASE_ANON_KEY: z.string().optional(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
-}).superRefine((data, ctx) => {
+}).passthrough().superRefine((data, ctx) => {
   // If live evidence mode is chosen, database URL must be present
   if (data.EVIDENCE_SOURCE_MODE === 'live' && !data.DATABASE_URL) {
     ctx.addIssue({
