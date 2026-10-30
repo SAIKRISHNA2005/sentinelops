@@ -165,6 +165,7 @@ export interface EvidenceItem {
   scoreComponents: ScoreComponents;
   confidence: 'high' | 'medium' | 'low';
   correlationVsCausation: 'correlated' | 'coincidental' | 'suspected_trigger';
+  correlationNotice?: string;
   payload: Record<string, unknown>;
 }
 

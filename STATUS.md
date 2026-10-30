@@ -205,7 +205,7 @@ SentinelOps is an autonomous AI-powered reliability engineering and incident rem
   - Monorepo Test Baseline: **206 tests passing across 73 test suites** with zero failures.
 
 ### Milestone: Evidence Correlation, Read-Only Source Lookup & Diagnostics
-- **Status:** **COMPLETED & VERIFIED (Backend / TM1 Scope)**
+- **Status:** **COMPLETED & VERIFIED (Full Milestone)**
 - **Sai Krishnaa (Backend & Platform Lead):**
   - Implementation Branch: `feature/evidence-correlation/sai`
   - Explainable Multi-Signal Scoring Engine (`packages/core/src/evidence/scoring.ts`):
@@ -237,6 +237,32 @@ SentinelOps is an autonomous AI-powered reliability engineering and incident rem
     - `docs/architecture/backend-architecture.md`: System topology flowchart and multi-signal evidence pipeline.
     - `docs/api.md`: Comprehensive documentation of Section 5 evidence endpoints.
   - Verification Suite: `tests/evidence-correlation-verification.test.mjs` (26 tests passed across 8 test suites).
+- **Shylesh Kumar (Frontend & Product Lead):**
+  - Implementation Branch: `feature/evidence-explorer/shylesh`
+  - Multi-Signal Evidence Explorer Console (`apps/web/components/evidence/EvidenceExplorer.tsx`):
+    - Interactive console rendering multi-signal telemetry correlation across metrics, logs, deployments, and GitHub source snippets.
+    - Signal filtering tabs (All Signals, Metrics, Logs, Deployments, Source Locations) with item counts and time window bounds.
+    - Mandatory deployment correlation disclaimer banner with high-visibility amber styling:
+      *`Correlation only: Temporal proximity does NOT prove causal responsibility.`*
+    - Interactive 4-part explainable score breakdown drawer dynamically breaking down weights (40% Time Proximity, 25% Topology Match, 20% Severity Level, 15% Signature Novelty).
+    - Deterministic Rule-Based Diagnostic Finding Card displaying suspected trigger, recommended remediation action, confidence percentage, and data quality flags.
+  - Bounded Exact-SHA Code Location Inspector (`apps/web/components/evidence/CodeLocationViewer.tsx`):
+    - Monospace code inspection window bounded to 50 lines maximum around `targetLine` with memory safety boundary notice.
+    - Line number gutter, active stack frame highlight indicator (`▶`), copyable commit SHA, and exact revision verification badge.
+  - Source Confidence & Execution Profile Badges (`apps/web/components/evidence/ConfidenceBadge.tsx`, `ProfileBadge.tsx`):
+    - Confidence badges supporting `exact_sha` (emerald), `high` (cyan), `approximate` (amber), and `low` (slate) with ARIA labels and score percentages.
+    - Dynamic profile badge rendering `[PROFILE H: HOSTED FIXTURE]`, `[PROFILE L: DOCKER COMPOSE]`, or `[PROFILE E: EC2 LIVE PROOF]` from client environment tokens.
+  - Typed Degraded State Transparency Card (`apps/web/components/evidence/SourceUnavailableCard.tsx`):
+    - Renders typed degraded states (`provider_unavailable`, `provider_timeout`, `missing_file`, `frame_out_of_bounds`, etc.) with design boundary explanations without fabricated zeroes.
+  - Strongly Typed ApiClient Extensions (`apps/web/lib/api-client.ts`):
+    - Added `previewIncidentEvidence()`, `getServiceMetrics()`, `getServiceLogs()`, and `lookupSourceSnippet()`.
+  - Incident Detail Page Integration (`apps/web/app/incidents/[id]/page.tsx`):
+    - Mounted `EvidenceExplorer` with interactive source snippet inspection modal, evidence refresh trigger, and pre-seeded `FALLBACK_EVIDENCE_PACKAGE` for Profile H resilience.
+  - Next.js Production Build:
+    - `pnpm build` verified clean (exit code 0; 7 static/dynamic routes compiled).
+  - Verification Suite:
+    - `tests/frontend-evidence-explorer-verification.test.mjs` (11 tests passed across 6 test suites).
+  - Monorepo Test Baseline: **243 tests passing across 87 test suites** with zero failures.
   - Monorepo Test Baseline: **232 tests passing across 81 test suites** with zero failures.
   - Workspace Build: `pnpm build` passed cleanly across all packages and Next.js (exit code 0; 7 static/dynamic routes generated).
 

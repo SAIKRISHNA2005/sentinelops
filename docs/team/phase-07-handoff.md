@@ -178,3 +178,42 @@ When implementing the Evidence Explorer, Code Location UI, and Profile Badges in
 - **TypeScript & Next.js Build:** `pnpm build` completed with zero type errors.
 - **Security & Hygiene Scan:** 220 source files scanned, zero secrets found, strict `.gitignore` preserved.
 
+---
+
+## 6. Frontend Implementation & Verification (Shylesh Kumar)
+
+> **Author:** Shylesh Kumar (Frontend & Product Lead)  
+> **Recipient:** Sai Krishnaa (Backend & Platform Lead)  
+> **Topic:** Evidence Explorer, Monospace Code Location Inspector, Source Confidence Badges, Profile Badges & Triage Integration  
+
+### Implemented Frontend Scope:
+1. **Multi-Signal Evidence Explorer (`apps/web/components/evidence/EvidenceExplorer.tsx`):**
+   - Correlated signals console rendering telemetry across metrics, logs, deployments, and GitHub code snippets.
+   - Filter tabs: All Signals, Metrics, Logs & Signatures, Deployments, Source Locations with item counts and time window badges.
+   - **Mandatory Correlation Warning:** Explicit amber banner on deployment evidence items:
+     *`Correlation only: Temporal proximity does NOT prove causal responsibility.`*
+   - **Explainable 4-Part Scoring Breakdown Drawer:** Interactive expandable panel detailing:
+     - Time Proximity (40%)
+     - Topology Match (25%)
+     - Severity Level (20%)
+     - Signature Novelty (15%)
+   - **Deterministic Diagnostic Finding Card:** Displays rule-based findings (suspected cause, recommended remediation action, confidence percentage, data quality flags).
+2. **Bounded Code Location Inspector (`apps/web/components/evidence/CodeLocationViewer.tsx`):**
+   - Monospace snippet viewer bounded to 50 lines maximum around `targetLine`.
+   - Line numbers, active stack frame highlight (`▶`), copyable commit SHA, and exact revision verification badge.
+3. **Source Confidence & Profile Badges (`ConfidenceBadge.tsx`, `ProfileBadge.tsx`):**
+   - ConfidenceBadge supporting `exact_sha`, `high`, `approximate`, and `low` with score percentages and accessible ARIA attributes.
+   - ProfileBadge rendering `[PROFILE H: HOSTED FIXTURE]`, `[PROFILE L: DOCKER COMPOSE]`, or `[PROFILE E: EC2 LIVE PROOF]`.
+4. **Degraded State Transparency Card (`SourceUnavailableCard.tsx`):**
+   - Renders typed unavailable reasons (`provider_unavailable`, `provider_timeout`, `missing_file`, `frame_out_of_bounds`, etc.) with clear design boundary explanations rather than blank cards or false zeroes.
+5. **ApiClient Integration (`apps/web/lib/api-client.ts`):**
+   - Added `previewIncidentEvidence()`, `getServiceMetrics()`, `getServiceLogs()`, and `lookupSourceSnippet()`.
+6. **Incident Workspace Integration (`apps/web/app/incidents/[id]/page.tsx`):**
+   - Mounted `EvidenceExplorer` with interactive source snippet inspection modal, evidence refresh trigger, and pre-seeded `FALLBACK_EVIDENCE_PACKAGE` for Profile H resilience.
+
+### Verification Evidence:
+- **Component & Integration Suite:** `tests/frontend-evidence-explorer-verification.test.mjs` — 11/11 tests passing across 6 suites.
+- **Repository Full Test Suite:** `powershell -ExecutionPolicy Bypass -File scripts/verify-phase.ps1` — 243/243 tests passing across 87 suites.
+- **Production Build:** `pnpm build` verified clean (exit code 0; 7 static/dynamic routes generated).
+- **Security & Hygiene Scan:** 228 source files scanned, zero secrets found, strict `.gitignore` preserved.
+

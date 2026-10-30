@@ -29,6 +29,14 @@ import {
   type TelemetryDeploymentDto,
   type IngestDeploymentResponse,
   CANONICAL_DEMO_SCENARIOS,
+  type EvidencePackage,
+  type EvidenceItem,
+  type SourceSnippet,
+  type SourceUnavailable,
+  type EvidenceMetricSeries,
+  type LogEntry,
+  type MetricType,
+  type MetricWindow,
 } from './contracts.ts';
 
 export class ProblemDetailsClientError extends Error {
@@ -305,6 +313,96 @@ export class ApiClient {
         'X-Ingestion-Token': 'sentinelops_ingest_token_default',
       },
     });
+  }
+
+  // ----------------------------------------------------
+  // Evidence Correlation & Source Lookup Extensions
+  // ----------------------------------------------------
+
+  public async previewIncidentEvidence(
+    incidentId: string,
+    options: {
+      serviceName?: string;
+      environment?: 'production' | 'staging' | 'development';
+      incidentStartTime?: string;
+      incidentNumber?: string;
+      timeWindowMinutesBefore?: number;
+      timeWindowMinutesAfter?: number;
+    } = {},
+    role?: UserRole
+  ): Promise<EvidencePackage> {
+    return this.request<EvidencePackage>(
+      `/api/v1/incidents/${incidentId}/evidence-preview`,
+      {
+        method: 'POST',
+        body: JSON.stringify(options),
+      },
+      role
+    );
+  }
+
+  public async getServiceMetrics(
+    serviceId: string,
+    query: {
+      environment?: 'production' | 'staging' | 'development';
+      metricType?: MetricType;
+      window?: MetricWindow;
+      startTime?: string;
+      endTime?: string;
+      stepSeconds?: number;
+    } = {}
+  ): Promise<EvidenceMetricSeries | SourceUnavailable> {
+    const params = new URLSearchParams();
+    if (query.environment) params.set('environment', query.environment);
+    if (query.metricType) params.set('metricType', query.metricType);
+    if (query.window) params.set('window', query.window);
+    if (query.startTime) params.set('startTime', query.startTime);
+    if (query.endTime) params.set('endTime', query.endTime);
+    if (query.stepSeconds) params.set('stepSeconds', String(query.stepSeconds));
+    const qs = params.toString() ? `?${params.toString()}` : '';
+
+    return this.request<EvidenceMetricSeries | SourceUnavailable>(`/api/v1/services/${serviceId}/metrics${qs}`);
+  }
+
+  public async getServiceLogs(
+    serviceId: string,
+    query: {
+      environment?: 'production' | 'staging' | 'development';
+      level?: 'error' | 'warn' | 'info' | 'debug';
+      textFilter?: string;
+      startTime?: string;
+      endTime?: string;
+      limit?: number;
+    } = {}
+  ): Promise<LogEntry[] | SourceUnavailable> {
+    const params = new URLSearchParams();
+    if (query.environment) params.set('environment', query.environment);
+    if (query.level) params.set('level', query.level);
+    if (query.textFilter) params.set('textFilter', query.textFilter);
+    if (query.startTime) params.set('startTime', query.startTime);
+    if (query.endTime) params.set('endTime', query.endTime);
+    if (query.limit) params.set('limit', String(query.limit));
+    const qs = params.toString() ? `?${params.toString()}` : '';
+
+    return this.request<LogEntry[] | SourceUnavailable>(`/api/v1/services/${serviceId}/logs${qs}`);
+  }
+
+  public async lookupSourceSnippet(params: {
+    serviceName: string;
+    commitSha: string;
+    filePath: string;
+    lineNumber: number;
+    windowSize?: number;
+  }): Promise<SourceSnippet | SourceUnavailable> {
+    const qs = new URLSearchParams({
+      serviceName: params.serviceName,
+      commitSha: params.commitSha,
+      filePath: params.filePath,
+      lineNumber: String(params.lineNumber),
+      ...(params.windowSize ? { windowSize: String(params.windowSize) } : {}),
+    }).toString();
+
+    return this.request<SourceSnippet | SourceUnavailable>(`/api/v1/evidence/source-lookup?${qs}`);
   }
 
   public async ingestDeployment(dto: TelemetryDeploymentDto): Promise<IngestDeploymentResponse> {

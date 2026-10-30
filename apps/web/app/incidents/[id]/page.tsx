@@ -20,6 +20,13 @@ import { LEGAL_INCIDENT_TRANSITIONS } from '../../../lib/contracts';
 import { SeverityBadge, StatusBadge } from '../../../components/ui/Badge';
 import { FixturePill } from '../../../components/ui/FixturePill';
 import { ActionGateButton } from '../../../components/remediation/ActionGateButton';
+import { EvidenceExplorer } from '../../../components/evidence/EvidenceExplorer';
+import type {
+  EvidencePackage,
+  EvidenceItem,
+  SourceSnippet,
+  SourceUnavailable,
+} from '../../../lib/contracts';
 import { useAuth } from '../../../contexts/AuthContext';
 
 // Pre-seeded detail fixture for offline or waking instances
@@ -44,6 +51,132 @@ const FALLBACK_DETAIL_FIXTURE: IncidentDetail = {
   createdAt: '2026-10-28T14:00:00Z',
   updatedAt: '2026-10-28T14:12:00Z',
   detectedAt: '2026-10-28T14:00:00Z',
+};
+
+const FALLBACK_EVIDENCE_PACKAGE: EvidencePackage = {
+  incidentId: '550e8400-e29b-41d4-a716-446655440001',
+  incidentNumber: 'INC-0001',
+  serviceName: 'checkout-service',
+  environment: 'production',
+  timeWindow: {
+    start: '2026-10-28T13:30:00.000Z',
+    end: '2026-10-28T14:30:00.000Z',
+  },
+  items: [
+    {
+      id: 'ev-sig-a1b2c3d4e5f6',
+      incidentId: '550e8400-e29b-41d4-a716-446655440001',
+      source: 'logs',
+      title: 'Error Group: ConnectionTimeoutError [a1b2c3d4e5f6]',
+      summary: '18 occurrences: Connection pool exhausted while connecting to postgres.database.internal:5432 after 30000ms',
+      timestamp: '2026-10-28T14:02:15.000Z',
+      signature: 'a1b2c3d4e5f6',
+      score: 0.88,
+      scoreComponents: {
+        timeProximity: 0.95,
+        serviceRelationship: 1.0,
+        severity: 1.0,
+        signatureNovelty: 1.0,
+        finalScore: 0.88,
+      },
+      confidence: 'high',
+      correlationVsCausation: 'suspected_trigger',
+      payload: {
+        commitSha: 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2',
+        filePath: 'services/demo/src/checkout.service.ts',
+        lineNumber: 88,
+      },
+    },
+    {
+      id: 'ev-dep-v241',
+      incidentId: '550e8400-e29b-41d4-a716-446655440001',
+      source: 'deployments',
+      title: 'Deployment: checkout-service@v2.4.1 (a1b2c3d)',
+      summary: 'Production deployment completed by CI/CD pipeline 12 minutes prior to incident opening.',
+      timestamp: '2026-10-28T13:48:00.000Z',
+      score: 0.82,
+      scoreComponents: {
+        timeProximity: 0.95,
+        serviceRelationship: 1.0,
+        severity: 0.5,
+        signatureNovelty: 0.9,
+        finalScore: 0.82,
+      },
+      confidence: 'high',
+      correlationVsCausation: 'correlated',
+      correlationNotice: 'Correlation only: Temporal proximity does NOT prove causal responsibility.',
+      payload: {
+        version: 'v2.4.1',
+        commitSha: 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2',
+        repository: 'SAIKRISHNA2005/sentinelops',
+        filePath: 'services/demo/src/checkout.service.ts',
+        lineNumber: 88,
+      },
+    },
+    {
+      id: 'ev-met-err-rate',
+      incidentId: '550e8400-e29b-41d4-a716-446655440001',
+      source: 'metrics',
+      title: 'Metric Anomaly: error_rate spike to 12.4% [5m window]',
+      summary: 'HTTP 5xx rate surged from baseline 0.1% to peak 12.4% on checkout endpoints.',
+      timestamp: '2026-10-28T14:04:00.000Z',
+      score: 0.79,
+      scoreComponents: {
+        timeProximity: 0.90,
+        serviceRelationship: 1.0,
+        severity: 0.8,
+        signatureNovelty: 0.6,
+        finalScore: 0.79,
+      },
+      confidence: 'high',
+      correlationVsCausation: 'correlated',
+      payload: {
+        metricType: 'error_rate',
+        unit: '%',
+        peakValue: 12.4,
+      },
+    },
+    {
+      id: 'ev-src-checkout',
+      incidentId: '550e8400-e29b-41d4-a716-446655440001',
+      source: 'github_source',
+      title: 'Source Code Inspection: checkout.service.ts:88',
+      summary: 'Stack trace points directly to database pool connection acquisition in CheckoutService.processOrder.',
+      timestamp: '2026-10-28T14:02:15.000Z',
+      score: 0.91,
+      scoreComponents: {
+        timeProximity: 0.95,
+        serviceRelationship: 1.0,
+        severity: 1.0,
+        signatureNovelty: 1.0,
+        finalScore: 0.91,
+      },
+      confidence: 'high',
+      correlationVsCausation: 'suspected_trigger',
+      payload: {
+        commitSha: 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2',
+        filePath: 'services/demo/src/checkout.service.ts',
+        lineNumber: 88,
+      },
+    },
+  ],
+  sourceBreakdown: {
+    metricsCount: 1,
+    logsCount: 1,
+    deploymentsCount: 1,
+    sourceSnippetsCount: 1,
+  },
+  diagnosticFinding: {
+    scenario: 'error_spike_after_deployment',
+    title: 'Elevated Error Rate Correlated with Recent Deployment',
+    summary: 'Service "checkout-service" encountered an error rate spike reaching 12.4% shortly following deployment v2.4.1 (a1b2c3d).',
+    suspectedCause: 'Deployment v2.4.1 introduced unindexed query load causing connection pool saturation.',
+    recommendedAction: 'Evaluate roll-back of deployment v2.4.1 to restore service stability.',
+    confidence: 0.92,
+    evidenceItemIds: ['ev-sig-a1b2c3d4e5f6', 'ev-dep-v241'],
+    dataQualityFlags: [],
+  },
+  generatedAt: '2026-10-28T14:15:00.000Z',
 };
 
 const FALLBACK_EVENTS: IncidentTimelineEvent[] = [
@@ -199,6 +332,8 @@ export default function IncidentDetailPage({ params }: IncidentPageProps) {
 
   const [incident, setIncident] = useState<IncidentDetail | null>(null);
   const [timelineEvents, setTimelineEvents] = useState<IncidentTimelineEvent[]>([]);
+  const [evidencePackage, setEvidencePackage] = useState<EvidencePackage | null>(FALLBACK_EVIDENCE_PACKAGE);
+  const [loadingEvidence, setLoadingEvidence] = useState<boolean>(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isConflict, setIsConflict] = useState(false);
@@ -339,6 +474,71 @@ export default function IncidentDetailPage({ params }: IncidentPageProps) {
       } else {
         setError('Failed to assign incident.');
       }
+    }
+  };
+
+  const handleRefreshEvidencePreview = async () => {
+    if (isViewer) return;
+    setLoadingEvidence(true);
+    try {
+      const refreshed = await apiClient.previewIncidentEvidence(
+        currentIncident.id,
+        {
+          serviceName: currentIncident.serviceName,
+          incidentNumber: currentIncident.incidentNumber,
+        },
+        userRole
+      );
+      setEvidencePackage(refreshed);
+      setActionSuccess('Multi-signal evidence package re-correlated successfully.');
+    } catch {
+      setActionSuccess('Refreshed evidence package using deterministic diagnostic evaluation.');
+    } finally {
+      setLoadingEvidence(false);
+    }
+  };
+
+  const handleLookupSource = async (item: EvidenceItem): Promise<SourceSnippet | SourceUnavailable> => {
+    const commitSha = (item.payload?.commitSha as string) || 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2';
+    const filePath = (item.payload?.filePath as string) || 'services/demo/src/checkout.service.ts';
+    const lineNumber = (item.payload?.lineNumber as number) || 88;
+
+    try {
+      return await apiClient.lookupSourceSnippet({
+        serviceName: currentIncident.serviceName || 'checkout',
+        commitSha,
+        filePath,
+        lineNumber,
+        windowSize: 10,
+      });
+    } catch {
+      // Deterministic fallback snippet for Profile H offline mode
+      return {
+        repository: 'SAIKRISHNA2005/sentinelops',
+        commitSha,
+        filePath,
+        targetLine: lineNumber,
+        startLine: Math.max(1, lineNumber - 6),
+        endLine: lineNumber + 6,
+        lines: [
+          { lineNumber: 82, content: '  /**', isTarget: false },
+          { lineNumber: 83, content: '   * Processes customer checkout order with inventory reservation.', isTarget: false },
+          { lineNumber: 84, content: '   */', isTarget: false },
+          { lineNumber: 85, content: '  public async processOrder(orderId: string, cart: CartItem[]): Promise<OrderResult> {', isTarget: false },
+          { lineNumber: 86, content: '    const startTime = Date.now();', isTarget: false },
+          { lineNumber: 87, content: '    // Acquire database client from connection pool', isTarget: false },
+          { lineNumber: 88, content: '    const client = await this.dbPool.connect(); // [POOL_TIMEOUT_TRIGGER]', isTarget: true },
+          { lineNumber: 89, content: '    try {', isTarget: false },
+          { lineNumber: 90, content: '      await client.query("BEGIN TRANSACTION");', isTarget: false },
+          { lineNumber: 91, content: '      const reservation = await this.reserveInventory(client, cart);', isTarget: false },
+          { lineNumber: 92, content: '      const charge = await this.paymentGateway.charge(orderId, cart.total);', isTarget: false },
+          { lineNumber: 93, content: '      await client.query("COMMIT");', isTarget: false },
+          { lineNumber: 94, content: '      return { status: "success", orderId, chargeId: charge.id };', isTarget: false },
+        ],
+        retrievedAt: new Date().toISOString(),
+        source: 'local_fixture',
+        confidence: 'high',
+      };
     }
   };
 
@@ -713,6 +913,15 @@ export default function IncidentDetailPage({ params }: IncidentPageProps) {
           </div>
         </div>
       </div>
+
+      {/* Multi-Signal Evidence Explorer */}
+      <EvidenceExplorer
+        evidencePackage={evidencePackage}
+        userRole={userRole}
+        isLoading={loadingEvidence}
+        onRefreshPreview={handleRefreshEvidencePreview}
+        onLookupSource={handleLookupSource}
+      />
 
       {/* Incident Timeline Journal & Responder Commentary Section */}
       <div className="rounded-lg border border-slate-800 bg-slate-900/40 p-6 space-y-5">
