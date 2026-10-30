@@ -101,44 +101,115 @@ Copy each generated string directly into your local `.env` file for:
 
 ### 4.1 Supabase (PostgreSQL Database & Authentication)
 
-- **First Needed:** Phase 04 (local/dev testing) and Phase 15 (hosted public demo).
+- **First Needed:** Phase 04 (local/dev auth & migration testing) and Phase 15 (hosted public demo).
 - **Mandatory or Optional:** Optional in Profile L (which uses local Docker Compose Postgres); **Mandatory** for hosted Profile H.
-- **Recommended Project Names:**
-  - Development / Test: `sentinelops-dev`
-  - Production Public Demo: `sentinelops-prod-demo` *(Always use separate projects for dev and prod)*.
+- **Recommended Organization Name:** `sentinelops` or `sentinelops-org`.
+- **Recommended Projects Inside Organization:** Exactly **2 Projects** (matching Supabase's 2-project free-tier maximum):
+  1. `sentinelops-dev` — Development, trial migrations, RLS testing, and automated CI tests.
+  2. `sentinelops-prod-demo` — Live, public portfolio demo connected to Render and Vercel.
 - **Official Website:** [https://supabase.com](https://supabase.com)
 - **Dashboard URL:** [https://app.supabase.com](https://app.supabase.com)
 
-#### Step-by-Step Dashboard Navigation
-1. Sign in to Supabase and click **"New Project"**.
-2. Select your Organization.
-3. Enter Project Name: `sentinelops-dev` (or `sentinelops-prod-demo`).
-4. Generate a strong Database Password (click **"Generate a password"**) and **save it in your password manager immediately**.
-5. Select Region: choose a region close to your Render service (e.g., `us-east-1` AWS North Virginia or `eu-central-1` Frankfurt).
-6. Select Pricing Plan: **Free Plan ($0/month)**. Click **"Create new project"** (takes ~2 minutes to provision).
-7. **Obtain API Keys:**
+---
+
+#### Organization & Multi-Project Architecture Rationale
+
+```
+Supabase Account (Free Tier)
+└── Organization: "sentinelops" (or "sentinelops-org")
+    ├── Project 1: "sentinelops-dev"
+    │   ├── Purpose: Local cloud dev, Phase 04 Auth verification, migration dry-runs, CI tests
+    │   └── Target Destination: Local developer '.env' and GitHub Actions Secrets
+    └── Project 2: "sentinelops-prod-demo"
+        ├── Purpose: Phase 15 public portfolio demo (pristine synthetic seed fixtures, read-only Viewer access)
+        └── Target Destination: Render Dashboard (Backend API) & Vercel Dashboard (Frontend Web)
+```
+
+##### Why 2 Projects? (Detailed Justification)
+1. **Free-Tier Optimization ($0 Cost):** Supabase Free Tier allows up to **2 active free projects per organization**. Creating both `sentinelops-dev` and `sentinelops-prod-demo` fully leverages the free allocation without incurring any cost.
+2. **Public Portfolio Demo Integrity:** `sentinelops-prod-demo` powers the public Vercel/Render portfolio demo reviewed by recruiters and evaluators. It must remain in a stable, uncorrupted, seeded state. You should never run destructive test suites or experimental schema migrations against your live demo database.
+3. **Safe Migration & RLS Testing:** During Phase 04 and Phase 14, schema migrations, RLS policies, and Auth flows must be verified. Testing them first against `sentinelops-dev` ensures zero downtime or broken states in `sentinelops-prod-demo`.
+4. **Environment Isolation & Blast Radius:** If a developer's local machine or personal `.env` is ever compromised, only `sentinelops-dev` is affected; the production demo database credentials on Render remain completely untouched.
+5. **Pragmatic Single-Project Alternative:** If you prefer absolute minimal setup and rely 100% on local Docker Compose PostgreSQL (`localhost:5432`) for all development, you can opt to create only **1 project** (`sentinelops-prod-demo`) on Supabase for Phase 15. However, maintaining both dev and prod projects is standard industry best practice.
+
+---
+
+#### Step-by-Step Dashboard Setup Instructions
+
+##### Step 1: Create Organization
+1. Log in to [https://app.supabase.com](https://app.supabase.com).
+2. Click the organization dropdown (top-left) and select **"New Organization"**.
+3. **Name:** Enter `sentinelops` (or `sentinelops-org`).
+4. **Plan:** Choose **Free ($0/month)**.
+5. Click **"Create Organization"**.
+
+##### Step 2: Create Project 1 — `sentinelops-dev`
+1. Inside the `sentinelops` organization, click **"New Project"**.
+2. **Name:** `sentinelops-dev`
+3. **Database Password:** Click **"Generate a password"**. Copy and save it immediately in your password manager under `Supabase (Dev)`.
+4. **Region:** Select a region close to your primary location or Render service (e.g., `us-east-1` AWS North Virginia or `eu-central-1` Frankfurt).
+5. **Pricing Plan:** **Free ($0/month)**.
+6. Click **"Create new project"** (wait ~2 minutes for provisioning).
+7. Record its API keys and connection strings into your password manager under `Supabase (Dev)`.
+
+##### Step 3: Create Project 2 — `sentinelops-prod-demo`
+1. Return to the `sentinelops` organization dashboard and click **"New Project"**.
+2. **Name:** `sentinelops-prod-demo`
+3. **Database Password:** Click **"Generate a password"** (generate a **distinct**, unique password). Save it in your password manager under `Supabase (Prod)`.
+4. **Region:** Select the **same region** as chosen for `sentinelops-dev` and Render to minimize cross-region latency.
+5. **Pricing Plan:** **Free ($0/month)**.
+6. Click **"Create new project"**.
+7. Record its API keys and connection strings into your password manager under `Supabase (Prod)`.
+
+---
+
+#### Obtaining API Keys & Connection Strings (For Each Project)
+
+Repeat these steps for both `sentinelops-dev` and `sentinelops-prod-demo`:
+
+1. **Obtain Project API Keys:**
    - In the left sidebar, navigate to **Project Settings** (gear icon) -> **API**.
    - Under **Project URL**, copy the URL (`https://<project-ref>.supabase.co`) -> `SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_URL`.
    - Under **Project API keys**:
      - Copy `anon` / `public` (starts with `eyJ...`) -> `SUPABASE_ANON_KEY` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
      - Copy `service_role` / `secret` (starts with `eyJ...`) -> `SUPABASE_SERVICE_ROLE_KEY`. *(Server-only; NEVER expose to frontend)*.
-8. **Obtain Connection Strings:**
-   - Navigate to **Project Settings** -> **Database**.
+2. **Obtain Connection Strings:**
+   - In the left sidebar, navigate to **Project Settings** -> **Database**.
    - Scroll down to **Connection string**:
      - Select **URI** tab.
-     - Select **Mode: Transaction** (port `6543`) -> Copy string, replace `[YOUR-PASSWORD]` with your saved database password -> `SUPABASE_DATABASE_URL`.
+     - Select **Mode: Transaction** (port `6543`) -> Copy string, replace `[YOUR-PASSWORD]` with the project's saved database password -> `SUPABASE_DATABASE_URL`.
      - Select **Mode: Session** (port `5432`) -> Copy string, replace `[YOUR-PASSWORD]` -> `SUPABASE_DIRECT_URL`.
-9. **Configure Authentication Redirects (for Phase 15):**
+3. **Configure Authentication Redirects (for Phase 04 & Phase 15):**
    - In the left sidebar, navigate to **Authentication** -> **URL Configuration**.
-   - Set **Site URL** to your frontend URL (`http://localhost:3000` locally, or `https://sentinelops.vercel.app` in production).
-   - Under **Redirect URLs**, add `http://localhost:3000/**` and `https://sentinelops.vercel.app/**`.
+   - For `sentinelops-dev`:
+     - Set **Site URL** to `http://localhost:3000`.
+     - Under **Redirect URLs**, add `http://localhost:3000/**`.
+   - For `sentinelops-prod-demo`:
+     - Set **Site URL** to your production domain: `https://sentinelops.vercel.app`.
+     - Under **Redirect URLs**, add `https://sentinelops.vercel.app/**`.
+
+---
+
+#### How Credentials Map to Environments (No Template Recrafting Needed)
+
+Notice that application code expects standard variable names (`SUPABASE_URL`, `DATABASE_URL`, etc.). **You do NOT rename variables to `DEV_SUPABASE_URL` or `PROD_SUPABASE_URL`.** Instead, different environments receive different values:
+
+| Environment | Target File / Dashboard | Which Project Keys to Use |
+| :--- | :--- | :--- |
+| **Local Development (Profile L)** | Local `.env` (gitignored) | `DATABASE_URL=postgresql://postgres:postgres@localhost:5432/sentinelops` (Local Docker Compose). Optional cloud dev uses `sentinelops-dev`. |
+| **Local Frontend Auth Testing** | `apps/web/.env.local` (gitignored) | `sentinelops-dev` (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`). |
+| **Hosted Backend (Render - Phase 15)** | **Render Dashboard** -> Environment | `sentinelops-prod-demo` (`DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_DATABASE_URL`). |
+| **Hosted Frontend (Vercel - Phase 15)**| **Vercel Dashboard** -> Environment | `sentinelops-prod-demo` (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`). |
+| **CI Automated Tests (Phase 14)** | **GitHub Actions Secrets** | `sentinelops-dev` (or local PostgreSQL Docker service in GitHub Actions runner). |
+
+---
 
 #### Verification & Free-Tier Limitations
 - **Verification:** Run `pnpm --filter @sentinelops/api test` or inspect connection with `node -e "const { Client } = require('pg'); ..."`
 - **Free-Tier Limits:**
-  - Max 2 active free projects per organization.
-  - 500 MB database storage limit.
-  - **Inactivity Pausing:** Free projects pause after 7 consecutive days of inactivity. You can unpause them via the Supabase dashboard in ~2 minutes.
+  - **Max 2 active free projects per organization** (matches our exact `sentinelops-dev` + `sentinelops-prod-demo` setup).
+  - 500 MB database storage limit per project.
+  - **Inactivity Pausing:** Free projects pause after 7 consecutive days of inactivity. If paused, click **"Restore project"** in the Supabase dashboard (takes ~2 minutes to wake up).
   - 50,000 monthly active users (MAU) included.
 
 ---
@@ -383,17 +454,24 @@ Copy this markdown table into your password manager secure note:
 
 | Resource / Provider | Account Email | Key / Secret Name | Stored Value / Password | Verified Date |
 |---|---|---|---|---|
-| Supabase (Dev) | engineer@sentinelops.test | Database Password | ******************** | 2026-10-29 |
-| Supabase (Dev) | engineer@sentinelops.test | SUPABASE_ANON_KEY | eyJ... | 2026-10-29 |
-| Supabase (Dev) | engineer@sentinelops.test | SUPABASE_SERVICE_ROLE_KEY | eyJ... | 2026-10-29 |
-| Supabase (Prod) | engineer@sentinelops.test | SUPABASE_DATABASE_URL | postgres://...:6543/postgres | 2026-10-29 |
-| Upstash Redis | engineer@sentinelops.test | UPSTASH_REDIS_REST_TOKEN | ******************** | 2026-10-29 |
-| OpenRouter | engineer@sentinelops.test | OPENROUTER_API_KEY | sk-or-v1-... | 2026-10-29 |
-| Groq | engineer@sentinelops.test | GROQ_API_KEY | gsk_... | 2026-10-29 |
-| Local Internal | N/A | INGESTION_API_TOKEN | [32-byte hex] | 2026-10-29 |
-| Local Internal | N/A | WEBHOOK_SIGNING_SECRET | [32-byte hex] | 2026-10-29 |
-| Local Internal | N/A | GITHUB_WEBHOOK_SECRET | [32-byte hex] | 2026-10-29 |
-| Local Internal | N/A | DEMO_CONTROL_TOKEN | [32-byte hex] | 2026-10-29 |
+| Supabase Org | engineer@sentinelops.test | Organization Name | sentinelops (or sentinelops-org) | 2026-10-30 |
+| Supabase (Dev: sentinelops-dev) | engineer@sentinelops.test | Database Password | [dev-database-password] | 2026-10-30 |
+| Supabase (Dev: sentinelops-dev) | engineer@sentinelops.test | SUPABASE_URL | https://<dev-ref>.supabase.co | 2026-10-30 |
+| Supabase (Dev: sentinelops-dev) | engineer@sentinelops.test | SUPABASE_ANON_KEY | eyJ... [dev anon key] | 2026-10-30 |
+| Supabase (Dev: sentinelops-dev) | engineer@sentinelops.test | SUPABASE_SERVICE_ROLE_KEY | eyJ... [dev service role key] | 2026-10-30 |
+| Supabase (Dev: sentinelops-dev) | engineer@sentinelops.test | SUPABASE_DATABASE_URL | postgresql://postgres:...:6543/postgres | 2026-10-30 |
+| Supabase (Prod: sentinelops-prod-demo) | engineer@sentinelops.test | Database Password | [prod-database-password] | 2026-10-30 |
+| Supabase (Prod: sentinelops-prod-demo) | engineer@sentinelops.test | SUPABASE_URL | https://<prod-ref>.supabase.co | 2026-10-30 |
+| Supabase (Prod: sentinelops-prod-demo) | engineer@sentinelops.test | SUPABASE_ANON_KEY | eyJ... [prod anon key] | 2026-10-30 |
+| Supabase (Prod: sentinelops-prod-demo) | engineer@sentinelops.test | SUPABASE_SERVICE_ROLE_KEY | eyJ... [prod service role key] | 2026-10-30 |
+| Supabase (Prod: sentinelops-prod-demo) | engineer@sentinelops.test | SUPABASE_DATABASE_URL | postgresql://postgres:...:6543/postgres | 2026-10-30 |
+| Upstash Redis | engineer@sentinelops.test | UPSTASH_REDIS_REST_TOKEN | ******************** | 2026-10-30 |
+| OpenRouter | engineer@sentinelops.test | OPENROUTER_API_KEY | sk-or-v1-... | 2026-10-30 |
+| Groq | engineer@sentinelops.test | GROQ_API_KEY | gsk_... | 2026-10-30 |
+| Local Internal | N/A | INGESTION_API_TOKEN | [32-byte hex] | 2026-10-30 |
+| Local Internal | N/A | WEBHOOK_SIGNING_SECRET | [32-byte hex] | 2026-10-30 |
+| Local Internal | N/A | GITHUB_WEBHOOK_SECRET | [32-byte hex] | 2026-10-30 |
+| Local Internal | N/A | DEMO_CONTROL_TOKEN | [32-byte hex] | 2026-10-30 |
 ```
 
 ---
