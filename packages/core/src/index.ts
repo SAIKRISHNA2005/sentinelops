@@ -61,3 +61,9 @@ export function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+// Evidence Correlation, Normalization, Query Templates & Diagnostics Exports
+export * from './evidence/signature.ts';
+export * from './evidence/scoring.ts';
+export * from './evidence/promql-templates.ts';
+export * from './evidence/logql-templates.ts';
+export * from './evidence/diagnostics.ts';

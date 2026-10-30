@@ -248,3 +248,142 @@ X-GitHub-Event: <event-type>
   "summary": "Push event for checkout-service@e944b78 ingested."
 }
 ```
+
+
+---
+
+## 5. Evidence Correlation & Source Lookup Endpoints
+
+### Preview Incident Evidence Package
+```http
+POST /api/v1/incidents/:id/evidence-preview
+Content-Type: application/json
+Authorization: Bearer <responder-token>
+Idempotency-Key: <uuid>
+```
+- **RBAC:** Responder or Admin role required. Viewer role rejected with 403 Forbidden.
+- **Request Body (optional parameters):**
+```json
+{
+  "serviceName": "checkout",
+  "environment": "production",
+  "incidentNumber": "INC-0001",
+  "incidentStartTime": "2026-10-28T14:00:00Z",
+  "timeWindowMinutesBefore": 30,
+  "timeWindowMinutesAfter": 30
+}
+```
+- **Response (200 OK):**
+```json
+{
+  "incidentId": "d3b07384-d113-494a-a716-446655440000",
+  "incidentNumber": "INC-0001",
+  "serviceName": "checkout",
+  "environment": "production",
+  "timeWindow": {
+    "start": "2026-10-28T13:30:00.000Z",
+    "end": "2026-10-28T14:30:00.000Z"
+  },
+  "items": [
+    {
+      "id": "ev-sig-a1b2c3d4e5f6",
+      "incidentId": "d3b07384-d113-494a-a716-446655440000",
+      "source": "logs",
+      "title": "Error Group: PaymentGatewayTimeout [a1b2c3d4e5f6]",
+      "summary": "15 occurrences of PaymentGatewayTimeout in checkout",
+      "timestamp": "2026-10-28T14:10:00.000Z",
+      "signature": "a1b2c3d4e5f6",
+      "score": 0.88,
+      "scoreComponents": {
+        "timeProximity": 0.95,
+        "serviceRelationship": 1.0,
+        "severity": 1.0,
+        "signatureNovelty": 1.0,
+        "finalScore": 0.88
+      },
+      "confidence": "high",
+      "correlationVsCausation": "suspected_trigger",
+      "payload": {}
+    }
+  ],
+  "sourceBreakdown": {
+    "metricsCount": 2,
+    "logsCount": 3,
+    "deploymentsCount": 1,
+    "sourceSnippetsCount": 1
+  },
+  "diagnosticFinding": {
+    "scenario": "error_spike_after_deployment",
+    "title": "Elevated Error Rate Correlated with Recent Deployment",
+    "summary": "Service \"checkout\" encountered an error rate spike reaching 12.5% shortly following deployment v2.4.1.",
+    "suspectedCause": "Deployment v2.4.1 introduced breaking changes or regression in checkout.",
+    "recommendedAction": "Evaluate roll-back of deployment v2.4.1 to restore service stability.",
+    "confidence": 0.92,
+    "evidenceItemIds": ["ev-sig-a1b2c3d4e5f6"],
+    "dataQualityFlags": []
+  },
+  "generatedAt": "2026-10-28T14:31:00.000Z"
+}
+```
+
+### Query Bounded Service Metrics
+```http
+GET /api/v1/services/:id/metrics?metricType=error_rate&window=5m&startTime=...&endTime=...
+```
+- **Allowlisted Metrics:** `error_rate`, `latency_p95`, `request_rate`, `dependency_failure_rate`, `dependency_latency_p95`, `queue_depth`.
+- **Response (200 OK):**
+```json
+{
+  "service": "checkout",
+  "environment": "production",
+  "metricType": "error_rate",
+  "window": "5m",
+  "unit": "%",
+  "points": [
+    { "timestamp": "2026-10-28T14:00:00.000Z", "value": 0.2 },
+    { "timestamp": "2026-10-28T14:05:00.000Z", "value": 8.4 }
+  ],
+  "source": "fixture"
+}
+```
+
+### Query Bounded Service Logs
+```http
+GET /api/v1/services/:id/logs?limit=50&level=error&textFilter=timeout
+```
+- **Response (200 OK):** Array of `LogEntry` records with normalized `signature` hashes.
+
+### Read-Only Exact-SHA Code Snippet Lookup
+```http
+GET /api/v1/evidence/source-lookup?serviceName=checkout&commitSha=a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2&filePath=services/demo/src/checkout.service.ts&lineNumber=88&windowSize=10
+```
+- **Response (200 OK — Found):**
+```json
+{
+  "repository": "SAIKRISHNA2005/sentinelops",
+  "commitSha": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+  "filePath": "services/demo/src/checkout.service.ts",
+  "targetLine": 88,
+  "startLine": 78,
+  "endLine": 98,
+  "lines": [
+    { "lineNumber": 87, "content": "    try {", "isTarget": false },
+    { "lineNumber": 88, "content": "      await this.pool.connect();", "isTarget": true },
+    { "lineNumber": 89, "content": "    } catch (err) {", "isTarget": false }
+  ],
+  "retrievedAt": "2026-10-28T14:31:00.000Z",
+  "source": "github_api",
+  "confidence": "exact_sha"
+}
+```
+- **Response (200 OK — Degraded / Source Unavailable):**
+```json
+{
+  "status": "unavailable",
+  "reason": "missing_file",
+  "source": "github_source_lookup",
+  "message": "File \"services/demo/src/checkout.service.ts\" could not be located in repository at revision a1b2c3d.",
+  "timestamp": "2026-10-28T14:31:00.000Z",
+  "limitations": "File might have been moved, renamed, or deleted in the specified commit."
+}
+```

@@ -208,7 +208,22 @@ Every platform requirement across SentinelOps is tracked in this matrix and clas
 
 ---
 
-## 10. Profile Coverage Status
+## 10. Evidence Correlation & Source Lookup Milestone: Acceptance Ledger
+
+| Req ID | Requirement Description | Spec Clause | Owner | Implementation Artifact | Verification Command / Check | Status | Evidence Ref |
+|---|---|---|---|---|---|---|---|
+| **REQ-BE-EVD-001** | Explainable Multi-Signal Correlation Scoring Engine (0.40 time + 0.25 service + 0.20 severity + 0.15 novelty = 1.0) with Deployment Correlation Disclaimer | Spec §14, App. F.3 | Sai Krishnaa | [`packages/core/src/evidence/scoring.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/packages/core/src/evidence/scoring.ts) | `node --test tests/evidence-correlation-verification.test.mjs` (Suite 3) | **PASS — automated** | EV-015 / PR #15 |
+| **REQ-BE-EVD-002** | Error Normalization Engine & 12-Hex SHA-1 Signature Grouping (Stripping UUID, IP, TS, Path, Hex, Num) | Spec App. F.2 | Sai Krishnaa | [`packages/core/src/evidence/signature.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/packages/core/src/evidence/signature.ts) | `node --test tests/evidence-correlation-verification.test.mjs` (Suite 1) | **PASS — automated** | EV-015 / PR #15 |
+| **REQ-BE-EVD-003** | Allowlisted PromQL & Escaped LogQL Query Builders (Rejecting Arbitrary AI Query Injection) | Spec App. E.3, E.4 | Sai Krishnaa | [`packages/core/src/evidence/promql-templates.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/packages/core/src/evidence/promql-templates.ts) | `node --test tests/evidence-correlation-verification.test.mjs` (Suite 2) | **PASS — automated** | EV-015 / PR #15 |
+| **REQ-BE-EVD-004** | Read-Only Exact-SHA GitHub Source Lookup with Path Traversal Protection & 100 KB Safety Cap | Spec §14, §15 | Sai Krishnaa | [`services/api/src/evidence/github-source-lookup.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/evidence/github-source-lookup.service.ts) | `node --test tests/evidence-correlation-verification.test.mjs` (Suite 5) | **PASS — automated** | EV-015 / PR #15 |
+| **REQ-BE-EVD-005** | Deterministic Rule-Based Diagnostics Engine (5 Canonical Scenarios, No AI) | Spec §6, Task 7 | Sai Krishnaa | [`packages/core/src/evidence/diagnostics.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/packages/core/src/evidence/diagnostics.ts) | `node --test tests/evidence-correlation-verification.test.mjs` (Suite 6) | **PASS — automated** | EV-015 / PR #15 |
+| **REQ-BE-EVD-006** | `EvidenceSource` Interface Polymorphism (Fixture vs Live) & Typed `SourceUnavailable` Fallback | Spec App. N.1 | Sai Krishnaa | [`services/api/src/evidence/evidence-source.interface.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/evidence/evidence-source.interface.ts) | `node --test tests/evidence-correlation-verification.test.mjs` (Suite 4) | **PASS — automated** | EV-015 / PR #15 |
+| **REQ-BE-EVD-007** | Evidence REST API Endpoints (`/evidence-preview`, `/metrics`, `/logs`, `/source-lookup`) with RBAC Gate | Spec §8, §14 | Sai Krishnaa | [`services/api/src/evidence/evidence.controller.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/evidence/evidence.controller.ts) | `node --test tests/evidence-correlation-verification.test.mjs` (Suite 7) | **PASS — automated** | EV-015 / PR #15 |
+| **REQ-BE-EVD-008** | Automated Evidence Correlation Verification Suite & Zero Secrets Audit | Spec §15, §24 | Sai Krishnaa | [`tests/evidence-correlation-verification.test.mjs`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/tests/evidence-correlation-verification.test.mjs) | `node --test tests/evidence-correlation-verification.test.mjs` (Suite 8) | **PASS — automated** | EV-015 / PR #15 |
+
+---
+
+## 11. Profile Coverage Status
 
 - **Profile H (Hosted Public Portfolio):**
   - Architecture: Vercel (Frontend) + Render (API, `WORKER_ENABLED=false`) + Supabase (Postgres) + Upstash (Redis).

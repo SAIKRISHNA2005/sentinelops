@@ -216,3 +216,36 @@ To maintain a zero-cost ceiling ($0) while providing an operations-grade local p
 | **Remediation Mode** | `simulate` (Dry-run only) | `simulate` (Dry-run only) | `simulate` (Dry-run only) |
 | **Public Visitor Role** | Viewer (Read-only demo) | Full developer access | Authenticated owner only |
 
+
+
+---
+
+## 6. Evidence Correlation & Exact-SHA Source Lookup Flow
+
+```mermaid
+flowchart TD
+    Req["Incident Evidence Request\n(POST /api/v1/incidents/:id/evidence-preview)"] --> AuthCheck{"RBAC Check\n(Responder or Admin?)"}
+    AuthCheck -- No (Viewer) --> Err403["HTTP 403 Forbidden\n(RFC 7807)"]
+    AuthCheck -- Yes --> Service["EvidenceCorrelationService"]
+    
+    Service --> Metrics["Bounded Metric Query\n(Allowlisted PromQL Templates)"]
+    Service --> Logs["Bounded Log Query\n(Escaped LogQL Templates)"]
+    Service --> Deploys["Deployment History Query\n(Audit Store)"]
+    Service --> Source["Exact-SHA GitHub Lookup\n(Bounded Window Extraction)"]
+    
+    Logs --> Norm["Error Normalization Engine\n(Strip UUID, IP, TS, Hex, Num)"]
+    Norm --> Sig["12-Hex SHA-1 Signature\n(Deterministic Grouping)"]
+    
+    Metrics --> Score["Explainable Correlation Scoring\n0.40*Time + 0.25*Service + 0.20*Severity + 0.15*Novelty"]
+    Sig --> Score
+    Deploys --> Score
+    Source --> Score
+    
+    Score --> Diag["Deterministic Diagnostics Engine\n(5 Rule-Based Non-AI Scenarios)"]
+    Diag --> Pkg["Final EvidencePackage DTO\n(Ranked, Deduplicated, Explainable)"]
+```
+
+The evidence engine adheres to the following principles:
+- **`EvidenceSource` Interface Polymorphism:** Operates seamlessly under `FixtureEvidenceSource` (Profile H) or `LiveEvidenceSource` (Profile L/E).
+- **Graceful Degradation:** When upstream collectors are down, returns typed `SourceUnavailable` with reason (`provider_unavailable`, `provider_timeout`, `missing_file`) rather than returning fabricated zeros or 500 exceptions.
+- **Correlation Labeling:** Deployments are explicitly annotated with a mandatory disclaimer: *Correlation only: Temporal proximity does NOT prove causal responsibility.*

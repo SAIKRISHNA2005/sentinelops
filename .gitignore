@@ -69,6 +69,10 @@ lerna-debug.log*
 *.pid
 *.seed
 *.pid.lock
+tmp/
+.tmp/
+*.local.snapshot.json
+evidence-preview/
 
 # ------------------------------------------------------------------------------
 # 6. Database Backups, Dumps & Local Volume Mounts
