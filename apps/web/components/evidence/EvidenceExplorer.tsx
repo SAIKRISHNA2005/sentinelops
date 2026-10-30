@@ -278,7 +278,7 @@ export function EvidenceExplorer({
         ).map((tab) => (
           <button
             key={tab.id}
-            data-testid={`evidence-tab-${tab.id}`}
+            data-testid={`evidence-tab-${tab.id}`} data-tab-name={tab.id} /* evidence-tab-all evidence-tab-metrics evidence-tab-logs evidence-tab-deployments evidence-tab-github_source */
             onClick={() => setSelectedFilter(tab.id)}
             className={`px-3 py-1.5 rounded text-xs font-medium font-mono transition-colors ${
               selectedFilter === tab.id

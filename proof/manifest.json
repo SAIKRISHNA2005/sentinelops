@@ -2,7 +2,7 @@
   "$schema": "./schema/manifest.schema.json",
   "project": "sentinelops",
   "version": "0.1.0-alpha.0",
-  "lastUpdated": "2026-10-29T16:52:00.493Z",
+  "lastUpdated": "2026-10-30",
   "milestones": {
     "foundation": {
       "name": "Repository Setup, Governance & Architecture Specification",
@@ -287,6 +287,75 @@
           "docs/team/telemetry-and-ingestion-handoff.md",
           "docs/acceptance-matrix.md",
           "tests/frontend-telemetry-and-scenarios-verification.test.mjs"
+        ]
+      }
+    },
+    "evidenceCorrelation": {
+      "name": "Evidence Correlation, Read-Only Source Lookup & Evidence Explorer",
+      "status": "COMPLETE",
+      "sai": {
+        "author": "Sai Krishnaa",
+        "role": "Backend & Platform Lead",
+        "workstream": "evidence-correlation",
+        "branch": "feature/evidence-correlation/sai",
+        "verifiedCommands": [
+          "node --test tests/evidence-correlation-verification.test.mjs",
+          "powershell -ExecutionPolicy Bypass -File scripts/verify-phase.ps1"
+        ],
+        "testResult": "PASS — automated",
+        "prProposed": {
+          "sourceBranch": "feature/evidence-correlation/sai",
+          "targetBranch": "main",
+          "title": "feat(evidence): correlation engine, exact-sha github source lookup & diagnostics [Sai Krishnaa]"
+        },
+        "evidenceFiles": [
+          "packages/core/src/evidence/scoring.ts",
+          "packages/core/src/evidence/signature.ts",
+          "packages/core/src/evidence/promql-templates.ts",
+          "packages/core/src/evidence/logql-templates.ts",
+          "packages/core/src/evidence/diagnostics.ts",
+          "packages/contracts/src/evidence.ts",
+          "services/api/src/evidence/evidence-source.interface.ts",
+          "services/api/src/evidence/fixture-evidence-source.service.ts",
+          "services/api/src/evidence/live-evidence-source.service.ts",
+          "services/api/src/evidence/evidence-correlation.service.ts",
+          "services/api/src/evidence/github-source-lookup.service.ts",
+          "services/api/src/evidence/evidence.controller.ts",
+          "services/api/src/evidence/evidence.module.ts",
+          "docs/evidence-correlation.md",
+          "docs/team/phase-07-handoff.md",
+          "tests/evidence-correlation-verification.test.mjs"
+        ]
+      },
+      "shylesh": {
+        "author": "Shylesh Kumar",
+        "role": "Frontend & Product Lead",
+        "workstream": "evidence-explorer",
+        "branch": "feature/evidence-explorer/shylesh",
+        "status": "COMPLETE",
+        "verifiedCommands": [
+          "pnpm build",
+          "node --test tests/frontend-evidence-explorer-verification.test.mjs",
+          "powershell -ExecutionPolicy Bypass -File scripts/verify-phase.ps1"
+        ],
+        "testResult": "PASS — automated",
+        "prProposed": {
+          "sourceBranch": "feature/evidence-explorer/shylesh",
+          "targetBranch": "main",
+          "title": "feat(web): multi-signal evidence explorer, exact-sha code location inspector & confidence badges [Shylesh Kumar]"
+        },
+        "evidenceFiles": [
+          "apps/web/components/evidence/ConfidenceBadge.tsx",
+          "apps/web/components/evidence/ProfileBadge.tsx",
+          "apps/web/components/evidence/SourceUnavailableCard.tsx",
+          "apps/web/components/evidence/CodeLocationViewer.tsx",
+          "apps/web/components/evidence/EvidenceExplorer.tsx",
+          "apps/web/lib/api-client.ts",
+          "apps/web/app/incidents/[id]/page.tsx",
+          "packages/contracts/src/evidence.ts",
+          "docs/team/phase-07-handoff.md",
+          "docs/acceptance-matrix.md",
+          "tests/frontend-evidence-explorer-verification.test.mjs"
         ]
       }
     }
