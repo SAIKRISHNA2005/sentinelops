@@ -204,6 +204,42 @@ SentinelOps is an autonomous AI-powered reliability engineering and incident rem
     - `tests/frontend-telemetry-and-scenarios-verification.test.mjs` (13 tests passed across 6 test suites).
   - Monorepo Test Baseline: **206 tests passing across 73 test suites** with zero failures.
 
+### Milestone: Evidence Correlation, Read-Only Source Lookup & Diagnostics
+- **Status:** **COMPLETED & VERIFIED (Backend / TM1 Scope)**
+- **Sai Krishnaa (Backend & Platform Lead):**
+  - Implementation Branch: `feature/evidence-correlation/sai`
+  - Explainable Multi-Signal Scoring Engine (`packages/core/src/evidence/scoring.ts`):
+    - Implemented mathematically bounded scoring weights summing strictly to 1.0:
+      $$\text{Score} = 0.40 \times \text{TimeProximity} + 0.25 \times \text{ServiceRelationship} + 0.20 \times \text{Severity} + 0.15 \times \text{SignatureNovelty}$$
+    - Explicit guardrail: Deployments are marked as `correlation` only and annotated with:
+      *`Correlation only: Temporal proximity does NOT prove causal responsibility.`*
+  - Error Normalization & 12-Hex SHA-1 Signature Grouping (`packages/core/src/evidence/signature.ts`):
+    - Strips dynamic variables (`[UUID]`, `[TIMESTAMP]`, `[IP]`, `[PATH]`, `[STR]`, `[HEX]`, `[NUM]`).
+    - Produces deterministic 12-hex SHA-1 signatures to deduplicate high-frequency error logs by `service + signature`.
+  - Allowlisted PromQL & Escaped LogQL Templates (`packages/core/src/evidence/promql-templates.ts`, `logql-templates.ts`):
+    - Strictly bounded PromQL metrics builder rejecting arbitrary injection.
+    - Fixed LogQL templates with character escaping, 100-character filter limits, 60-minute time caps, and 500-row limits.
+  - Read-Only Exact-SHA GitHub Source Lookup (`services/api/src/evidence/github-source-lookup.service.ts`):
+    - Path traversal protection, 40-character commit SHA enforcement, 100 KB safety cap, bounded line extraction (max 50 lines).
+    - Returns typed `SourceUnavailable` with reason (`missing_mapping`, `mismatched_commit`, `missing_file`, `frame_out_of_bounds`, etc.).
+  - Deterministic Diagnostics Engine (`packages/core/src/evidence/diagnostics.ts`):
+    - Non-AI rule evaluation across the 5 canonical scenarios with recommended actions, suspected causes, and confidence ratings.
+  - Evidence Correlation & REST API Endpoints (`services/api/src/evidence/`):
+    - `POST /api/v1/incidents/:id/evidence-preview`: Generates `EvidencePackage` (Responder/Admin only; Viewer role blocked with 403 Forbidden).
+    - `GET /api/v1/services/:id/metrics`: Queries allowlisted bounded metrics.
+    - `GET /api/v1/services/:id/logs`: Queries bounded logs with normalized error signatures.
+    - `GET /api/v1/evidence/source-lookup`: Bounded read-only exact-SHA code snippet resolution.
+  - Shared Contracts (`packages/contracts/src/evidence.ts`, `packages/contracts/src/index.ts`):
+    - Exported `EvidencePackage`, `EvidenceItem`, `ScoreComponents`, `DeterministicDiagnosticFinding`, `SourceSnippet`, `SourceUnavailable`, `BoundedMetricQuery`, `BoundedLogQuery`, `BoundedSourceQuery`.
+  - Documentation & Handoff:
+    - `docs/evidence-correlation.md`: Complete architecture and specification reference.
+    - `docs/team/phase-07-handoff.md`: Handoff documentation and contract guide for Shylesh Kumar.
+    - `docs/architecture/backend-architecture.md`: System topology flowchart and multi-signal evidence pipeline.
+    - `docs/api.md`: Comprehensive documentation of Section 5 evidence endpoints.
+  - Verification Suite: `tests/evidence-correlation-verification.test.mjs` (26 tests passed across 8 test suites).
+  - Monorepo Test Baseline: **232 tests passing across 81 test suites** with zero failures.
+  - Workspace Build: `pnpm build` passed cleanly across all packages and Next.js (exit code 0; 7 static/dynamic routes generated).
+
 ---
 
 ## 3. Decisions Made (Binding Architecture)

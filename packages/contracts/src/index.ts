@@ -11,6 +11,29 @@ export * from './telemetry.ts';
 export * from './audit.ts';
 export * from './auth.ts';
 export * from './permissions.ts';
+export {
+  type EvidenceSourceMode,
+  type SourceUnavailableReason,
+  type SourceUnavailable,
+  type MetricType,
+  type MetricWindow,
+  type BoundedMetricQuery,
+  type MetricPoint,
+  type EvidenceMetricSeries,
+  type BoundedLogQuery,
+  type LogEntry,
+  type BoundedDeploymentQuery,
+  type DeploymentEvidence,
+  type BoundedSourceQuery,
+  type SourceSnippetLine,
+  type SourceSnippet,
+  type GroupedErrorEvidence,
+  type ScoreComponents,
+  type EvidenceItem,
+  type DeterministicDiagnosticScenario,
+  type DeterministicDiagnosticFinding,
+  type EvidencePackage,
+} from './evidence.ts';
 
 // Regex constants for invariant validation (Appendix Q.3)
 export const INCIDENT_NUMBER_REGEX = /^INC-\d{4}$/;

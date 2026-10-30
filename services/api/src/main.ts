@@ -14,6 +14,7 @@ import { TelemetryService } from './telemetry/telemetry.service.ts';
 import { TelemetryController } from './telemetry/telemetry.controller.ts';
 import { GitHubWebhookService } from './webhooks/github-webhook.service.ts';
 import { GitHubWebhookController } from './webhooks/github-webhook.controller.ts';
+import { EvidenceModule } from './evidence/evidence.module.ts';
 import { authControllerInstance } from './auth/auth.controller.ts';
 import { authGuardInstance, type RequestWithUser } from './auth/auth.guard.ts';
 import { IdempotencyInterceptor } from './common/interceptors/idempotency.interceptor.ts';
@@ -34,6 +35,7 @@ export function createApiServer() {
   const telemetryController = new TelemetryController(telemetryService);
   const githubWebhookService = new GitHubWebhookService(telemetryService, auditService);
   const githubWebhookController = new GitHubWebhookController(githubWebhookService);
+  const evidenceController = EvidenceModule.createController();
 
   const server = http.createServer(async (req, res) => {
     // Enable CORS for Next.js frontend & webhooks
@@ -135,6 +137,36 @@ export function createApiServer() {
         const created = await servicesCatalogService.createService(body as any, reqWithUser.user?.email || 'admin@sentinelops.test');
         return sendJson(201, created);
       }
+      // Service Metrics Query (/api/v1/services/:id/metrics)
+      if (pathname.startsWith('/api/v1/services/') && pathname.endsWith('/metrics') && method === 'GET') {
+        const id = pathname.replace('/api/v1/services/', '').replace('/metrics', '');
+        const query = {
+          environment: (url.searchParams.get('environment') as any) || undefined,
+          metricType: (url.searchParams.get('metricType') as any) || undefined,
+          window: (url.searchParams.get('window') as any) || undefined,
+          startTime: url.searchParams.get('startTime') || undefined,
+          endTime: url.searchParams.get('endTime') || undefined,
+          stepSeconds: url.searchParams.get('stepSeconds') || undefined,
+        };
+        const metrics = await evidenceController.getServiceMetrics(id, query);
+        return sendJson(200, metrics);
+      }
+
+      // Service Logs Query (/api/v1/services/:id/logs)
+      if (pathname.startsWith('/api/v1/services/') && pathname.endsWith('/logs') && method === 'GET') {
+        const id = pathname.replace('/api/v1/services/', '').replace('/logs', '');
+        const query = {
+          environment: (url.searchParams.get('environment') as any) || undefined,
+          level: (url.searchParams.get('level') as any) || undefined,
+          textFilter: url.searchParams.get('textFilter') || undefined,
+          startTime: url.searchParams.get('startTime') || undefined,
+          endTime: url.searchParams.get('endTime') || undefined,
+          limit: url.searchParams.get('limit') || undefined,
+        };
+        const logs = await evidenceController.getServiceLogs(id, query);
+        return sendJson(200, logs);
+      }
+
       if (pathname.startsWith('/api/v1/services/') && method === 'GET') {
         const id = pathname.replace('/api/v1/services/', '');
         const service = await servicesCatalogService.getServiceById(id);
@@ -231,6 +263,30 @@ export function createApiServer() {
         const reopens = await incidentsService.getReopenHistory(id);
         return sendJson(200, reopens);
       }
+      // Evidence Preview (/api/v1/incidents/:id/evidence-preview)
+      if (pathname.startsWith('/api/v1/incidents/') && pathname.endsWith('/evidence-preview') && method === 'POST') {
+        const id = pathname.replace('/api/v1/incidents/', '').replace('/evidence-preview', '');
+        const reqWithUser = req as RequestWithUser;
+        await authGuardInstance.canActivate(reqWithUser);
+        const body = await parseJsonBody();
+
+        if (idempotencyKey) {
+          const cached = idempotencyInterceptor.check(idempotencyKey, body);
+          if (cached) {
+            return sendJson(200, cached);
+          }
+        }
+
+        const role = reqWithUser.user?.role || 'viewer';
+        const preview = await evidenceController.previewIncidentEvidence(id, role, body as any);
+
+        if (idempotencyKey) {
+          idempotencyInterceptor.record(idempotencyKey, body, preview);
+        }
+
+        return sendJson(200, preview);
+      }
+
       // Single Incident Retrieval (/api/v1/incidents/:id)
       if (pathname.startsWith('/api/v1/incidents/') && method === 'GET') {
         const id = pathname.replace('/api/v1/incidents/', '');
@@ -281,6 +337,19 @@ export function createApiServer() {
         const { rawBody } = await parseRawBody();
         const result = await githubWebhookController.handleWebhook(rawBody, signature, deliveryId, eventType);
         return sendJson(200, result);
+      }
+
+      // Evidence Source Lookup (/api/v1/evidence/source-lookup)
+      if (pathname === '/api/v1/evidence/source-lookup' && method === 'GET') {
+        const query = {
+          serviceName: url.searchParams.get('serviceName') || '',
+          commitSha: url.searchParams.get('commitSha') || '',
+          filePath: url.searchParams.get('filePath') || '',
+          lineNumber: url.searchParams.get('lineNumber') || '',
+          windowSize: url.searchParams.get('windowSize') || undefined,
+        };
+        const snippet = await evidenceController.lookupSourceSnippet(query);
+        return sendJson(200, snippet);
       }
 
       // 7. Jobs Endpoints (/api/v1/jobs)
