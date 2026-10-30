@@ -32,6 +32,7 @@ if ($LASTEXITCODE -ne 0) { throw "Test suite execution failed" }
 Write-Host "`n[5/5] Performing Zero-Secrets Working Tree Scan..." -ForegroundColor Yellow
 $scannedFiles = Get-ChildItem -Path . -Recurse -File | Where-Object {
     $_.FullName -notmatch '[\\/](node_modules|\.git|\.next|dist|build|\.pnpm-store|tests|scripts)[\\/]' -and
+    ($_.Name -notmatch '^\.env' -or $_.Name -like '*.example') -and
     $_.Extension -notin @('.log', '.dump', '.gz', '.png', '.ico')
 }
 

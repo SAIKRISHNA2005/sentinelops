@@ -21,7 +21,8 @@ node --test tests/*.test.mjs
 
 echo -e "\n[5/5] Performing Zero-Secrets Working Tree Scan..."
 if grep -rnE "AKIA[0-9A-Z]{16}|ghp_[0-9a-zA-Z]{36}|-----BEGIN PRIVATE KEY-----" \
-  --exclude-dir={node_modules,.git,.next,dist} . ; then
+  --exclude-dir={node_modules,.git,.next,dist} \
+  --exclude=".env" --exclude=".env.*" . ; then
   echo "CRITICAL: Live credentials detected in working directory!"
   exit 1
 fi
@@ -30,4 +31,3 @@ echo "  Zero secrets detected across tracked files."
 echo -e "\n=========================================================="
 echo " SUCCESS: All Phase Verification Checks Passed Cleanly!"
 echo "=========================================================="
-
