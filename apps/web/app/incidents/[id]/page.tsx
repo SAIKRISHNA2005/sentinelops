@@ -20,6 +20,8 @@ import { LEGAL_INCIDENT_TRANSITIONS } from '../../../lib/contracts';
 import { SeverityBadge, StatusBadge } from '../../../components/ui/Badge';
 import { FixturePill } from '../../../components/ui/FixturePill';
 import { ActionGateButton } from '../../../components/remediation/ActionGateButton';
+import { RemediationReviewPanel } from '../../../components/remediation/RemediationReviewPanel';
+import { SimilarIncidentsPanel } from '../../../components/runbooks/SimilarIncidentsPanel';
 import { EvidenceExplorer } from '../../../components/evidence/EvidenceExplorer';
 import {
   InvestigationLauncher,
@@ -30,7 +32,15 @@ import {
   FALLBACK_PROVIDER_SETTINGS,
   createFallbackInvestigationReport,
 } from '../../../lib/investigation-fixtures';
+import {
+  FALLBACK_REMEDIATION_PROPOSALS,
+  FALLBACK_VERIFICATION_RESULTS,
+} from '../../../lib/remediation-fixtures';
+import { FALLBACK_SIMILAR_INCIDENTS } from '../../../lib/runbook-fixtures';
 import type {
+  RemediationProposal,
+  SimilarIncidentRecord,
+  VerificationResult,
   EvidencePackage,
   EvidenceItem,
   SourceSnippet,
@@ -365,6 +375,11 @@ export default function IncidentDetailPage({ params }: IncidentPageProps) {
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
   const [selectedAssignee, setSelectedAssignee] = useState('SRE On-Call');
 
+  // Remediation & Similar Incidents State
+  const [proposals, setProposals] = useState<RemediationProposal[]>(FALLBACK_REMEDIATION_PROPOSALS);
+  const [similarIncidents, setSimilarIncidents] = useState<SimilarIncidentRecord[]>(FALLBACK_SIMILAR_INCIDENTS);
+  const [verifications, setVerifications] = useState<Record<string, VerificationResult>>(FALLBACK_VERIFICATION_RESULTS);
+
   // Comment Input State
   const [commentInput, setCommentInput] = useState('');
   const [submittingComment, setSubmittingComment] = useState(false);
@@ -420,8 +435,58 @@ export default function IncidentDetailPage({ params }: IncidentPageProps) {
       apiClient.getProviderSettings().then((p) => {
         if (p && p.length > 0) setProviders(p);
       });
+
+      apiClient.listProposals(currentIncident.id).then((props) => {
+        if (props && props.length > 0) setProposals(props);
+      }).catch(() => {});
+
+      apiClient.getSimilarIncidents(currentIncident.id, currentIncident.rootCauseHypothesis, currentIncident.serviceName).then((res) => {
+        if (res && res.items && res.items.length > 0) setSimilarIncidents(res.items);
+      }).catch(() => {});
     }
-  }, [currentIncident.id, currentIncident.incidentNumber, currentIncident.serviceName, apiClient]);
+  }, [currentIncident.id, currentIncident.incidentNumber, currentIncident.serviceName, currentIncident.rootCauseHypothesis, apiClient]);
+
+  const handleApproveProposal = async (proposalId: string, reason: string) => {
+    try {
+      await apiClient.approveProposal(proposalId, { proposalVersion: 1, reason });
+      setProposals((prev) =>
+        prev.map((p) => (p.id === proposalId ? { ...p, status: 'approved' as const } : p))
+      );
+      setActionSuccess('Remediation action approved for execution.');
+    } catch (err: any) {
+      setError(err.message || 'Failed to approve proposal');
+    }
+  };
+
+  const handleRejectProposal = async (proposalId: string, reason: string) => {
+    try {
+      await apiClient.rejectProposal(proposalId, { proposalVersion: 1, reason });
+      setProposals((prev) =>
+        prev.map((p) => (p.id === proposalId ? { ...p, status: 'rejected' as const } : p))
+      );
+      setActionSuccess('Remediation action rejected.');
+    } catch (err: any) {
+      setError(err.message || 'Failed to reject proposal');
+    }
+  };
+
+  const handleExecuteProposal = async (proposalId: string) => {
+    try {
+      setProposals((prev) =>
+        prev.map((p) => (p.id === proposalId ? { ...p, status: 'executing' as const } : p))
+      );
+      const res = await apiClient.executeProposal(proposalId, { proposalVersion: 1, mode: 'simulate' });
+      setProposals((prev) =>
+        prev.map((p) => (p.id === proposalId ? { ...p, status: 'simulated' as const } : p))
+      );
+      if (res.verification) {
+        setVerifications((prev) => ({ ...prev, [proposalId]: res.verification }));
+      }
+      setActionSuccess('Simulated remediation executed. Telemetry verification completed.');
+    } catch (err: any) {
+      setError(err.message || 'Failed to execute remediation');
+    }
+  };
 
   const handleLaunchInvestigation = async () => {
     if (isViewer) return;
@@ -1006,6 +1071,24 @@ export default function IncidentDetailPage({ params }: IncidentPageProps) {
         onRefreshPreview={handleRefreshEvidencePreview}
         onLookupSource={handleLookupSource}
       />
+
+      {/* Historical Similar Incidents Panel (Feature 11) */}
+      <SimilarIncidentsPanel similarIncidents={similarIncidents} />
+
+      {/* Safe Remediation Review Panel (Feature 8, Appendix B.2, C, ADR-006) */}
+      <section data-testid="remediation-proposals-section" className="space-y-4">
+        {proposals.map((prop) => (
+          <RemediationReviewPanel
+            key={prop.id}
+            proposal={prop}
+            userRole={userRole}
+            verification={verifications[prop.id] || FALLBACK_VERIFICATION_RESULTS[prop.id] || null}
+            onApprove={handleApproveProposal}
+            onReject={handleRejectProposal}
+            onExecute={handleExecuteProposal}
+          />
+        ))}
+      </section>
 
       {/* Incident Timeline Journal & Responder Commentary Section */}
       <div className="rounded-lg border border-slate-800 bg-slate-900/40 p-6 space-y-5">

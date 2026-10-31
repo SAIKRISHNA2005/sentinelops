@@ -98,15 +98,16 @@ export function Navbar() {
           >
             Queue
           </Link>
-          <span
-            className="hidden md:flex px-3 py-1.5 rounded-md text-[var(--text-muted)] cursor-not-allowed opacity-60 items-center gap-1.5"
-            title="Available in Profile L (Full Local / Compose stack)"
+          <Link
+            href="/runbooks"
+            className={`px-3 py-1.5 rounded-md transition-colors ${
+              isNavActive('/runbooks')
+                ? 'text-[var(--text-primary)] bg-[var(--surface-raised)] font-semibold'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-raised)]'
+            }`}
           >
             Runbooks
-            <span className="text-[10px] font-mono px-1 py-0.2 rounded bg-[var(--surface-sunken)] border border-[var(--border-subtle)]">
-              Profile L
-            </span>
-          </span>
+          </Link>
         </nav>
 
         {/* Right-Side Controls: Radar, Scenario Button, Role Switcher & Auth */}

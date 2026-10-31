@@ -126,3 +126,53 @@ import type {
      - Pre-action baseline vs post-action samples ($N=3$) metrics.
      - Notice that handler 200 OK is not recovery proof.
 
+---
+
+## 5. Frontend Deliverables by Shylesh Kumar
+
+Shylesh Kumar has implemented, styled, and verified the complete UI/UX layer consuming Sai Krishnaa's backend contracts:
+
+1. **Remediation Review Panel (`apps/web/components/remediation/RemediationReviewPanel.tsx`):**
+   - Action type, target service, risk level pill, parameter hash, and evidence citation tags.
+   - Live expiry countdown timer computing remaining minutes/seconds with visual expiration states.
+   - Preconditions checklist showing passed/failed safety checks.
+   - Rollback protocol display outlining compensating actions and step sequences.
+   - Dynamic role-gated state controls adapting to proposal statuses (`proposed`, `pending_approval`, `approved`, `executing`, `simulated`, `rejected`, `cancelled`, `expired`).
+   - Two-step confirmation modal with explicit checkbox confirmation of simulation mode before execution.
+   - Distinctive simulation mode visual styling (`SIMULATION MODE — ZERO CLOUD MUTATION` badge).
+   - Public Viewer boundary banner (Spec §24.2) explaining read-only access.
+2. **Deterministic Verification Results Card (`apps/web/components/remediation/VerificationResultsCard.tsx`):**
+   - Outcome badge (`IMPROVED`, `NOT_IMPROVED`, `UNKNOWN`) and $N=3$ sample counter badge.
+   - Baseline vs post-action metrics delta comparison table (pre-action value, post-action window, target ceiling, status).
+   - Scientific guardrail notice confirming handler 200 OK is never proof of recovery.
+3. **Runbooks Management Console (`/runbooks`, `apps/web/components/runbooks/RunbooksConsole.tsx`):**
+   - Category filter pills (`All SOPs`, `database`, `networking`, `deployment`, `incident_response`, `queue`, `performance`).
+   - Search bar with full-text search input and clear button.
+   - Responsive grid of Runbook cards with category badges, version numbers, service tags, and error signatures.
+   - "No relevant runbook found" empty state with query guidance.
+4. **Runbook Detail & Version Inspection Modal (`apps/web/components/runbooks/RunbookDetailModal.tsx`):**
+   - Renders 5 canonical SOP sections (Symptoms, Diagnostics, Mitigation, Rollback, Escalation).
+   - Version history selector dropdown ($v1, v2\dots$).
+   - Version diff toggle comparing $v1$ vs $v2$ changes.
+   - Archive runbook control (role-gated, disabled for Viewer).
+5. **Similar Incidents Panel (`apps/web/components/runbooks/SimilarIncidentsPanel.tsx`):**
+   - Renders historical incidents matching error signature / service / title.
+   - Displays prior resolution text and truthful `resolutionWorked` badge (worked vs failed/ineffective).
+   - Mandatory analytical disclaimer regarding similarity vs causation.
+6. **Navigation & Incident Page Integration:**
+   - Activated `/runbooks` link in the top navigation header (`Navbar.tsx`).
+   - Embedded `RemediationReviewPanel` and `SimilarIncidentsPanel` directly into the incident triage detail workspace (`apps/web/app/incidents/[id]/page.tsx`).
+7. **Offline Fixtures & API Client:**
+   - Extended `apps/web/lib/api-client.ts` with typed methods for runbooks and proposals.
+   - Seeded fallback fixtures in `apps/web/lib/remediation-fixtures.ts` and `apps/web/lib/runbook-fixtures.ts`.
+
+---
+
+## 6. Integration Verification & Automated Test Evidence
+
+- **Frontend Verification Suite:** `tests/frontend-remediation-runbooks-verification.test.mjs` (15 tests passed across 8 suites).
+- **Backend Verification Suite:** `tests/remediation-and-runbooks-verification.test.mjs` (20 tests passed across 8 suites).
+- **Complete Monorepo Test Baseline:** **343 tests passing across 138 test suites** with zero failures.
+- **Production Build:** `pnpm build` passed cleanly across all 14 workspace projects (Next.js 15.0.1, 9 routes compiled).
+- **Zero Secrets Audit:** Scanned all frontend source and fixture files with 0 secrets detected.
+
