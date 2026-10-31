@@ -577,6 +577,51 @@ SentinelOps is an autonomous AI-powered reliability engineering and incident rem
 
 ---
 
+### Milestone: Security Hardening, Failure Lab & Backend Testing
+- **Sai Krishnaa (Backend & Platform Lead):**
+  - Branch: `feature/security-hardening-tests/sai`
+  - Automated Backend Security Verification (`tests/backend-security-and-hardening-verification.test.mjs`):
+    - 22 tests passing across 9 suites validating full spectrum of backend security controls:
+      - Suite 1: RBAC permission matrix (public viewer blocked with 403 on transitions, proposals, executions, and cache clearing).
+      - Suite 2: Webhook HMAC SHA-256 verification (timing-safe check, rejection of missing/tampered headers, payload size limit 1MB).
+      - Suite 3: Row-Level Security & audit log trigger immutability (`trg_audit_events_immutable` preventing application SQL mutations).
+      - Suite 4: PostgreSQL durable queue invariants (`SKIP LOCKED`, lease recovery after 300s, graceful shutdown, duplicate delivery deduplication).
+      - Suite 5: Adversarial prompt injection neutrality (boundary tags `[USER_SUBMITTED_INPUT]`, instructions evaluated as passive data).
+      - Suite 6: Sliding-window rate limiter (60 req/min viewer, 120 req/min webhook, fail-open resilience, standard headers).
+      - Suite 7: Bounded GitHub source adapter (strict 40-char SHA regex, rejection of `..` path traversal, context bounded to ±20 lines).
+      - Suite 8: Sensitive credentials redactor (JWTs, AWS keys, GitHub tokens, database connection strings, email addresses, Luhn credit cards).
+      - Suite 9: Zero-secrets working tree scan verifying zero leaked credentials across all milestone files.
+  - Failure Lab Resilience Suite (Appendix P.5 & `tests/failure-lab-verification.test.mjs`):
+    - 29 tests passing across all 29 Appendix P.5 scenarios:
+      - FL-01 to FL-04: Database connection loss, connection pooling exhaustion, transaction rollback, transient reconnection.
+      - FL-05: Redis cache total downtime fail-open resilience (zero 500s).
+      - FL-06 to FL-08: LLM provider timeout fallback, rate-limit retry with backoff, authentication error fast-fail with cooldown.
+      - FL-09 to FL-10: Synthetic target timeout & connection refusal graceful handling.
+      - FL-11 to FL-13: Stale runbook detection, missing parameter rejection, optimistic locking ($v+1$) conflict handling.
+      - FL-14 to FL-15: Malformed JSON/LogQL payload rejection, out-of-order log ingestion timeline preservation.
+      - FL-16 to FL-18: Worker lease expiration recovery, duplicate job delivery deduplication, graceful worker shutdown draining.
+      - FL-19: Unconfirmed remediation proposal expiration auto-cancellation.
+      - FL-20 to FL-22: Telemetry flood rate limiting, GitHub App webhook HMAC rejection, unknown job payload quarantine.
+      - FL-23: Corrupted audit log entry detection.
+      - FL-24 to FL-25: Remediation proposal approval during active execution rejection, post-action verification failure recovery.
+      - FL-26: Database RLS cross-tenant profile access rejection.
+      - FL-27 to FL-29: Multi-provider LLM circuit breaker tripping, exact-SHA path traversal rejection, circular runbook dependency abort.
+    - Automated Traceability Check: `scripts/check-failure-lab.mjs` verifying all 29 cases are documented and mapped to tests.
+  - Model Context Protocol (MCP) Boundary Scaffolding (`services/mcp/` & `packages/contracts/src/mcp.ts`):
+    - 7 tests passing in `tests/mcp-boundary-verification.test.mjs`.
+    - Pure TypeScript contracts and immutable tool sets (`ALLOWED_READ_ONLY_MCP_TOOLS`, `FORBIDDEN_MUTATING_MCP_TOOLS`).
+    - Stdio-only local transport binding, dormant by default (`MCP_ENABLED=false`) per ADR-007.
+    - Revoked agent identity enforcement.
+  - Architectural & Security Documentation:
+    - `docs/threat-model.md`: Complete STRIDE analysis (THREAT-01 to THREAT-10), mitigations, test mapping, and honest disclosure of audit log immutability boundaries.
+    - `docs/adr/ADR-007-read-only-model-context-protocol-boundary.md`: Architectural decision record governing read-only MCP boundaries.
+    - `docs/failure-lab.md`: Master Appendix P.5 matrix.
+    - `docs/mcp.md`: Comprehensive guide for MCP architecture and allowlisted tools.
+    - `docs/team/security-hardening-tests-handoff.md`: Handoff documentation for Shylesh Kumar.
+  - Monorepo Test Baseline: **462 tests passing across 175 test suites** with zero failures.
+
+---
+
 ## 3. Decisions Made (Binding Architecture)
 
 1. **Deployment Architecture (v4.0):** Three distinct profiles: H (hosted fixture portfolio, worker disabled), L (full local Compose with Postgres durable worker), E (optional time-boxed EC2 proof).

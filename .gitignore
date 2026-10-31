@@ -160,3 +160,14 @@ reports-out/
 docs/screenshots/_raw/
 *.local.html
 .next/cache/
+
+# ------------------------------------------------------------------------------
+# 14. Security Audit, Vulnerability & Failure Lab Reports
+# ------------------------------------------------------------------------------
+junit.xml
+failure-lab/out/
+gitleaks-report.json
+trivy-results.*
+*.sarif
+.mcp.local.json
+.mcp/*.local.*
