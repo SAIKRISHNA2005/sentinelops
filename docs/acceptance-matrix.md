@@ -275,7 +275,22 @@ Every platform requirement across SentinelOps is tracked in this matrix and clas
 
 ---
 
-## 13. Profile Coverage Status
+## 13. Remediation Engine, Version-Bound Approvals & Runbooks Milestone: Acceptance Ledger
+
+| Req ID | Requirement Description | Spec Clause | Owner | Implementation Artifact | Verification Command / Check | Status | Evidence Ref |
+|---|---|---|---|---|---|---|---|
+| **REQ-BE-REM-001** | Runbook Schema, Immutable Versioning ($v+1$), Full-Text Search CRUD & Soft Deletion | Spec §10, App. J | Sai Krishnaa | [`services/api/src/runbooks/runbooks.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/runbooks/runbooks.service.ts) | `node --test tests/remediation-and-runbooks-verification.test.mjs` (Suite 1) | **PASS — automated** | EV-021 / PR #21 |
+| **REQ-BE-REM-002** | Similar Incidents Search via Error Signature + FTS & Prior Resolution Tracking (including unworked resolutions) | Spec §10, Feature 11 | Sai Krishnaa | [`services/api/src/runbooks/runbooks.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/runbooks/runbooks.service.ts) | `node --test tests/remediation-and-runbooks-verification.test.mjs` (Suite 2) | **PASS — automated** | EV-021 / PR #21 |
+| **REQ-BE-REM-003** | Remediation Action Catalogue (5 Canonical Actions), Preconditions & Strict Zod Parameter Validation | Spec §10, App. C | Sai Krishnaa | [`services/api/src/remediation/action-catalog.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/remediation/action-catalog.ts) | `node --test tests/remediation-and-runbooks-verification.test.mjs` (Suite 3) | **PASS — automated** | EV-021 / PR #21 |
+| **REQ-BE-REM-004** | Proposal Lifecycle State Machine (7 States) & Editing Approval Invalidation | Spec App. B.2 | Sai Krishnaa | [`services/api/src/remediation/remediation.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/remediation/remediation.service.ts) | `node --test tests/remediation-and-runbooks-verification.test.mjs` (Suite 4) | **PASS — automated** | EV-021 / PR #21 |
+| **REQ-BE-REM-005** | Version-Bound Approvals, SHA-256 Parameter Hashing, Preconditions Snapshot & Anti-Self-Approval Policy | Spec §15, §24 | Sai Krishnaa | [`services/api/src/remediation/remediation.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/remediation/remediation.service.ts) | `node --test tests/remediation-and-runbooks-verification.test.mjs` (Suite 5) | **PASS — automated** | EV-021 / PR #21 |
+| **REQ-BE-REM-006** | SimulatedExecutor Zero-Network Isolation & Server-Side Execution Mode Lock (ADR-006) | Spec §10, ADR-006 | Sai Krishnaa | [`services/api/src/remediation/simulated-executor.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/remediation/simulated-executor.service.ts) | `node --test tests/remediation-and-runbooks-verification.test.mjs` (Suite 6) | **PASS — automated** | EV-021 / PR #21 |
+| **REQ-BE-REM-007** | Deterministic Post-Action Verification Engine ($N=3$ Samples, Baseline vs Post, Inconclusive Handling) | Spec Feature 9, App. B.5 | Sai Krishnaa | [`services/api/src/remediation/verification.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/remediation/verification.service.ts) | `node --test tests/remediation-and-runbooks-verification.test.mjs` (Suite 7) | **PASS — automated** | EV-021 / PR #21 |
+| **REQ-BE-REM-008** | Automated Remediation & Runbooks Verification Suite & Zero Secrets Audit | Spec §15, §24 | Sai Krishnaa | [`tests/remediation-and-runbooks-verification.test.mjs`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/tests/remediation-and-runbooks-verification.test.mjs) | `node --test tests/remediation-and-runbooks-verification.test.mjs` (Suite 8) | **PASS — automated** | EV-021 / PR #21 |
+
+---
+
+## 14. Profile Coverage Status
 
 - **Profile H (Hosted Public Portfolio):**
   - Architecture: Vercel (Frontend) + Render (API, `WORKER_ENABLED=false`) + Supabase (Postgres) + Upstash (Redis).

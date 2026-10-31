@@ -1,0 +1,38 @@
+{
+  "id": "e3012a91-4433-4f93-bc42-f673551528b1",
+  "title": "Database Connection Pool Saturation & Recovery",
+  "slug": "checkout-db-pool-exhaustion",
+  "serviceName": "checkout-api",
+  "status": "published",
+  "category": "database",
+  "currentVersion": 1,
+  "errorSignature": "e3a89012f4b1",
+  "currentContent": "# Database Connection Pool Saturation & Recovery\n\nStandard Operating Procedure for handling database connection pool exhaustion in checkout services.\n\n## Symptoms\n- Elevated HTTP 500 error rates on /checkout/process routes\n- Error logs containing: `ConnectionPoolExhausted: Pool size exceeded (limit: 20)`\n- High database active connection count\n\n## Diagnostics\n1. Check database connection metrics: `sum(pg_stat_activity_count) by (datname)`\n2. Query long-running transactions: `SELECT pid, age(clock_timestamp(), query_start), query FROM pg_stat_activity WHERE state != 'idle'`\n3. Review checkout service error rate spikes\n\n## Mitigation\n1. Reset checkout database connection pool via simulated control endpoint\n2. Temporarily shed non-critical background traffic\n3. Restart checkout service instance if pool state is hung\n\n## Rollback\n- Revert connection pool limit adjustments\n- Re-enable throttled consumers\n\n## Escalation\n- If mitigation fails after 5 minutes, escalate to primary Database Administrator and Incident Commander.",
+  "sections": {
+    "symptoms": [
+      "Elevated HTTP 500 error rates on /checkout/process routes",
+      "Error logs containing: ConnectionPoolExhausted: Pool size exceeded (limit: 20)",
+      "High database active connection count"
+    ],
+    "diagnostics": [
+      "Check database connection metrics: sum(pg_stat_activity_count) by (datname)",
+      "Query long-running transactions in pg_stat_activity",
+      "Review checkout service error rate spikes"
+    ],
+    "mitigation": [
+      "Reset checkout database connection pool via simulated control endpoint",
+      "Temporarily shed non-critical background traffic",
+      "Restart checkout service instance if pool state is hung"
+    ],
+    "rollback": [
+      "Revert connection pool limit adjustments",
+      "Re-enable throttled consumers"
+    ],
+    "escalation": [
+      "If mitigation fails after 5 minutes, escalate to primary Database Administrator and Incident Commander"
+    ]
+  },
+  "createdAt": "2026-10-28T00:00:00.000Z",
+  "updatedAt": "2026-10-28T00:00:00.000Z"
+}
+

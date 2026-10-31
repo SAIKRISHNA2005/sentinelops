@@ -1,0 +1,50 @@
+{
+  "id": "7fa12093-68e4-4be7-8d29-c70a931a7891",
+  "incidentId": "a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d",
+  "actionType": "restart_demo_service",
+  "target": "checkout-api",
+  "targetEnvironment": "demo",
+  "status": "pending_approval",
+  "version": 1,
+  "params": {
+    "service": "checkout-api"
+  },
+  "paramsHash": "4a7d1ed414474e4033ac29ccb8653d9b",
+  "risk": "low",
+  "preconditions": [
+    {
+      "check": "Service checkout-api exists and is active",
+      "required": true,
+      "passed": true
+    },
+    {
+      "check": "Current service status is degraded or error rate > 5%",
+      "required": true,
+      "passed": true
+    },
+    {
+      "check": "Service not restarted within last 5 minutes",
+      "required": true,
+      "passed": true
+    }
+  ],
+  "rollbackPlan": {
+    "action": "restart_demo_service",
+    "risk": "low",
+    "steps": [
+      "Verify service process restarts cleanly",
+      "If restart hangs, query container health probe endpoint"
+    ]
+  },
+  "evidenceIds": [
+    "ev-log-checkout-500",
+    "ev-metric-pool-spike"
+  ],
+  "rationale": "Restarting the checkout-api service clears exhausted database connection handles and re-establishes clean pool sockets.",
+  "expectedOutcome": "Checkout service error rate returns below 1% threshold within 60 seconds.",
+  "idempotencyKey": "idem-restart-checkout-20261028-01",
+  "expiresAt": "2026-10-28T02:00:00.000Z",
+  "createdAt": "2026-10-28T01:00:00.000Z",
+  "updatedAt": "2026-10-28T01:00:00.000Z"
+}
+

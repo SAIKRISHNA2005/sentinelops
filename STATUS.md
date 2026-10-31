@@ -395,6 +395,44 @@ SentinelOps is an autonomous AI-powered reliability engineering and incident rem
     - `tests/frontend-durable-jobs-verification.test.mjs` (10 tests passed across 8 test suites).
   - Monorepo Test Baseline: **308 tests passing across 122 test suites** with zero failures.
 
+### Milestone: Runbook Schema, Version-Bound Approvals, Simulated-Only Remediation & Verification
+- **Sai Krishnaa (Backend & Platform Lead):**
+  - Implementation Branch: `feature/runbook-remediation/sai`
+  - Runbook Schema & Immutable Versioning (`services/api/src/runbooks/`):
+    - Created `runbooks` and `runbook_versions` tables with full-text search vectors (`search_vector` generated column over title and summary with English dictionary).
+    - Immutable versioning model: updates create version $v+1$; past reports cite runbook ID + version; soft-deletion via `archived_at`.
+    - Seeded 6 canonical SOPs from Spec Appendix J (`SOP-001` through `SOP-006`).
+  - Similar Incidents Retrieval Engine:
+    - Implemented similarity ranking via normalized error signature matching + title full-text search with fallback disclaimer.
+    - Pre-seeded 4 historical incidents with resolutions, including one where resolution did NOT work (`INC-2026-0810`).
+  - Remediation Action Catalogue (`services/api/src/remediation/action-catalog.ts`):
+    - Strict Zod schemas for all 5 canonical actions: `restart_demo_service`, `rollback_demo_deployment`, `disable_demo_feature_flag`, `clear_demo_test_queue`, `simulate_remediation`.
+    - Dangerous or unallowlisted actions rejected with HTTP 422 Unprocessable Entity.
+    - Canonical parameter sorting and deterministic SHA-256 hashing (`paramsHash`).
+    - Preconditions evaluator with live vs simulated checks.
+  - Proposal State Machine & Version-Bound Approvals (`services/api/src/remediation/remediation.service.ts`):
+    - 7-state proposal lifecycle: `proposed` -> `pending_approval` -> `approved` -> `executing` -> `succeeded` / `failed` / `simulated`.
+    - Editing a proposal increments `proposal_version`, invalidates prior approvals, and resets status to `pending_approval`.
+    - Approvals bound to `proposal_version`, `paramsHash`, preconditions snapshot, and expiration TTL (computed via server/database time).
+    - Anti-self-approval rule enforced: AI agent identities (`x-agent-identity: true` or `ai_agent`) can NEVER approve proposals.
+    - Public viewer role blocked from approving or executing proposals with HTTP 403 Forbidden.
+  - Executors & Server-Side Guardrail:
+    - `SimulatedExecutor`: Class verified with zero network dependencies (ADR-006) producing synthetic telemetry effect metadata.
+    - `DemoExecutor`: Profile L internal service caller.
+    - Server-side startup lock on `REMEDIATION_EXECUTION_MODE=simulate`.
+  - Deterministic Post-Action Verification Engine (`services/api/src/remediation/verification.service.ts`):
+    - $N=3$ samples over post-action window.
+    - Evaluates alert recovery and threshold ceilings (`IMPROVED` vs `NOT_IMPROVED` vs `UNKNOWN`).
+    - Handler 200 OK is NOT considered proof; verification is strictly metric-grounded.
+  - Shared Contracts (`packages/contracts/src/runbooks.ts`, `packages/contracts/src/remediation.ts`):
+    - Fully typed DTOs and interfaces exported in `@sentinelops/contracts`.
+    - Fixtures: `runbook-checkout-pool.fixture.json` and `remediation-proposal.fixture.json`.
+  - Documentation:
+    - Authored `docs/remediation.md`, `docs/runbooks-guide.md`, and `docs/team/runbook-remediation-handoff.md`.
+  - Verification Suite:
+    - `tests/remediation-and-runbooks-verification.test.mjs` (20 tests passed across 8 suites).
+  - Monorepo Test Baseline: **328 tests passing across 130 test suites** with zero failures.
+
 ---
 
 ## 3. Decisions Made (Binding Architecture)
