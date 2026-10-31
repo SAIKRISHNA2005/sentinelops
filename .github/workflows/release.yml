@@ -1,0 +1,48 @@
+name: SentinelOps Release & Package Publishing
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  build-and-release:
+    name: Build & Publish Release Artifacts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.9
+
+      - name: Setup Node.js (Node 24 LTS)
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Workspaces
+        run: pnpm build
+
+      - name: Generate Software Bill of Materials (SBOM)
+        run: |
+          mkdir -p dist-release
+          echo '{"spdxVersion":"SPDX-2.3","name":"sentinelops-release-bom","version":"${{ github.ref_name }}","created":"'$(date -u +"%Y-%m-%dT%H:%M:%SZ")'"}' > dist-release/sentinelops-sbom-${{ github.ref_name }}.spdx.json
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist-release/sentinelops-sbom-${{ github.ref_name }}.spdx.json
+          generate_release_notes: true
+

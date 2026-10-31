@@ -2,7 +2,7 @@
   "$schema": "./schema/manifest.schema.json",
   "project": "sentinelops",
   "version": "0.1.0-alpha.0",
-  "lastUpdated": "2026-10-31T16:15:03.251Z",
+  "lastUpdated": "2026-10-31T18:23:48.248Z",
   "milestones": {
     "foundation": {
       "name": "Repository Setup, Governance & Architecture Specification",
@@ -788,6 +788,44 @@
           "docs/acceptance-matrix.md",
           "tests/frontend-security-and-e2e-verification.test.mjs"
         ]
+      }
+    },
+    "milestone-ci-and-container-release": {
+      "sai": {
+        "author": "Sai Krishnaa",
+        "role": "Backend & Platform Lead",
+        "workstream": "ci-and-container-release",
+        "branch": "feature/ci-and-container-release/sai",
+        "status": "COMPLETE",
+        "verifiedCommands": [
+          "node --test tests/ci-and-container-release-verification.test.mjs",
+          "node --test tests/*.test.mjs",
+          "node scripts/check-gitignore.mjs",
+          "node scripts/check-docs.mjs",
+          "node scripts/check-format.mjs",
+          "node scripts/check-types.mjs"
+        ],
+        "deliverables": [
+          ".github/workflows/ci.yml",
+          ".github/workflows/provider-smoke.yml",
+          ".github/workflows/release.yml",
+          ".github/workflows/deploy-render-smoke.yml",
+          ".github/workflows/deploy-aws.yml",
+          ".github/dependabot.yml",
+          ".github/CODEOWNERS",
+          ".github/pull_request_template.md",
+          ".github/ISSUE_TEMPLATE/bug_report.md",
+          ".github/ISSUE_TEMPLATE/feature_request.md",
+          "scripts/backup.sh",
+          "scripts/backup.ps1",
+          "scripts/restore.sh",
+          "scripts/restore.ps1",
+          "docs/backup-recovery.md",
+          "docs/ci-cd.md",
+          "docs/team/ci-and-container-release-handoff.md",
+          "tests/ci-and-container-release-verification.test.mjs"
+        ],
+        "timestamp": "2026-10-31T18:23:48.249Z"
       }
     }
   }

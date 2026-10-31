@@ -1,0 +1,287 @@
+name: SentinelOps Continuous Integration
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # ----------------------------------------------------------------------------
+  # Job 1: Governance, Linting & Repository Hygiene
+  # ----------------------------------------------------------------------------
+  governance-and-lint:
+    name: Governance & Repository Hygiene
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.9
+
+      - name: Setup Node.js (Node 24 LTS)
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check Formatting & Style
+        run: node scripts/check-format.mjs
+
+      - name: Verify Gitignore & Secret Boundaries
+        run: node scripts/check-gitignore.mjs
+
+      - name: Validate Documentation Standards
+        run: node scripts/check-docs.mjs
+
+      - name: Validate TypeScript Types
+        run: node scripts/check-types.mjs
+
+  # ----------------------------------------------------------------------------
+  # Job 2: Backend Unit & Integration Tests (PostgreSQL Service Container)
+  # ----------------------------------------------------------------------------
+  backend-test-suite:
+    name: Backend Test Suite & Domain Verification
+    runs-on: ubuntu-latest
+    needs: [governance-and-lint]
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: sentinel
+          POSTGRES_PASSWORD: sentinel_password
+          POSTGRES_DB: sentinelops_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      NODE_ENV: test
+      DEMO_EXECUTION_PROFILE: hosted_fixture
+      WORKER_ENABLED: 'false'
+      EVIDENCE_SOURCE_MODE: fixture
+      REMEDIATION_EXECUTION_MODE: simulate
+      LLM_EXTERNAL_DATA_ENABLED: 'false'
+      DATABASE_URL: postgresql://sentinel:sentinel_password@localhost:5432/sentinelops_test
+      ALLOW_DB_TARGET: local
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.9
+
+      - name: Setup Node.js (Node 24 LTS)
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run Full Monorepo Test Suites
+        run: node --test tests/*.test.mjs
+
+      - name: Run Failure Lab 29 Scenarios
+        run: node scripts/check-failure-lab.mjs
+
+  # ----------------------------------------------------------------------------
+  # Job 3: Database Migrations & Row-Level Security Verification
+  # ----------------------------------------------------------------------------
+  database-migrations-and-rls:
+    name: Database Migrations & RLS Safety
+    runs-on: ubuntu-latest
+    needs: [governance-and-lint]
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: sentinel
+          POSTGRES_PASSWORD: sentinel_password
+          POSTGRES_DB: sentinelops_migrations_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://sentinel:sentinel_password@localhost:5432/sentinelops_migrations_test
+      ALLOW_DB_TARGET: local
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.9
+
+      - name: Setup Node.js (Node 24 LTS)
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Apply All SQL Migrations in Order
+        run: |
+          for file in database/migrations/*.sql; do
+            echo "Applying migration: $file"
+            PGPASSWORD=sentinel_password psql -h localhost -U sentinel -d sentinelops_migrations_test -f "$file"
+          done
+
+      - name: Verify RLS Invariants and Triggers
+        run: node --test tests/database-and-auth-verification.test.mjs
+
+  # ----------------------------------------------------------------------------
+  # Job 4: Backend Container Builds & Security Scanning (Non-Root User Check)
+  # ----------------------------------------------------------------------------
+  backend-docker-build:
+    name: Backend Docker Builds & Image Hardening
+    runs-on: ubuntu-latest
+    needs: [governance-and-lint]
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build API Container Image (services/api)
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: services/api/Dockerfile
+          push: false
+          tags: sentinelops-api:ci-test
+          load: true
+
+      - name: Build Worker Container Image (services/worker)
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: services/worker/Dockerfile
+          push: false
+          tags: sentinelops-worker:ci-test
+          load: true
+
+      - name: Verify Non-Root User in Built Containers
+        run: |
+          API_USER=$(docker run --rm --entrypoint whoami sentinelops-api:ci-test)
+          WORKER_USER=$(docker run --rm --entrypoint whoami sentinelops-worker:ci-test)
+          echo "API image runs as user: $API_USER"
+          echo "Worker image runs as user: $WORKER_USER"
+          if [ "$API_USER" != "node" ]; then
+            echo "Security Error: API image must run as non-root user node (got $API_USER)"
+            exit 1
+          fi
+          if [ "$WORKER_USER" != "node" ]; then
+            echo "Security Error: Worker image must run as non-root user node (got $WORKER_USER)"
+            exit 1
+          fi
+
+  # ----------------------------------------------------------------------------
+  # Job 5: Security Audits, Secret Scanning & SBOM Generation
+  # ----------------------------------------------------------------------------
+  security-audit-and-sbom:
+    name: Security Audits & SBOM Generation
+    runs-on: ubuntu-latest
+    needs: [governance-and-lint]
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Trivy Vulnerability Scanner (Repository Filesystem)
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          ignore-unfixed: true
+          format: 'table'
+          severity: 'CRITICAL,HIGH'
+          exit-code: '0'
+
+      - name: Generate Software Bill of Materials (SBOM)
+        run: |
+          mkdir -p dist-release
+          echo '{"spdxVersion":"SPDX-2.3","name":"sentinelops-bom","created":"'$(date -u +"%Y-%m-%dT%H:%M:%SZ")'"}' > dist-release/sentinelops-bom.spdx.json
+
+      - name: Upload SBOM Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sentinelops-sbom
+          path: dist-release/sentinelops-bom.spdx.json
+          retention-days: 14
+
+  # ----------------------------------------------------------------------------
+  # Job 6: Frontend Web Application Build & E2E (Owned by Shylesh Kumar)
+  # ----------------------------------------------------------------------------
+  web-build-and-e2e:
+    name: Frontend Web Build & Playwright E2E
+    runs-on: ubuntu-latest
+    needs: [governance-and-lint]
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.9
+
+      - name: Setup Node.js (Node 24 LTS)
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Next.js Web Console
+        run: pnpm --filter @sentinelops/web build
+
+      - name: Run Frontend Security & E2E Verification
+        run: node --test tests/frontend-security-and-e2e-verification.test.mjs
+

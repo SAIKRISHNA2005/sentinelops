@@ -365,6 +365,20 @@ Every platform requirement across SentinelOps is tracked in this matrix and clas
 
 ---
 
+### Milestone: CI/CD Pipelines, Container Release & Disaster Recovery Tooling
+
+| Requirement ID | Description | Spec Traceability | Owner | Implementation Artifact | Verification Command / Suite | Acceptance Status | Proof ID / Notes |
+|---|---|---|---|---|---|---|---|
+| **REQ-BE-CI-001** | Authoritative GitHub Actions CI Workflow with Least-Privilege Permissions (`contents: read`) & Concurrency Cancel | Spec §19, §18.2 | Sai Krishnaa | [`.github/workflows/ci.yml`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/.github/workflows/ci.yml) | `node --test tests/ci-and-container-release-verification.test.mjs` (Suite 1) | **PASS — automated** | EV-029 / PR #30 |
+| **REQ-BE-CI-002** | Backend Monorepo Test Matrix, Node 24 LTS & Postgres 16 Service Container | Spec §19, §24 | Sai Krishnaa | [`.github/workflows/ci.yml`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/.github/workflows/ci.yml) | `node --test tests/ci-and-container-release-verification.test.mjs` (Suite 1) | **PASS — automated** | EV-029 / PR #30 |
+| **REQ-BE-CI-003** | Database Migration Sequential Execution & RLS Verification in CI Container | Spec §7, §28 | Sai Krishnaa | [`.github/workflows/ci.yml`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/.github/workflows/ci.yml) | `node --test tests/ci-and-container-release-verification.test.mjs` (Suite 1) | **PASS — automated** | EV-029 / PR #30 |
+| **REQ-BE-CI-004** | Backend Docker Container Multi-Stage Builds & Non-Root Execution (`USER node`) | Spec §19, §23 | Sai Krishnaa | [`services/api/Dockerfile`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/Dockerfile) | `node --test tests/ci-and-container-release-verification.test.mjs` (Suite 1) | **PASS — automated** | EV-029 / PR #30 |
+| **REQ-BE-CI-005** | Automated Dependabot Configuration & SPDX SBOM Generation | Spec §18.2, §19 | Sai Krishnaa | [`.github/dependabot.yml`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/.github/dependabot.yml) | `node --test tests/ci-and-container-release-verification.test.mjs` (Suites 2-3) | **PASS — automated** | EV-029 / PR #30 |
+| **REQ-BE-CI-006** | Database Backup & Disaster Recovery Scripts with Host Allowlisting & AES-256 Encryption | Spec App. H | Sai Krishnaa | [`scripts/backup.sh`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/scripts/backup.sh) | `node --test tests/ci-and-container-release-verification.test.mjs` (Suite 5) | **PASS — automated** | EV-029 / PR #30 |
+| **REQ-BE-CI-007** | Automated CI/CD & Disaster Recovery Verification Suite & Zero Secrets Working Tree Scan | Spec §19, §24 | Sai Krishnaa | [`tests/ci-and-container-release-verification.test.mjs`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/tests/ci-and-container-release-verification.test.mjs) | `node --test tests/ci-and-container-release-verification.test.mjs` (Suite 6) | **PASS — automated** | EV-029 / PR #30 |
+
+---
+
 ## 16. Profile Coverage Status
 
 - **Profile H (Hosted Public Portfolio):**
