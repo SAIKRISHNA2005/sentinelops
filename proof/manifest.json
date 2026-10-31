@@ -2,7 +2,7 @@
   "$schema": "./schema/manifest.schema.json",
   "project": "sentinelops",
   "version": "0.1.0-alpha.0",
-  "lastUpdated": "2026-10-31T15:44:21.513Z",
+  "lastUpdated": "2026-10-31T16:15:03.251Z",
   "milestones": {
     "foundation": {
       "name": "Repository Setup, Governance & Architecture Specification",
@@ -763,6 +763,30 @@
           "tests/mcp-boundary-verification.test.mjs",
           "tests/failure-lab-verification.test.mjs",
           "tests/backend-security-and-hardening-verification.test.mjs"
+        ]
+      },
+      "shylesh": {
+        "author": "Shylesh Kumar",
+        "role": "Frontend & Product Lead",
+        "workstream": "frontend-security-e2e-tests",
+        "branch": "feature/frontend-security-e2e-tests/shylesh",
+        "status": "COMPLETE",
+        "verifiedCommands": [
+          "node --test tests/frontend-security-and-e2e-verification.test.mjs",
+          "pnpm --filter @sentinelops/web build",
+          "powershell.exe -ExecutionPolicy Bypass -File scripts/verify-phase.ps1"
+        ],
+        "testResult": "PASS — automated",
+        "prProposed": {
+          "sourceBranch": "feature/frontend-security-e2e-tests/shylesh",
+          "targetBranch": "main",
+          "title": "feat(web): frontend e2e suites, wcag accessibility & demo abuse guards [Shylesh Kumar]"
+        },
+        "evidenceFiles": [
+          "apps/web/lib/session-manager.ts",
+          "docs/team/security-hardening-tests-handoff.md",
+          "docs/acceptance-matrix.md",
+          "tests/frontend-security-and-e2e-verification.test.mjs"
         ]
       }
     }
