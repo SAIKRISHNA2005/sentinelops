@@ -619,6 +619,21 @@ SentinelOps is an autonomous AI-powered reliability engineering and incident rem
     - `docs/mcp.md`: Comprehensive guide for MCP architecture and allowlisted tools.
     - `docs/team/security-hardening-tests-handoff.md`: Handoff documentation for Shylesh Kumar.
   - Monorepo Test Baseline: **462 tests passing across 175 test suites** with zero failures.
+- **Shylesh Kumar (Frontend & Product Lead):**
+  - Branch: `feature/frontend-security-e2e-tests/shylesh`
+  - Automated Frontend End-to-End & Accessibility Verification (`tests/frontend-security-and-e2e-verification.test.mjs`):
+    - 22 tests passing across 8 suites validating the complete frontend user journey and security boundaries:
+      - Suite 1 (Journeys A & B): Incident drilldown, AI reasoning, grounded evidence citations (`EV-001` through `EV-004`), and safe remediation gate with viewer role block and simulated verification execution.
+      - Suite 2 (Journeys C, D & E): Multi-provider AI health and circuit breaker cooldown status, RBAC permission matrix evaluation (Viewer denied mutations, Responder/Admin enabled), and canonical synthetic scenarios with simulated-only invariants.
+      - Suite 3 (Journeys F & G): Redis degraded mode fail-open resilience, HTTP 429 problem details, exponential backoff with jitter in `requestWithRetry()`, and durable queue worker lifecycle states (`queued`, `claimed`, `running`, `completed`, `failed`).
+      - Suite 4 (Journeys H, I & J): Exact-SHA source code mapping (40-char SHA, ±20 line bound, path traversal rejection), GitHub webhook deployment marker correlation on incident timeline, and Profile H public demo sandbox boundaries.
+      - Suite 5: Automated WCAG 2.1 AA accessibility and contrast audit verifying color semantic tokens exceed 5.2:1 contrast against `--surface-base` (`#090d16`), skip to main content landmark link, semantic HTML5 landmarks (`<header role="banner">`, `<nav role="navigation">`, `<main role="main">`, `<footer role="contentinfo">`), modal focus trapping, and high-visibility focus rings.
+      - Suite 6: Client session and local storage isolation via `SessionManager` (`apps/web/lib/session-manager.ts`) enforcing allowlisted keys (`sentinelops_auth_role`, `sentinelops_active_tab`, `sentinelops_telemetry_window`, `sentinelops_demo_profile`, `sentinelops_last_scenario`) and rejecting raw credentials/secrets with Security Violation exceptions.
+      - Suite 7: Public demo abuse prevention UI guardrails (`ActionGateButton`, `RateLimitBanner`, `UpstashQuotaCard`, `ColdStartRadar`).
+      - Suite 8: Working tree zero-secrets scan verifying 0 exposed credentials across all frontend components, contexts, and pages.
+  - Next.js Production Build:
+    - `pnpm --filter @sentinelops/web build` passed cleanly (exit code 0; all 10 console routes statically compiled).
+  - Monorepo Test Baseline: **484 tests passing across 183 test suites** with zero failures.
 
 ---
 
