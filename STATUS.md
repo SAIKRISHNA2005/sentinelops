@@ -333,6 +333,43 @@ SentinelOps is an autonomous AI-powered reliability engineering and incident rem
     - `tests/frontend-investigation-verification.test.mjs` (14 tests passed across 7 test suites).
   - Monorepo Test Baseline: **280 tests passing across 104 test suites** with zero failures.
 
+### Milestone: Durable Background Jobs, Worker Leases, Retries & Job Status API
+- **Status:** **IN PROGRESS (Sai Krishnaa Backend Scope Complete & Verified)**
+- **Sai Krishnaa (Backend & Platform Lead):**
+  - Implementation Branch: `feature/durable-job-queue/sai`
+  - PostgreSQL Durable Job Queue Engine (`services/api/src/jobs/jobs.service.ts`):
+    - Atomic job claiming with transactional `SELECT ... FOR UPDATE SKIP LOCKED` logic (Zero BullMQ per ADR-002).
+    - Priority-based scheduling (priority 1 executes before 5 and 10).
+    - Idempotency key tracking on enqueuing preventing duplicate jobs.
+  - Worker Leases & Stale Lease Recovery (`services/worker/src/worker.service.ts`):
+    - Lease duration tracking with periodic heartbeats during execution.
+    - Automated stale lease detection and reclamation on worker startup and on every poll loop without job loss or duplication.
+  - Exponential Backoff Retries with Randomized Jitter:
+    - Jittered exponential delay `min(60s, 2^attempt * 2s) + jitter` on transient task errors.
+    - Bounded retries up to `maxAttempts` (default 3); transitions to terminal `failed` state with error message upon reaching limit.
+  - Append-Only Event Journal (`database/migrations/007_durable_job_queue_enhancements.sql`):
+    - Created `job_events` table with strictly monotonic sequence numbers (`1, 2, 3...`) per job.
+    - Captures state transitions: `job.enqueued`, `job.claimed`, `job.heartbeat`, `job.progress`, `job.retried`, `job.failed`, `job.lease_recovered`, `job.cancelled`, `job.completed`.
+  - Execution Profile Duality (Profile H vs Profile L):
+    - Profile H (`hosted_fixture`, `WORKER_ENABLED=false`): Synchronously advances bounded fixture jobs; worker daemon truthfully disabled to obey free-tier limits without false async claims.
+    - Profile L (`local_compose`, `WORKER_ENABLED=true`): Asynchronous polling worker container with graceful SIGTERM/SIGINT shutdown.
+  - Typed REST & SSE Streaming Endpoints (`services/api/src/jobs/jobs.controller.ts`, `services/api/src/main.ts`):
+    - `POST /api/v1/jobs`: Enqueue background job (Operator/Admin only, HTTP 403 for Viewer).
+    - `GET /api/v1/jobs`: Filter jobs by `status`, `type`, `incidentId`, and `limit`.
+    - `GET /api/v1/jobs/:id`: Retrieve single job status and metadata.
+    - `POST /api/v1/jobs/:id/cancel`: Graceful cancellation (Operator/Admin only, HTTP 403 for Viewer).
+    - `GET /api/v1/jobs/:id/events`: Chronological event journal.
+    - `GET /api/v1/jobs/:id/stream`: Real-time SSE stream with 15s heartbeats, initial state hydration, and `X-Accel-Buffering: no`.
+  - Updated Contracts (`packages/contracts/src/jobs.ts`):
+    - Exported `JobRecord`, `JobType`, `JobStatus`, `JobEventRecord`, `JobEventType`, `EnqueueJobDto`, `CancelJobDto`, `HeartbeatJobDto`, `CompleteJobDto`, `FailJobDto`, `JobFilterQueryDto`.
+  - Handoff Documentation:
+    - Authored `docs/team/durable-job-queue-handoff.md` with typed contracts, API schemas, and frontend integration instructions for Shylesh Kumar.
+  - Verification Suite:
+    - `tests/durable-job-queue-verification.test.mjs` (18 tests passed across 10 test suites).
+  - Monorepo Test Baseline: **298 tests passing across 114 test suites** with zero failures.
+- **Shylesh Kumar (Frontend & Product Lead):**
+  - Next in queue: Job progress UI, cancellation UX, hosted synchronous fixture path UI.
+
 ---
 
 ## 3. Decisions Made (Binding Architecture)
