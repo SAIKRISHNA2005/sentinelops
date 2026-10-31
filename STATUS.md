@@ -550,7 +550,30 @@ SentinelOps is an autonomous AI-powered reliability engineering and incident rem
     - Added `packages/contracts/src/cache.ts` and `packages/contracts/fixtures/cache-stats.fixture.json`.
   - Verification Suite:
     - `tests/redis-caching-and-rate-limiting-verification.test.mjs` (25 tests passed across 8 suites).
-  - Monorepo Test Baseline: **393 tests passing across 158 test suites** with zero failures.
+- **Shylesh Kumar (Frontend & Product Lead):**
+  - Branch: `feature/rate-limiting-throttling-ui/shylesh`
+  - Client-Side Rate Limit Telemetry & Header Consumption (`apps/web/lib/api-client.ts`):
+    - Automatically extracts `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, and `Retry-After` on every fetch call.
+    - Exposes `onRateLimitChange()` listener interface and tracks reactive `ClientRateLimitState`.
+  - HTTP 429 Problem Details Exception Handling & Automatic Retry:
+    - `ProblemDetailsClientError` classifies HTTP 429 with `isRateLimited: true` and parses `retryAfterSeconds`.
+    - `requestWithRetry()`: Implements exponential backoff and jitter with respect for `Retry-After` headers before re-attempting requests.
+  - Interactive Rate Limiting & Cooldown UI (`apps/web/components/dashboard/RateLimitBanner.tsx`):
+    - Non-blocking banner with animated progress bar and live countdown timer during HTTP 429 cooldowns.
+    - Low-quota warning pill displayed when requests remaining in sliding window drop below 10.
+    - Context provider: `RateLimitProvider` (`apps/web/contexts/RateLimitContext.tsx`) wrapped globally in `AppProviders.tsx`.
+  - Upstash Command Quota & Cache Diagnostics Console (`apps/web/components/dashboard/UpstashQuotaCard.tsx`):
+    - Dynamic progress bar tracking `estimatedCommandsUsed` against the 500,000 monthly free-tier ceiling (`UPSTASH_FREE_TIER_MONTHLY_COMMANDS`).
+    - Driver mode badges (`upstash`, `in-memory`, `local`, `disabled`) with real-time status pill (`NORMAL`, `WARNING`, `EXCEEDED`).
+    - Cache hits, misses, hit ratio %, and writes telemetry grid.
+    - Role-gated "Invalidate Cache Keys" button (enabled for Operator/Admin, disabled for Viewer with explanation).
+  - Client-Side Performance Profiling & Request Deduplication (`apps/web/lib/performance-profiler.ts` & `PerformanceProfilerCard.tsx`):
+    - In-flight request coalescing to eliminate duplicate simultaneous calls and trace latency percentiles (Average Latency, P95 Latency, In-Flight Deduplicated Requests).
+  - Next.js Production Build:
+    - `pnpm --filter @sentinelops/web build` passed cleanly (exit code 0; all 10 routes compiled).
+  - Automated Verification:
+    - `tests/frontend-throttling-and-rate-limiting-verification.test.mjs` (11 tests passed across 6 suites).
+  - Monorepo Test Baseline: **404 tests passing across 164 test suites** with zero failures.
 
 ---
 

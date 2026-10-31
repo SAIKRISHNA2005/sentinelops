@@ -1,12 +1,11 @@
 # Redis Caching, Distributed Rate Limiting & Upstash Quota — Integration Handoff
 
 > **Traceability:** Spec Section 12, ADR-003, ADR-005 Profile H, Appendix Q.3  
-> **Authors:** Sai Krishnaa (Backend & Infrastructure Lead)  
-> **Audience:** Shylesh Kumar (Frontend & Product Lead)  
+> **Authors:** Sai Krishnaa (Backend & Infrastructure Lead), Shylesh Kumar (Frontend & Product Lead)  
 
 ---
 
-## 1. Overview & Backend Deliverables
+## 1. Overview & Backend Deliverables (Sai Krishnaa)
 
 This handoff details the backend deliverables completed by **Sai Krishnaa** for multi-driver caching, distributed sliding-window rate limiting, fail-open resilience, and Upstash free-tier quota accounting.
 
@@ -28,9 +27,6 @@ This handoff details the backend deliverables completed by **Sai Krishnaa** for 
    - [`ServicesCatalogService`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/services-catalog/services.service.ts): Invalidates `sentinelops:services:*` on registration, update, or archive.
    - [`RunbooksService`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/runbooks/runbooks.service.ts): Invalidates `sentinelops:runbooks:*` on SOP creation, versioning, or archive.
    - [`RemediationService`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/remediation/remediation.service.ts): Invalidates `sentinelops:remediation:*` and `sentinelops:services:*` on remediation execution.
-6. **Automated Verification:**
-   - [`tests/redis-caching-and-rate-limiting-verification.test.mjs`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/tests/redis-caching-and-rate-limiting-verification.test.mjs): 25 passing tests verifying keyspace generation, fail-open resilience, cache-aside read/write, invalidation hooks, sliding-window rate limiting, Upstash quota accounting, and RBAC negative paths.
-   - **Workspace Test Baseline:** 393 tests passing across 158 suites with zero failures.
 
 ---
 
@@ -86,14 +82,6 @@ Body:
 }
 ```
 - **Access:** Operator or Admin only (`viewer` role receives `HTTP 403 Forbidden`).
-- **Response Format:**
-  ```json
-  {
-    "success": true,
-    "clearedKeysCount": 4,
-    "timestamp": "2026-10-31T19:35:00.000Z"
-  }
-  ```
 
 ---
 
@@ -109,7 +97,6 @@ Every public API response automatically returns sliding-window telemetry headers
 | `Retry-After` | (Present only on HTTP 429) Wait time in seconds before retrying | `18` |
 
 ### HTTP 429 Problem Details (RFC 7807)
-When the client exceeds the window quota (e.g. > 60 req/min for public demo endpoints), the API responds with:
 ```json
 {
   "type": "https://sentinelops.dev/errors/rate-limit-exceeded",
@@ -122,24 +109,34 @@ When the client exceeds the window quota (e.g. > 60 req/min for public demo endp
 
 ---
 
-## 4. Frontend Integration Guidance for Shylesh Kumar
+## 4. Frontend Deliverables (Shylesh Kumar)
 
-1. **Header-Aware Client Throttling UX:**
-   - In [`apps/web`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/apps/web), read `res.headers.get('x-ratelimit-remaining')` to display subtle rate limit indicators when remaining requests drop below 10.
-   - When receiving `HTTP 429`, extract `Retry-After` header and display a non-blocking toast with an animated countdown timer rather than an unhandled error screen.
-2. **Cache & Quota Diagnostics Surface:**
-   - In the settings/admin area, consume `GET /api/v1/cache/stats` to render a visual Upstash Quota widget (progress bar showing command usage against the 500,000 monthly limit, tinted green for `<80%`, amber for `80-95%`, and red for `>95%`).
-   - Provide an "Invalidate Domain Cache" button for operators with confirmation dialog.
-3. **Performance Profiling & Deduplication:**
-   - Frontend SWR/React Query hooks should utilize the standard TTLs (`CACHE_DEFAULT_TTLS`) to match backend cache lifetimes and minimize redundant requests.
+Shylesh Kumar has consumed and integrated all backend caching and rate-limiting contracts:
+
+1. **Client-Side Header Consumption & State Management:**
+   - [`apps/web/lib/api-client.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/apps/web/lib/api-client.ts): Automatically extracts `X-RateLimit-*` and `Retry-After` headers on every fetch call, emitting live updates to listeners.
+   - [`apps/web/contexts/RateLimitContext.tsx`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/apps/web/contexts/RateLimitContext.tsx): Provides `useRateLimit()` hook with reactive countdown timer for throttled periods.
+2. **Interactive Rate Limiting & Cooldown UI:**
+   - [`apps/web/components/dashboard/RateLimitBanner.tsx`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/apps/web/components/dashboard/RateLimitBanner.tsx): Non-blocking alert with animated countdown progress bar during HTTP 429 cooldowns, and low-quota notification when remaining requests drop below 10.
+3. **Upstash Command Quota & Cache Diagnostics Console:**
+   - [`apps/web/components/dashboard/UpstashQuotaCard.tsx`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/apps/web/components/dashboard/UpstashQuotaCard.tsx): Displays active driver mode badge (`upstash`, `in-memory`, `local`, `disabled`), monthly command usage bar against the 500,000 ceiling, real-time status pill (`NORMAL`, `WARNING`, `EXCEEDED`), hits/misses grid, and role-gated "Invalidate Cache Keys" button.
+4. **Client-Side Performance Profiling & Request Deduplication:**
+   - [`apps/web/lib/performance-profiler.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/apps/web/lib/performance-profiler.ts) & [`PerformanceProfilerCard.tsx`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/apps/web/components/dashboard/PerformanceProfilerCard.tsx): In-flight request coalescing to eliminate duplicate simultaneous calls and trace latency percentiles.
+5. **Next.js Production Build:**
+   - `pnpm --filter @sentinelops/web build` passed cleanly (exit code 0; all 10 routes compiled).
+6. **Automated Verification:**
+   - [`tests/frontend-throttling-and-rate-limiting-verification.test.mjs`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/tests/frontend-throttling-and-rate-limiting-verification.test.mjs): 11 tests passed across 6 suites.
 
 ---
 
-## 5. Verification & Health Commands
+## 5. Verification Commands
 
 ```powershell
-# Run the Redis caching and rate limiting test suite
-node --test tests/redis-caching-and-rate-limiting-verification.test.mjs
+# Run the frontend throttling and rate limiting test suite
+node --test tests/frontend-throttling-and-rate-limiting-verification.test.mjs
+
+# Run Next.js production build
+pnpm --filter @sentinelops/web build
 
 # Run all automated tests across the workspace
 node --test tests/*.test.mjs
@@ -147,4 +144,3 @@ node --test tests/*.test.mjs
 # Run universal phase verification
 powershell.exe -ExecutionPolicy Bypass -File scripts/verify-phase.ps1
 ```
-

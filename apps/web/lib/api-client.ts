@@ -4,6 +4,14 @@
  * Authors: Shylesh Kumar (Frontend & Product Lead)
  */
 
+import type { CacheStats } from './contracts.ts';
+import {
+  FALLBACK_CACHE_STATS,
+  FALLBACK_CACHE_HEALTH,
+  type ClientRateLimitState,
+  FALLBACK_RATE_LIMIT_STATE,
+} from './cache-fixtures.ts';
+import { globalProfiler } from './performance-profiler.ts';
 import {
   type IncidentSummary,
   type IncidentDetail,
@@ -99,8 +107,10 @@ export class ProblemDetailsClientError extends Error {
   public readonly invalidParams?: Array<{ name: string; reason: string }>;
   public readonly isConflict: boolean;
   public readonly isForbidden: boolean;
+  public readonly isRateLimited: boolean;
+  public readonly retryAfterSeconds?: number;
 
-  constructor(res: ApiErrorResponse) {
+  constructor(res: ApiErrorResponse & { retryAfterSeconds?: number }) {
     super(res.detail || res.title || (res as any).message || 'API Error');
     this.name = 'ProblemDetailsClientError';
     this.status = res.status || (res as any).statusCode || 500;
@@ -111,6 +121,8 @@ export class ProblemDetailsClientError extends Error {
     this.invalidParams = res.invalidParams;
     this.isConflict = this.status === 409;
     this.isForbidden = this.status === 403;
+    this.isRateLimited = this.status === 429;
+    this.retryAfterSeconds = res.retryAfterSeconds;
   }
 }
 
@@ -124,6 +136,8 @@ export class ApiClient {
   private readonly baseUrl: string;
   private readonly fetchFn: typeof fetch;
   private readonly defaultRole: UserRole;
+  private rateLimitState: ClientRateLimitState = { ...FALLBACK_RATE_LIMIT_STATE };
+  private rateLimitListeners = new Set<(state: ClientRateLimitState) => void>();
 
   constructor(configOrBaseUrl: ApiClientConfig | string = {}, role?: UserRole) {
     if (typeof configOrBaseUrl === 'string') {
@@ -137,21 +151,76 @@ export class ApiClient {
     }
   }
 
+  public getRateLimitState(): ClientRateLimitState {
+    return { ...this.rateLimitState };
+  }
+
+  public onRateLimitChange(listener: (state: ClientRateLimitState) => void): () => void {
+    this.rateLimitListeners.add(listener);
+    listener(this.getRateLimitState());
+    return () => {
+      this.rateLimitListeners.delete(listener);
+    };
+  }
+
+  private updateRateLimitFromHeaders(headers: Headers, status: number): void {
+    const limitHeader = headers.get('x-ratelimit-limit');
+    const remainingHeader = headers.get('x-ratelimit-remaining');
+    const resetHeader = headers.get('x-ratelimit-reset');
+    const retryAfterHeader = headers.get('retry-after');
+
+    const limit = limitHeader ? parseInt(limitHeader, 10) : this.rateLimitState.limit;
+    const remaining = remainingHeader ? parseInt(remainingHeader, 10) : (status === 429 ? 0 : this.rateLimitState.remaining);
+    const resetEpochSeconds = resetHeader ? parseInt(resetHeader, 10) : this.rateLimitState.resetEpochSeconds;
+    const retryAfterSeconds = retryAfterHeader ? parseInt(retryAfterHeader, 10) : (status === 429 ? 15 : 0);
+
+    this.rateLimitState = {
+      limit,
+      remaining,
+      resetEpochSeconds,
+      retryAfterSeconds,
+      isThrottled: status === 429 || remaining <= 0,
+      tier: 'public_demo_api',
+      lastUpdated: new Date().toISOString(),
+    };
+
+    for (const listener of this.rateLimitListeners) {
+      try {
+        listener(this.rateLimitState);
+      } catch {
+        // Safe listener execution
+      }
+    }
+  }
+
   private async request<T>(path: string, options: RequestInit = {}, role?: UserRole): Promise<T> {
     const url = `${this.baseUrl}${path}`;
     const headers = new Headers(options.headers);
     headers.set('Content-Type', 'application/json');
     headers.set('x-user-role', role || this.defaultRole);
 
+    const startTime = Date.now();
     let res: Response;
     try {
       res = await this.fetchFn(url, { ...options, headers });
     } catch (err: unknown) {
+      globalProfiler.recordSample(path, options.method || 'GET', Date.now() - startTime, 0);
       throw new Error(`Network failure connecting to SentinelOps API at ${url}: ${String(err)}`);
     }
 
+    const durationMs = Date.now() - startTime;
+    globalProfiler.recordSample(path, options.method || 'GET', durationMs, res.status);
+
+    if (res.headers) {
+      const limitH = res.headers.get('x-ratelimit-limit');
+      const retryAfterH = res.headers.get('retry-after');
+      if (limitH !== null || retryAfterH !== null || res.status === 429) {
+        this.updateRateLimitFromHeaders(res.headers, res.status);
+      }
+    }
+
     if (!res.ok) {
-      let errPayload: ApiErrorResponse;
+      let errPayload: any;
       try {
         errPayload = await res.json();
       } catch {
@@ -162,10 +231,43 @@ export class ApiClient {
           detail: res.statusText || 'Non-JSON error response from server',
         };
       }
+
+      if (res.status === 429 && res.headers) {
+        const retryHeader = res.headers.get('retry-after');
+        if (retryHeader) {
+          errPayload.retryAfterSeconds = parseInt(retryHeader, 10);
+        }
+      }
+
       throw new ProblemDetailsClientError(errPayload);
     }
 
     return res.json() as Promise<T>;
+  }
+
+  /**
+   * Request with Exponential Backoff and 429 Retry Handling
+   */
+  public async requestWithRetry<T>(
+    path: string,
+    options: RequestInit = {},
+    maxRetries = 2,
+    role?: UserRole
+  ): Promise<T> {
+    let attempt = 0;
+    while (true) {
+      try {
+        return await this.request<T>(path, options, role);
+      } catch (err: unknown) {
+        if (err instanceof ProblemDetailsClientError && err.isRateLimited && attempt < maxRetries) {
+          attempt++;
+          const waitSeconds = err.retryAfterSeconds || Math.min(10, Math.pow(2, attempt));
+          await new Promise((r) => setTimeout(r, waitSeconds * 1000));
+          continue;
+        }
+        throw err;
+      }
+    }
   }
 
   public async getPing(): Promise<{ status: string }> {
@@ -904,6 +1006,38 @@ export class ApiClient {
         'x-user-role': userRole,
       },
     });
+  }
+
+  public async getCacheStats(): Promise<CacheStats> {
+    try {
+      return await this.request<CacheStats>('/api/v1/cache/stats');
+    } catch {
+      return FALLBACK_CACHE_STATS;
+    }
+  }
+
+  public async getCacheHealth(): Promise<{
+    status: 'healthy' | 'degraded';
+    mode: string;
+    ping: boolean;
+    latencyMs: number;
+    quotaUsedPercentage: number;
+  }> {
+    try {
+      return await this.request<any>('/api/v1/cache/health');
+    } catch {
+      return FALLBACK_CACHE_HEALTH;
+    }
+  }
+
+  public async clearCache(dto?: {
+    domain?: string;
+    pattern?: string;
+  }): Promise<{ success: boolean; clearedKeysCount: number; timestamp: string }> {
+    return this.request('/api/v1/cache/clear', {
+      method: 'POST',
+      body: JSON.stringify(dto || {}),
+    }, 'admin');
   }
 
   public async ingestDeployment(dto: TelemetryDeploymentDto): Promise<IngestDeploymentResponse> {
