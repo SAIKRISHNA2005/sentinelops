@@ -1,0 +1,7 @@
+{
+  "skill": "investigate-bad-deployment",
+  "expectedEvidenceTypes": ["deployments", "logs", "metrics"],
+  "minEvidenceItems": 2,
+  "requiredFields": ["commitSha", "signature", "error_rate"]
+}
+

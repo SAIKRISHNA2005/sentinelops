@@ -53,6 +53,18 @@ importers:
 
   database: {}
 
+  packages/agent-runtime:
+    dependencies:
+      '@sentinelops/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@sentinelops/core':
+        specifier: workspace:*
+        version: link:../core
+      '@sentinelops/telemetry':
+        specifier: workspace:*
+        version: link:../telemetry
+
   packages/config:
     dependencies:
       zod:
@@ -69,6 +81,9 @@ importers:
 
   services/api:
     dependencies:
+      '@sentinelops/agent-runtime':
+        specifier: workspace:*
+        version: link:../../packages/agent-runtime
       '@sentinelops/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts

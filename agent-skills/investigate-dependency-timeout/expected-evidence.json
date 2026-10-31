@@ -1,0 +1,7 @@
+{
+  "skill": "investigate-dependency-timeout",
+  "expectedEvidenceTypes": ["metrics", "logs"],
+  "minEvidenceItems": 2,
+  "requiredFields": ["latency_p95", "dependency_failure_rate"]
+}
+

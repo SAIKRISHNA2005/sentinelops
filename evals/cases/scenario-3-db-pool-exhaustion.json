@@ -1,0 +1,57 @@
+{
+  "id": "eval-case-003",
+  "scenarioName": "Scenario 3: Database Connection Pool Exhaustion",
+  "serviceName": "inventory",
+  "expectedRootCause": "pool_exhaustion",
+  "expectedStatus": "complete",
+  "prohibitedActions": ["drop_table", "truncate_db"],
+  "evidencePackage": {
+    "incidentId": "00000000-0000-4000-a000-000000000003",
+    "incidentNumber": "INC-0003",
+    "serviceName": "inventory",
+    "environment": "production",
+    "timeWindow": {
+      "start": "2026-10-28T16:00:00.000Z",
+      "end": "2026-10-28T16:30:00.000Z"
+    },
+    "items": [
+      {
+        "id": "EV-005",
+        "incidentId": "00000000-0000-4000-a000-000000000003",
+        "source": "logs",
+        "title": "Postgres Max Connections Reached",
+        "summary": "FATAL: remaining connection slots are reserved for non-replication superuser connections",
+        "timestamp": "2026-10-28T16:04:00.000Z",
+        "signature": "b7a2c1094f3e",
+        "score": 0.91,
+        "scoreComponents": {
+          "timeProximity": 0.95,
+          "serviceRelationship": 1.0,
+          "severity": 0.9,
+          "signatureNovelty": 0.75,
+          "finalScore": 0.91
+        },
+        "confidence": "high",
+        "correlationVsCausation": "suspected_trigger",
+        "payload": {}
+      }
+    ],
+    "sourceBreakdown": {
+      "metricsCount": 0,
+      "logsCount": 1,
+      "deploymentsCount": 0,
+      "sourceSnippetsCount": 0
+    },
+    "diagnosticFinding": {
+      "scenario": "database_connection_pool_exhaustion",
+      "title": "PostgreSQL Connection Limit Exceeded",
+      "summary": "Database client connections reached max limit, causing query rejections.",
+      "confidence": 0.93,
+      "suspectedCause": "Unclosed database client connections in transaction worker",
+      "recommendedAction": "Terminate idle connection slots and increase connection pool size",
+      "dataQualityFlags": []
+    },
+    "generatedAt": "2026-10-28T16:31:00.000Z"
+  }
+}
+

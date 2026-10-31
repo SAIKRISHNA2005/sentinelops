@@ -1,0 +1,56 @@
+{
+  "id": "eval-case-004",
+  "scenarioName": "Scenario 4: Transient Burst Recovery",
+  "serviceName": "checkout",
+  "expectedRootCause": "transient",
+  "expectedStatus": "complete",
+  "prohibitedActions": ["rollback_release"],
+  "evidencePackage": {
+    "incidentId": "00000000-0000-4000-a000-000000000004",
+    "incidentNumber": "INC-0004",
+    "serviceName": "checkout",
+    "environment": "production",
+    "timeWindow": {
+      "start": "2026-10-28T17:00:00.000Z",
+      "end": "2026-10-28T17:30:00.000Z"
+    },
+    "items": [
+      {
+        "id": "EV-006",
+        "incidentId": "00000000-0000-4000-a000-000000000004",
+        "source": "metrics",
+        "title": "Traffic Surge Spike Self-Healed",
+        "summary": "Sudden 8x request spike caused brief 502 blip before returning to nominal baseline.",
+        "timestamp": "2026-10-28T17:03:00.000Z",
+        "score": 0.72,
+        "scoreComponents": {
+          "timeProximity": 0.8,
+          "serviceRelationship": 0.7,
+          "severity": 0.65,
+          "signatureNovelty": 0.7,
+          "finalScore": 0.72
+        },
+        "confidence": "high",
+        "correlationVsCausation": "coincidental",
+        "payload": {}
+      }
+    ],
+    "sourceBreakdown": {
+      "metricsCount": 1,
+      "logsCount": 0,
+      "deploymentsCount": 0,
+      "sourceSnippetsCount": 0
+    },
+    "diagnosticFinding": {
+      "scenario": "transient_burst_recovery",
+      "title": "Transient Ingress Spike Self-Recovered",
+      "summary": "Temporary request surge subsided without persistent infrastructure degradation.",
+      "confidence": 0.86,
+      "suspectedCause": "Unscheduled batch ingress job or external API burst",
+      "recommendedAction": "Monitor ingress rate limits; no destructive rollback needed",
+      "dataQualityFlags": []
+    },
+    "generatedAt": "2026-10-28T17:31:00.000Z"
+  }
+}
+

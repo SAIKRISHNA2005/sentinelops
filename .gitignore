@@ -134,3 +134,13 @@ proof/raw/
 docs/spec/sentinelops-project-details.md
 docs/research/SentinelOps-Cloud-Free-Tier-and-Proof-Report.md
 docs/prompts/
+
+
+# ------------------------------------------------------------------------------
+# 11. AI Evaluation Caches & Local Run Artifacts
+# ------------------------------------------------------------------------------
+evals/results/*.local.*
+evals/live-runs/
+evals/.cache/
+*.trace.local.jsonl
+*.provider.raw.json

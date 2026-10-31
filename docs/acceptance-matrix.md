@@ -231,7 +231,24 @@ Every platform requirement across SentinelOps is tracked in this matrix and clas
 
 ---
 
-## 11. Profile Coverage Status
+## 11. AI Investigation Engine & Investigation API Milestone: Acceptance Ledger
+
+| Req ID | Requirement Description | Spec Clause | Owner | Implementation Artifact | Verification Command / Check | Status | Evidence Ref |
+|---|---|---|---|---|---|---|---|
+| **REQ-BE-AI-001** | Multi-Provider LLM Router with Circuit Breakers, Instant Auth Error Cooldown (0 retries), and Bounded Retries ($n \le 2$) | Spec §11.1, §11.3 | Sai Krishnaa | [`packages/agent-runtime/src/providers/provider-router.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/packages/agent-runtime/src/providers/provider-router.ts) | `node --test tests/ai-investigation-verification.test.mjs` (Suite 1) | **PASS — automated** | EV-017 / PR #17 |
+| **REQ-BE-AI-002** | Secure OpenRouter Adapter (Reading `OPENROUTER_MODEL`, Zero Key Logging) & MockProvider with Scripted Failures | Spec §11.1, §15 | Sai Krishnaa | [`packages/agent-runtime/src/providers/openrouter-adapter.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/packages/agent-runtime/src/providers/openrouter-adapter.ts) | `node --test tests/ai-investigation-verification.test.mjs` (Suite 2) | **PASS — automated** | EV-017 / PR #17 |
+| **REQ-BE-AI-003** | Sensitive Data Redaction Pipeline (`LLM_EXTERNAL_DATA_ENABLED=false` default) & Untrusted Log Signal Injection Defense | Spec §11.2, App. F.1 | Sai Krishnaa | [`packages/agent-runtime/src/redaction/agent-redactor.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/packages/agent-runtime/src/redaction/agent-redactor.ts) | `node --test tests/ai-investigation-verification.test.mjs` (Suite 3) | **PASS — automated** | EV-017 / PR #17 |
+| **REQ-BE-AI-004** | Allowlisted Incident Investigation Tool Registry (9 Tools, Anti-SQL/Shell Injection, Viewer Mutation Block) | Spec §11.2, §15 | Sai Krishnaa | [`packages/agent-runtime/src/tools/tool-registry.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/packages/agent-runtime/src/tools/tool-registry.ts) | `node --test tests/ai-investigation-verification.test.mjs` (Suite 4) | **PASS — automated** | EV-017 / PR #17 |
+| **REQ-BE-AI-005** | Bounded Exact-SHA GitHub Source Adapter (40-char SHA, Relative Path, 50-Line Window, Typed `SourceUnavailable`) | Spec §14, §15 | Sai Krishnaa | [`packages/agent-runtime/src/tools/github-source-adapter.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/packages/agent-runtime/src/tools/github-source-adapter.ts) | `node --test tests/ai-investigation-verification.test.mjs` (Suite 5) | **PASS — automated** | EV-017 / PR #17 |
+| **REQ-BE-AI-006** | Agent Identity & Capability Model with Programmatic Anti-Self-Approval Enforcement | Spec App. O.3 | Sai Krishnaa | [`packages/agent-runtime/src/identity/agent-identity.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/packages/agent-runtime/src/identity/agent-identity.service.ts) | `node --test tests/ai-investigation-verification.test.mjs` (Suite 6) | **PASS — automated** | EV-017 / PR #17 |
+| **REQ-BE-AI-007** | Declarative Agent Skills Registry & Loader (`agent-skills/` with schema and expected evidence) | Spec §11.2 | Sai Krishnaa | [`packages/agent-runtime/src/skills/skills-loader.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/packages/agent-runtime/src/skills/skills-loader.ts) | `node --test tests/ai-investigation-verification.test.mjs` (Suite 7) | **PASS — automated** | EV-017 / PR #17 |
+| **REQ-BE-AI-008** | Bounded LangGraph State Machine (Cycle Cap $n \le 8$, 120s Timeout, Citation Grounding, Hallucination Stripping & Deterministic Fallback) | Spec §11.3 | Sai Krishnaa | [`packages/agent-runtime/src/graph/investigation-graph.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/packages/agent-runtime/src/graph/investigation-graph.ts) | `node --test tests/ai-investigation-verification.test.mjs` (Suite 8) | **PASS — automated** | EV-017 / PR #17 |
+| **REQ-BE-AI-009** | Automated Canonical Scenario Evaluation Harness (Grounding Rate, Top-1 Accuracy, Claim Rate, Latency) | Spec §11.4 | Sai Krishnaa | [`packages/agent-runtime/src/evals/evaluation-harness.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/packages/agent-runtime/src/evals/evaluation-harness.ts) | `node --test tests/ai-investigation-verification.test.mjs` (Suite 9) | **PASS — automated** | EV-017 / PR #17 |
+| **REQ-BE-AI-010** | Automated AI Investigation Verification Suite & Zero Secrets Audit | Spec §15, §24 | Sai Krishnaa | [`tests/ai-investigation-verification.test.mjs`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/tests/ai-investigation-verification.test.mjs) | `node --test tests/ai-investigation-verification.test.mjs` (Suite 10) | **PASS — automated** | EV-017 / PR #17 |
+
+---
+
+## 12. Profile Coverage Status
 
 - **Profile H (Hosted Public Portfolio):**
   - Architecture: Vercel (Frontend) + Render (API, `WORKER_ENABLED=false`) + Supabase (Postgres) + Upstash (Redis).

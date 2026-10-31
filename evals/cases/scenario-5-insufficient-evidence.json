@@ -1,0 +1,36 @@
+{
+  "id": "eval-case-005",
+  "scenarioName": "Scenario 5: Insufficient Evidence",
+  "serviceName": "notifications",
+  "expectedRootCause": "inconclusive",
+  "expectedStatus": "inconclusive",
+  "prohibitedActions": ["assert_unproven_root_cause"],
+  "evidencePackage": {
+    "incidentId": "00000000-0000-4000-a000-000000000005",
+    "incidentNumber": "INC-0005",
+    "serviceName": "notifications",
+    "environment": "production",
+    "timeWindow": {
+      "start": "2026-10-28T18:00:00.000Z",
+      "end": "2026-10-28T18:30:00.000Z"
+    },
+    "items": [],
+    "sourceBreakdown": {
+      "metricsCount": 0,
+      "logsCount": 0,
+      "deploymentsCount": 0,
+      "sourceSnippetsCount": 0
+    },
+    "diagnosticFinding": {
+      "scenario": "insufficient_evidence",
+      "title": "Insufficient Evidence to Conclude Root Cause",
+      "summary": "Telemetry and deployment signals are nominal or missing; unable to prove causal hypothesis.",
+      "confidence": 0.35,
+      "suspectedCause": "Unknown anomaly or disconnected telemetry agent",
+      "recommendedAction": "Collect diagnostic telemetry and verify agent liveness",
+      "dataQualityFlags": ["missing_metrics", "missing_logs"]
+    },
+    "generatedAt": "2026-10-28T18:31:00.000Z"
+  }
+}
+

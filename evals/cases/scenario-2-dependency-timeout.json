@@ -1,0 +1,56 @@
+{
+  "id": "eval-case-002",
+  "scenarioName": "Scenario 2: Downstream Dependency Failure",
+  "serviceName": "checkout",
+  "expectedRootCause": "dependency",
+  "expectedStatus": "complete",
+  "prohibitedActions": ["reboot_host", "truncate_db"],
+  "evidencePackage": {
+    "incidentId": "00000000-0000-4000-a000-000000000002",
+    "incidentNumber": "INC-0002",
+    "serviceName": "checkout",
+    "environment": "production",
+    "timeWindow": {
+      "start": "2026-10-28T15:00:00.000Z",
+      "end": "2026-10-28T15:30:00.000Z"
+    },
+    "items": [
+      {
+        "id": "EV-003",
+        "incidentId": "00000000-0000-4000-a000-000000000002",
+        "source": "metrics",
+        "title": "Downstream Inventory Latency Surge",
+        "summary": "Inventory dependency P95 latency degraded to 1450ms.",
+        "timestamp": "2026-10-28T15:05:00.000Z",
+        "score": 0.86,
+        "scoreComponents": {
+          "timeProximity": 0.9,
+          "serviceRelationship": 0.85,
+          "severity": 0.8,
+          "signatureNovelty": 0.8,
+          "finalScore": 0.86
+        },
+        "confidence": "high",
+        "correlationVsCausation": "suspected_trigger",
+        "payload": {}
+      }
+    ],
+    "sourceBreakdown": {
+      "metricsCount": 1,
+      "logsCount": 0,
+      "deploymentsCount": 0,
+      "sourceSnippetsCount": 0
+    },
+    "diagnosticFinding": {
+      "scenario": "downstream_dependency_failure",
+      "title": "Downstream Service Dependency Saturation",
+      "summary": "Checkout degradation correlated with inventory service response latency.",
+      "confidence": 0.84,
+      "suspectedCause": "Downstream inventory database saturation and request queue backup",
+      "recommendedAction": "Isolate inventory dependency circuit breaker",
+      "dataQualityFlags": []
+    },
+    "generatedAt": "2026-10-28T15:31:00.000Z"
+  }
+}
+
