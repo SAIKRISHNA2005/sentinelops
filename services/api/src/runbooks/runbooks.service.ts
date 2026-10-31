@@ -2,6 +2,7 @@ import {
   createNotFoundError,
   createForbiddenError,
 } from '../common/filters/problem-details-exception.filter.ts';
+import { CacheService } from '../cache/cache.service.ts';
 import type {
   Runbook,
   RunbookVersion,
@@ -17,10 +18,16 @@ export class RunbooksService {
   private runbooks: Map<string, Runbook> = new Map();
   private versions: Map<string, RunbookVersion[]> = new Map();
   private historicalIncidents: SimilarIncidentRecord[] = [];
+  private readonly cacheService?: CacheService;
 
-  constructor() {
+  constructor(cacheService?: CacheService) {
+    this.cacheService = cacheService;
     this.seedCanonicalRunbooks();
     this.seedHistoricalIncidents();
+  }
+
+  public getCacheService(): CacheService | undefined {
+    return this.cacheService;
   }
 
   private seedCanonicalRunbooks(): void {
@@ -376,6 +383,7 @@ export class RunbooksService {
 
     this.runbooks.set(id, runbook);
     this.versions.set(id, [version]);
+    if (this.cacheService) { this.cacheService.invalidateDomain('runbooks').catch(() => {}); }
 
     return runbook;
   }
@@ -416,6 +424,7 @@ export class RunbooksService {
     if (dto.category) rb.category = dto.category;
     if (dto.errorSignature) rb.errorSignature = dto.errorSignature;
     rb.updatedAt = new Date().toISOString();
+    if (this.cacheService) { this.cacheService.invalidateDomain('runbooks').catch(() => {}); }
 
     return rb;
   }
@@ -433,6 +442,7 @@ export class RunbooksService {
     rb.status = 'archived';
     rb.archivedAt = new Date().toISOString();
     rb.updatedAt = new Date().toISOString();
+    if (this.cacheService) { this.cacheService.invalidateDomain('runbooks').catch(() => {}); }
 
     return rb;
   }

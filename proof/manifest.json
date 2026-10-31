@@ -2,7 +2,7 @@
   "$schema": "./schema/manifest.schema.json",
   "project": "sentinelops",
   "version": "0.1.0-alpha.0",
-  "lastUpdated": "2026-10-31T08:59:36.661Z",
+  "lastUpdated": "2026-10-31T14:09:25.706Z",
   "milestones": {
     "foundation": {
       "name": "Repository Setup, Governance & Architecture Specification",
@@ -653,6 +653,45 @@
           "docs/team/reports-export-handoff.md",
           "docs/acceptance-matrix.md",
           "tests/frontend-dashboard-reports-verification.test.mjs"
+        ]
+      }
+    },
+    "milestone-redis-caching-and-rate-limiting": {
+      "sai": {
+        "author": "Sai Krishnaa",
+        "role": "Backend & Infrastructure Lead",
+        "workstream": "redis-caching-rate-limiting",
+        "branch": "feature/redis-caching-rate-limiting/sai",
+        "status": "COMPLETE",
+        "verifiedCommands": [
+          "node --test tests/redis-caching-and-rate-limiting-verification.test.mjs",
+          "node --test tests/*.test.mjs",
+          "powershell.exe -ExecutionPolicy Bypass -File scripts/verify-phase.ps1"
+        ],
+        "testResult": "PASS — automated",
+        "prProposed": {
+          "sourceBranch": "feature/redis-caching-rate-limiting/sai",
+          "targetBranch": "main",
+          "title": "feat(cache): redis caching, sliding-window rate limiting & upstash quota protection [Sai Krishnaa]"
+        },
+        "evidenceFiles": [
+          "packages/contracts/src/cache.ts",
+          "packages/contracts/fixtures/cache-stats.fixture.json",
+          "services/api/src/cache/cache-driver.interface.ts",
+          "services/api/src/cache/in-memory-cache.driver.ts",
+          "services/api/src/cache/upstash-redis.driver.ts",
+          "services/api/src/cache/cache.service.ts",
+          "services/api/src/cache/rate-limiter.service.ts",
+          "services/api/src/cache/cache.controller.ts",
+          "services/api/src/cache/cache.module.ts",
+          "services/api/src/app.module.ts",
+          "services/api/src/main.ts",
+          "services/api/src/services-catalog/services.service.ts",
+          "services/api/src/runbooks/runbooks.service.ts",
+          "services/api/src/remediation/remediation.service.ts",
+          "docs/team/redis-caching-rate-limiting-handoff.md",
+          "docs/acceptance-matrix.md",
+          "tests/redis-caching-and-rate-limiting-verification.test.mjs"
         ]
       }
     }

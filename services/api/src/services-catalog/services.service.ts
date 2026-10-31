@@ -20,14 +20,21 @@ import {
   createBadRequestError,
 } from '../common/filters/problem-details-exception.filter.ts';
 import { AuditService } from '../audit/audit.service.ts';
+import { CacheService } from '../cache/cache.service.ts';
 
 export class ServicesCatalogService {
   private services: Map<string, ServiceDetail> = new Map();
   private readonly auditService: AuditService;
+  private readonly cacheService?: CacheService;
 
-  constructor(auditService: AuditService = new AuditService()) {
+  constructor(auditService: AuditService = new AuditService(), cacheService?: CacheService) {
     this.auditService = auditService;
+    this.cacheService = cacheService;
     this.seedDefaultServices();
+  }
+
+  public getCacheService(): CacheService | undefined {
+    return this.cacheService;
   }
 
   private seedDefaultServices(): void {
@@ -82,6 +89,17 @@ export class ServicesCatalogService {
   }
 
   public async getServices(includeArchived = false, tierFilter?: ServiceTier): Promise<ServiceSummary[]> {
+    if (this.cacheService) {
+      const cacheKey = this.cacheService.buildKey('services', 'catalog', 'production', {
+        includeArchived,
+        tierFilter,
+      });
+      return this.cacheService.wrap(cacheKey, 60, async () => this.fetchServicesInternal(includeArchived, tierFilter));
+    }
+    return this.fetchServicesInternal(includeArchived, tierFilter);
+  }
+
+  private fetchServicesInternal(includeArchived = false, tierFilter?: ServiceTier): ServiceSummary[] {
     const result: ServiceSummary[] = [];
 
     for (const service of this.services.values()) {
@@ -206,6 +224,7 @@ export class ServicesCatalogService {
       },
     });
 
+    if (this.cacheService) { await this.cacheService.invalidateDomain('services'); }
     return { ...newService };
   }
 
@@ -253,6 +272,7 @@ export class ServicesCatalogService {
       },
     });
 
+    if (this.cacheService) { await this.cacheService.invalidateDomain('services'); }
     return { ...updated };
   }
 
@@ -289,6 +309,7 @@ export class ServicesCatalogService {
       },
     });
 
+    if (this.cacheService) { await this.cacheService.invalidateDomain('services'); }
     return { ...archived };
   }
 }

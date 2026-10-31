@@ -319,7 +319,23 @@ Every platform requirement across SentinelOps is tracked in this matrix and clas
 
 ---
 
-## 14. Profile Coverage Status
+## 14. Redis Caching, Distributed Rate Limiting & Upstash Quota Milestone: Acceptance Ledger
+
+| Req ID | Requirement Description | Spec Clause | Owner | Implementation Artifact | Verification Command / Check | Status | Evidence Ref |
+|---|---|---|---|---|---|---|---|
+| **REQ-BE-REDIS-001** | Multi-Driver Non-Authoritative Cache Orchestration (`in-memory`, `local`, `upstash`, `disabled`) with Bounded TTLs (15s to 180s) | Spec Section 12, ADR-003 | Sai Krishnaa | [`services/api/src/cache/cache.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/cache/cache.service.ts) | `node --test tests/redis-caching-and-rate-limiting-verification.test.mjs` (Suite 1) | **PASS — automated** | EV-025 / PR #26 |
+| **REQ-BE-REDIS-002** | Deterministic Namespaced Keyspace Generator (`sentinelops:<domain>:v1:<service>:<env>:<params>`) | Spec Section 12, Appendix Q.3 | Sai Krishnaa | [`services/api/src/cache/cache.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/cache/cache.service.ts) | `node --test tests/redis-caching-and-rate-limiting-verification.test.mjs` (Suite 1) | **PASS — automated** | EV-025 / PR #26 |
+| **REQ-BE-REDIS-003** | Fail-Open Resilience Guarantee (ADR-003) — Zero HTTP 500s or DB Corruption on Redis Outage/Timeout (>500ms) | ADR-003, Spec Section 12 | Sai Krishnaa | [`services/api/src/cache/cache.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/cache/cache.service.ts) | `node --test tests/redis-caching-and-rate-limiting-verification.test.mjs` (Suite 2) | **PASS — automated** | EV-025 / PR #26 |
+| **REQ-BE-REDIS-004** | Cache-Aside Read/Write Pattern (`wrap()`) with Identical Data Guarantee on Cache Hit vs Miss | Spec Section 12 | Sai Krishnaa | [`services/api/src/cache/cache.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/cache/cache.service.ts) | `node --test tests/redis-caching-and-rate-limiting-verification.test.mjs` (Suite 3) | **PASS — automated** | EV-025 / PR #26 |
+| **REQ-BE-REDIS-005** | Distributed Sliding-Window Rate Limiter Service with Public Demo (60 req/min) and Webhook (120 req/min) Tiers | Spec Section 12, ADR-003 | Sai Krishnaa | [`services/api/src/cache/rate-limiter.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/cache/rate-limiter.service.ts) | `node --test tests/redis-caching-and-rate-limiting-verification.test.mjs` (Suite 5) | **PASS — automated** | EV-025 / PR #26 |
+| **REQ-BE-REDIS-006** | Upstash Command Accounting & Quota Protection Tracking Against 500,000 Monthly Ceiling | Spec Section 12, ADR-005 | Sai Krishnaa | [`services/api/src/cache/cache.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/cache/cache.service.ts) | `node --test tests/redis-caching-and-rate-limiting-verification.test.mjs` (Suite 6) | **PASS — automated** | EV-025 / PR #26 |
+| **REQ-BE-REDIS-007** | Cache Invalidation Triggers Across Services, Runbooks, and Remediation Modules | Spec Section 12 | Sai Krishnaa | [`services/api/src/services-catalog/services.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/services-catalog/services.service.ts) | `node --test tests/redis-caching-and-rate-limiting-verification.test.mjs` (Suite 4) | **PASS — automated** | EV-025 / PR #26 |
+| **REQ-BE-REDIS-008** | Cache Diagnostics & Role-Governed Clearing Endpoints with RBAC Negative Path (`POST /api/v1/cache/clear` 403 on Viewer) | Spec §8, §24.2 | Sai Krishnaa | [`services/api/src/cache/cache.controller.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/cache/cache.controller.ts) | `node --test tests/redis-caching-and-rate-limiting-verification.test.mjs` (Suite 7) | **PASS — automated** | EV-025 / PR #26 |
+| **REQ-BE-REDIS-009** | Automated Redis Caching, Rate Limiting & Zero Secrets Verification Suite | Spec §15, §24 | Sai Krishnaa | [`tests/redis-caching-and-rate-limiting-verification.test.mjs`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/tests/redis-caching-and-rate-limiting-verification.test.mjs) | `node --test tests/redis-caching-and-rate-limiting-verification.test.mjs` (Suite 8) | **PASS — automated** | EV-025 / PR #26 |
+
+---
+
+## 15. Profile Coverage Status
 
 - **Profile H (Hosted Public Portfolio):**
   - Architecture: Vercel (Frontend) + Render (API, `WORKER_ENABLED=false`) + Supabase (Postgres) + Upstash (Redis).

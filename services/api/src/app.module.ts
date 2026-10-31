@@ -18,6 +18,7 @@ import { SettingsModule } from './settings/settings.module.ts';
 import { RemediationModule } from './remediation/remediation.module.ts';
 import { RunbooksModule } from './runbooks/runbooks.module.ts';
 import { ReportsModule } from './reports/reports.module.ts';
+import { CacheModule } from './cache/cache.module.ts';
 
 export class AppModule {
   public static readonly modules = [
@@ -35,5 +36,6 @@ export class AppModule {
     RemediationModule,
     RunbooksModule,
     ReportsModule,
+    CacheModule,
   ];
 }
