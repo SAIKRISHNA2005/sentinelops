@@ -467,6 +467,32 @@ SentinelOps is an autonomous AI-powered reliability engineering and incident rem
     - `tests/frontend-remediation-runbooks-verification.test.mjs` (15 tests passed across 8 suites).
   - Monorepo Test Baseline: **343 tests passing across 138 test suites** with zero failures.
 
+### Milestone: Post-Incident Reports Generation, Export Endpoints & Evidence Download
+- **Sai Krishnaa (Backend & Infrastructure Lead):**
+  - Database Schema & Migration (`database/migrations/009_incident_reports_and_evidence_export.sql`):
+    - Table `reports` with `incident_id`, immutable `version`, `status` (`draft | final | archived`), `generated_json`, and `narrative_markdown`.
+    - Indexes on `incident_id`, `status`, `created_at`, and `(incident_id, version)`. RLS enabled.
+  - Shared Contracts & Canonical Fixtures (`packages/contracts/src/reports.ts`, `packages/contracts/src/fixtures/report-canonical.fixture.json`):
+    - Canonical `IncidentReportData` matching Spec Appendix K with 14 required sections.
+    - `ReportRecord`, `UpdateReportNarrativeDto`, `PaginationMeta`, `PaginatedResponse<T>`, and `EvidenceDownloadPackage`.
+  - Domain Services & Controllers (`services/api/src/reports/`):
+    - `ReportBuilderService`: Deterministic factual synthesis, GFM Markdown renderer, and narrative immutability guard.
+    - `ReportsService`: Report lifecycle management, in-memory/DB repository, optimistic concurrency control (HTTP 409), and path sanitization.
+    - `ReportsController`: REST endpoints for JSON/Markdown exports, report generation, report listing, narrative editing, and evidence download.
+  - Dual-Format Export Endpoints (`GET /api/v1/incidents/:id/report?format=json|md`):
+    - Returns structured JSON adhering to Appendix K or clean GitHub-flavored Markdown with synthetic disclosure banner.
+  - Narrative-Only Immutability Guardrail (`PUT /api/v1/reports/:id`):
+    - Modifies commentary only (executive summary, impact, resolution, follow-ups, limitations). Authoritative facts (timeline, evidence, verification) are immutable.
+  - Secure Evidence Download (`GET /api/v1/evidence/:id/download?format=json|raw`):
+    - Role-gated (Responder/Admin only; Viewer returns HTTP 403 Forbidden) with strict directory traversal prevention (`..`, `/`, `\`, null bytes).
+  - Standard Pagination Engine:
+    - Supports offset/limit pagination with `PaginationMeta` (`page`, `limit`, `total`, `totalPages`, `hasNext`, `hasPrev`) across `/api/v1/reports` and `/api/v1/audit-logs`.
+  - Durable Job Worker Integration:
+    - Registered `report_generation` background job type on PostgreSQL durable queue.
+  - Verification Suite:
+    - `tests/reports-and-evidence-export-verification.test.mjs` (14 tests passed across 7 suites).
+  - Monorepo Test Baseline: **357 tests passing across 145 test suites** with zero failures.
+
 ---
 
 ## 3. Decisions Made (Binding Architecture)

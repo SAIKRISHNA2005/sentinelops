@@ -151,3 +151,12 @@ evals/.cache/
 exports/
 runbook-export/
 *.local.md
+
+
+# ------------------------------------------------------------------------------
+# 13. Incident Reports & Evidence Export Artifacts
+# ------------------------------------------------------------------------------
+reports-out/
+docs/screenshots/_raw/
+*.local.html
+.next/cache/

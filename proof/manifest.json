@@ -583,6 +583,48 @@
           "tests/frontend-remediation-runbooks-verification.test.mjs"
         ]
       }
+    },
+    "milestone-reports-and-evidence-export": {
+      "sai": {
+        "author": "Sai Krishnaa",
+        "role": "Backend & Infrastructure Lead",
+        "workstream": "incident-reports-export",
+        "branch": "feature/incident-reports-export/sai",
+        "status": "COMPLETE",
+        "verifiedCommands": [
+          "node --test tests/reports-and-evidence-export-verification.test.mjs",
+          "node --test tests/*.test.mjs",
+          "pnpm build"
+        ],
+        "testResult": "PASS — automated",
+        "prProposed": {
+          "sourceBranch": "feature/incident-reports-export/sai",
+          "targetBranch": "main",
+          "title": "feat(reports): post-incident reports generation, export endpoints, pagination & secure evidence download [Sai Krishnaa]"
+        },
+        "evidenceFiles": [
+          "database/migrations/009_incident_reports_and_evidence_export.sql",
+          "packages/contracts/src/reports.ts",
+          "packages/contracts/src/fixtures/report-canonical.fixture.json",
+          "services/api/src/reports/report-builder.service.ts",
+          "services/api/src/reports/reports.service.ts",
+          "services/api/src/reports/reports.controller.ts",
+          "services/api/src/reports/reports.module.ts",
+          "services/api/src/app.module.ts",
+          "services/api/src/main.ts",
+          "docs/reports.md",
+          "docs/team/reports-export-handoff.md",
+          "docs/acceptance-matrix.md",
+          "tests/reports-and-evidence-export-verification.test.mjs"
+        ]
+      },
+      "shylesh": {
+        "author": "Shylesh Kumar",
+        "role": "Frontend & Product Lead",
+        "workstream": "dashboard-reports-ui",
+        "branch": "feature/dashboard-reports-ui/shylesh",
+        "status": "PENDING"
+      }
     }
   }
 }
