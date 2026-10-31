@@ -159,6 +159,9 @@ jobs:
 
       - name: Apply All SQL Migrations in Order
         run: |
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y postgresql-client
+          fi
           for file in database/migrations/*.sql; do
             echo "Applying migration: $file"
             PGPASSWORD=sentinel_password psql -h localhost -U sentinel -d sentinelops_migrations_test -f "$file"
