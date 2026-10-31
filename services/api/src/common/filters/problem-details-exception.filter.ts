@@ -104,3 +104,13 @@ export function createValidationError(invalidParams: Array<{ name: string; reaso
     invalidParams,
   });
 }
+
+export function createUnprocessableEntityError(detail: string, instance?: string): ProblemDetailsError {
+  return new ProblemDetailsError({
+    status: 422,
+    type: "https://sentinelops.dev/errors/unprocessable-entity",
+    title: "Unprocessable Entity",
+    detail,
+    instance,
+  });
+}

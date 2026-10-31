@@ -506,6 +506,55 @@
           "tests/frontend-durable-jobs-verification.test.mjs"
         ]
       }
+    },
+    "milestone-remediation-runbooks": {
+      "sai": {
+        "author": "Sai Krishnaa",
+        "role": "Backend & Platform Lead",
+        "workstream": "runbook-remediation",
+        "branch": "feature/runbook-remediation/sai",
+        "status": "COMPLETE",
+        "verifiedCommands": [
+          "node --test tests/remediation-and-runbooks-verification.test.mjs",
+          "node --test tests/*.test.mjs",
+          "pnpm build"
+        ],
+        "testResult": "PASS — automated",
+        "prProposed": {
+          "sourceBranch": "feature/runbook-remediation/sai",
+          "targetBranch": "main",
+          "title": "feat(remediation): runbooks schema, version-bound approvals, simulated executors & verification [Sai Krishnaa]"
+        },
+        "evidenceFiles": [
+          "packages/contracts/src/runbooks.ts",
+          "packages/contracts/src/remediation.ts",
+          "packages/contracts/src/fixtures/runbook-checkout-pool.fixture.json",
+          "packages/contracts/src/fixtures/remediation-proposal.fixture.json",
+          "database/migrations/008_remediation_and_runbooks_enhancements.sql",
+          "database/seeds/002_runbooks_and_similar_incidents.sql",
+          "services/api/src/runbooks/runbooks.service.ts",
+          "services/api/src/runbooks/runbooks.controller.ts",
+          "services/api/src/remediation/action-catalog.ts",
+          "services/api/src/remediation/simulated-executor.service.ts",
+          "services/api/src/remediation/demo-executor.service.ts",
+          "services/api/src/remediation/verification.service.ts",
+          "services/api/src/remediation/remediation.service.ts",
+          "services/api/src/remediation/remediation.controller.ts",
+          "docs/remediation.md",
+          "docs/runbooks-guide.md",
+          "docs/team/runbook-remediation-handoff.md",
+          "tests/remediation-and-runbooks-verification.test.mjs"
+        ]
+      },
+      "shylesh": {
+        "author": "Shylesh Kumar",
+        "role": "Frontend & Product Lead",
+        "workstream": "runbook-remediation-ui",
+        "branch": "feature/runbook-remediation-ui/shylesh",
+        "status": "PENDING"
+      }
+        ]
+      }
     }
   }
 }

@@ -144,3 +144,10 @@ evals/live-runs/
 evals/.cache/
 *.trace.local.jsonl
 *.provider.raw.json
+
+# ------------------------------------------------------------------------------
+# 12. Runbook & Remediation Export Artifacts
+# ------------------------------------------------------------------------------
+exports/
+runbook-export/
+*.local.md

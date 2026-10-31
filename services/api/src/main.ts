@@ -18,6 +18,13 @@ import { GitHubWebhookController } from './webhooks/github-webhook.controller.ts
 import { EvidenceModule } from './evidence/evidence.module.ts';
 import { InvestigationsModule } from './investigations/investigations.module.ts';
 import { SettingsModule } from './settings/settings.module.ts';
+import { RunbooksService } from './runbooks/runbooks.service.ts';
+import { RunbooksController, SimilarIncidentsController } from './runbooks/runbooks.controller.ts';
+import { RemediationService } from './remediation/remediation.service.ts';
+import { SimulatedExecutor } from './remediation/simulated-executor.service.ts';
+import { DemoExecutor } from './remediation/demo-executor.service.ts';
+import { VerificationService } from './remediation/verification.service.ts';
+import { RemediationController } from './remediation/remediation.controller.ts';
 import { authControllerInstance } from './auth/auth.controller.ts';
 import { authGuardInstance, type RequestWithUser } from './auth/auth.guard.ts';
 import { IdempotencyInterceptor } from './common/interceptors/idempotency.interceptor.ts';
@@ -42,6 +49,15 @@ export function createApiServer() {
   const evidenceController = EvidenceModule.createController();
   const investigationsController = InvestigationsModule.createController();
   const settingsController = SettingsModule.createController();
+  const runbooksService = new RunbooksService();
+  const runbooksController = new RunbooksController(runbooksService);
+  const similarIncidentsController = new SimilarIncidentsController(runbooksService);
+
+  const simulatedExecutor = new SimulatedExecutor();
+  const demoExecutor = new DemoExecutor();
+  const verificationService = new VerificationService();
+  const remediationService = new RemediationService(simulatedExecutor, demoExecutor, verificationService);
+  const remediationController = new RemediationController(remediationService);
 
   const server = http.createServer(async (req, res) => {
     // Enable CORS for Next.js frontend & webhooks
@@ -470,6 +486,126 @@ export function createApiServer() {
         return sendJson(200, job);
       }
 
+      // 9. Runbooks & Similar Incidents Endpoints
+      if (pathname === '/api/v1/runbooks/search' && method === 'GET') {
+        const q = url.searchParams.get('q') || '';
+        const category = url.searchParams.get('category') || undefined;
+        const serviceId = url.searchParams.get('serviceId') || undefined;
+        const includeArchived = url.searchParams.get('includeArchived') || undefined;
+        const result = runbooksController.searchRunbooks(q, category as any, serviceId, includeArchived);
+        return sendJson(200, result);
+      }
+
+      if (pathname.startsWith('/api/v1/incidents/') && pathname.endsWith('/similar') && method === 'GET') {
+        const incidentId = pathname.replace('/api/v1/incidents/', '').replace('/similar', '');
+        const errorSignature = url.searchParams.get('errorSignature') || undefined;
+        const serviceName = url.searchParams.get('serviceName') || undefined;
+        const limit = url.searchParams.get('limit') || undefined;
+        const result = similarIncidentsController.findSimilarIncidents(incidentId, errorSignature, serviceName, limit);
+        return sendJson(200, result);
+      }
+
+      if (pathname.startsWith('/api/v1/runbooks/') && pathname.includes('/versions/') && method === 'GET') {
+        const parts = pathname.replace('/api/v1/runbooks/', '').split('/versions/');
+        const runbookId = parts[0];
+        const versionNum = parseInt(parts[1], 10);
+        const version = runbooksController.getRunbookVersion(runbookId, versionNum);
+        return sendJson(200, version);
+      }
+
+      if (pathname.startsWith('/api/v1/runbooks/') && method === 'GET') {
+        const runbookId = pathname.replace('/api/v1/runbooks/', '');
+        const runbook = runbooksController.getRunbook(runbookId);
+        return sendJson(200, runbook);
+      }
+
+      if (pathname.startsWith('/api/v1/runbooks/') && method === 'PUT') {
+        const runbookId = pathname.replace('/api/v1/runbooks/', '');
+        const body = await parseJsonBody();
+        const updated = runbooksController.updateRunbook(runbookId, body as any, req as any);
+        return sendJson(200, updated);
+      }
+
+      if (pathname.startsWith('/api/v1/runbooks/') && method === 'DELETE') {
+        const runbookId = pathname.replace('/api/v1/runbooks/', '');
+        const archived = runbooksController.archiveRunbook(runbookId, req as any);
+        return sendJson(200, archived);
+      }
+
+      if (pathname === '/api/v1/runbooks' && method === 'GET') {
+        const category = url.searchParams.get('category') || undefined;
+        const serviceId = url.searchParams.get('serviceId') || undefined;
+        const includeArchived = url.searchParams.get('includeArchived') || undefined;
+        const result = runbooksController.listRunbooks(category as any, serviceId, includeArchived);
+        return sendJson(200, result);
+      }
+
+      if (pathname === '/api/v1/runbooks' && method === 'POST') {
+        const body = await parseJsonBody();
+        const created = runbooksController.createRunbook(body as any, req as any);
+        return sendJson(201, created);
+      }
+
+      // 10. Remediation Proposals & Execution Endpoints
+      if (pathname.startsWith('/api/v1/remediation/executions/') && pathname.endsWith('/verification') && method === 'GET') {
+        const executionId = pathname.replace('/api/v1/remediation/executions/', '').replace('/verification', '');
+        const verification = remediationController.getVerification(executionId);
+        return sendJson(200, verification);
+      }
+
+      if (pathname.startsWith('/api/v1/remediation/proposals/') && pathname.endsWith('/approve') && method === 'POST') {
+        const proposalId = pathname.replace('/api/v1/remediation/proposals/', '').replace('/approve', '');
+        const body = await parseJsonBody();
+        const approved = remediationController.approveProposal(proposalId, body as any, idempotencyKey, req as any);
+        return sendJson(200, approved);
+      }
+
+      if (pathname.startsWith('/api/v1/remediation/proposals/') && pathname.endsWith('/reject') && method === 'POST') {
+        const proposalId = pathname.replace('/api/v1/remediation/proposals/', '').replace('/reject', '');
+        const body = await parseJsonBody();
+        const rejected = remediationController.rejectProposal(proposalId, body as any, req as any);
+        return sendJson(200, rejected);
+      }
+
+      if (pathname.startsWith('/api/v1/remediation/proposals/') && pathname.endsWith('/cancel') && method === 'POST') {
+        const proposalId = pathname.replace('/api/v1/remediation/proposals/', '').replace('/cancel', '');
+        const body = await parseJsonBody();
+        const cancelled = remediationController.cancelProposal(proposalId, body as any, req as any);
+        return sendJson(200, cancelled);
+      }
+
+      if (pathname.startsWith('/api/v1/remediation/proposals/') && pathname.endsWith('/execute') && method === 'POST') {
+        const proposalId = pathname.replace('/api/v1/remediation/proposals/', '').replace('/execute', '');
+        const body = await parseJsonBody();
+        const executed = await remediationController.executeProposal(proposalId, body as any, idempotencyKey, req as any);
+        return sendJson(200, executed);
+      }
+
+      if (pathname.startsWith('/api/v1/remediation/proposals/') && method === 'PUT') {
+        const proposalId = pathname.replace('/api/v1/remediation/proposals/', '');
+        const body = await parseJsonBody();
+        const updated = remediationController.updateProposal(proposalId, body as any, req as any);
+        return sendJson(200, updated);
+      }
+
+      if (pathname.startsWith('/api/v1/remediation/proposals/') && method === 'GET') {
+        const proposalId = pathname.replace('/api/v1/remediation/proposals/', '');
+        const proposal = remediationController.getProposal(proposalId);
+        return sendJson(200, proposal);
+      }
+
+      if (pathname === '/api/v1/remediation/proposals' && method === 'GET') {
+        const incidentId = url.searchParams.get('incidentId') || undefined;
+        const proposals = remediationController.listProposals(incidentId);
+        return sendJson(200, proposals);
+      }
+
+      if (pathname === '/api/v1/remediation/proposals' && method === 'POST') {
+        const body = await parseJsonBody();
+        const created = remediationController.createProposal(body as any, req as any);
+        return sendJson(201, created);
+      }
+
       // 8. Audit Logs (/api/v1/audit-logs)
       if (pathname === '/api/v1/audit-logs' && method === 'GET') {
         const logs = await auditService.getAuditLogs();
@@ -511,6 +647,12 @@ export function createApiServer() {
 }
 
 export async function bootstrap(options: AppServerOptions = {}) {
+  // Enforce server-side remediation mode lock (ADR-006)
+  const remediationMode = (process.env.REMEDIATION_EXECUTION_MODE || 'simulate').toLowerCase();
+  if (remediationMode !== 'simulate' && remediationMode !== 'demo') {
+    throw new Error(`Invalid REMEDIATION_EXECUTION_MODE: '${remediationMode}'. Only 'simulate' or 'demo' are permitted by architectural contract ADR-006.`);
+  }
+
   const port = options.port || (process.env.PORT ? parseInt(process.env.PORT, 10) : 3001);
   const server = createApiServer();
 

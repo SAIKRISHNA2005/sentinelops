@@ -12,7 +12,8 @@
   "dependencies": {
     "@sentinelops/agent-runtime": "workspace:*",
     "@sentinelops/contracts": "workspace:*",
-    "@sentinelops/database": "workspace:*"
+    "@sentinelops/database": "workspace:*",
+    "zod": "^3.25.76"
   },
   "author": "Sai Krishnaa <sai@sentinelops.dev>",
   "license": "MIT"
