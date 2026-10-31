@@ -342,7 +342,25 @@ Every platform requirement across SentinelOps is tracked in this matrix and clas
 
 ---
 
-## 15. Profile Coverage Status
+## 15. Security Hardening, Failure Lab & Backend Testing Milestone: Acceptance Ledger
+
+| Req ID | Requirement Description | Spec Clause | Owner | Implementation Artifact | Verification Command / Check | Status | Evidence Ref |
+|---|---|---|---|---|---|---|---|
+| **REQ-BE-SEC-001** | RBAC Permissions Matrix & Role-Gated Mutations (Viewer 403 on transitions, proposals, executions, and cache clearing) | Spec §8, §24.2, App. A | Sai Krishnaa | [`services/api/src/common/guards/roles.guard.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/common/guards/roles.guard.ts) | `node --test tests/backend-security-and-hardening-verification.test.mjs` (Suite 1) | **PASS — automated** | EV-027 / PR #28 |
+| **REQ-BE-SEC-002** | Webhook HMAC SHA-256 Signature Verification, Timing-Safe Comparison & Replay Idempotency | Spec §8.2, §15 | Sai Krishnaa | [`services/api/src/telemetry/github-webhook.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/telemetry/github-webhook.service.ts) | `node --test tests/backend-security-and-hardening-verification.test.mjs` (Suite 2) | **PASS — automated** | EV-027 / PR #28 |
+| **REQ-BE-SEC-003** | PostgreSQL Row-Level Security (RLS), Default-Deny Policies & Profile Isolation (`id = auth.uid()`) | Spec §7, §28 | Sai Krishnaa | [`database/migrations/003_rls_policies.sql`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/database/migrations/003_rls_policies.sql) | `node --test tests/backend-security-and-hardening-verification.test.mjs` (Suite 3) | **PASS — automated** | EV-027 / PR #28 |
+| **REQ-BE-SEC-004** | Durable Background Job Queue Invariants (Zero BullMQ, `FOR UPDATE SKIP LOCKED`, Lease Recovery, Idempotent Processing) | Spec §7, §13, ADR-002 | Sai Krishnaa | [`services/api/src/jobs/jobs.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/jobs/jobs.service.ts) | `node --test tests/backend-security-and-hardening-verification.test.mjs` (Suite 4) | **PASS — automated** | EV-027 / PR #28 |
+| **REQ-BE-SEC-005** | Prompt Injection Neutrality & Untrusted Boundary Tag Encapsulation (`[USER_SUBMITTED_INPUT]`) | Spec §11.2, App. F.1 | Sai Krishnaa | [`services/api/src/ai/redactor.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/ai/redactor.service.ts) | `node --test tests/backend-security-and-hardening-verification.test.mjs` (Suite 5) | **PASS — automated** | EV-027 / PR #28 |
+| **REQ-BE-SEC-006** | Sliding-Window Rate Limiting (60 req/min Viewer, 120 req/min Webhook) & HTTP 429 Throttle Headers | Spec Section 12, ADR-003 | Sai Krishnaa | [`services/api/src/cache/rate-limiter.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/cache/rate-limiter.service.ts) | `node --test tests/backend-security-and-hardening-verification.test.mjs` (Suite 6) | **PASS — automated** | EV-027 / PR #28 |
+| **REQ-BE-SEC-007** | Bounded Exact-SHA GitHub Source Adapter (Path Traversal Rejection, 40-Char SHA Validation, ±20 Lines Window) | Spec §11.4 | Sai Krishnaa | [`services/api/src/ai/github-source.adapter.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/ai/github-source.adapter.ts) | `node --test tests/backend-security-and-hardening-verification.test.mjs` (Suite 7) | **PASS — automated** | EV-027 / PR #28 |
+| **REQ-BE-SEC-008** | Sensitive Credential Redactor Engine (JWT, AWS Keys, GitHub Tokens, Database URLs, Luhn-Valid Credit Cards) | Spec §11.2, App. F.1 | Sai Krishnaa | [`services/api/src/ai/redactor.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/ai/redactor.service.ts) | `node --test tests/backend-security-and-hardening-verification.test.mjs` (Suite 8) | **PASS — automated** | EV-027 / PR #28 |
+| **REQ-BE-SEC-009** | Model Context Protocol (MCP) Read-Only Security Boundary & Stdio Transport (ADR-007, Dormant by Default) | Spec App. O.2, ADR-007 | Sai Krishnaa | [`services/mcp/src/mcp-server.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/mcp/src/mcp-server.ts) | `node --test tests/mcp-boundary-verification.test.mjs` (Suite 1) | **PASS — automated** | EV-027 / PR #28 |
+| **REQ-BE-SEC-010** | Appendix P.5 Failure Lab 29-Scenario Resilience Suite (DB/Cache outages, LLM errors, lease expiry, duplicate jobs) | Spec App. P.5 | Sai Krishnaa | [`docs/failure-lab.md`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/docs/failure-lab.md) | `node --test tests/failure-lab-verification.test.mjs` & `node scripts/check-failure-lab.mjs` | **PASS — automated** | EV-027 / PR #28 |
+| **REQ-BE-SEC-011** | Automated Backend Security Hardening Suite & Zero Secrets Working Tree Scan | Spec §15, §24 | Sai Krishnaa | [`tests/backend-security-and-hardening-verification.test.mjs`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/tests/backend-security-and-hardening-verification.test.mjs) | `node --test tests/backend-security-and-hardening-verification.test.mjs` (Suite 9) | **PASS — automated** | EV-027 / PR #28 |
+
+---
+
+## 16. Profile Coverage Status
 
 - **Profile H (Hosted Public Portfolio):**
   - Architecture: Vercel (Frontend) + Render (API, `WORKER_ENABLED=false`) + Supabase (Postgres) + Upstash (Redis).

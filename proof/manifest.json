@@ -2,7 +2,7 @@
   "$schema": "./schema/manifest.schema.json",
   "project": "sentinelops",
   "version": "0.1.0-alpha.0",
-  "lastUpdated": "2026-10-31T14:33:29.446Z",
+  "lastUpdated": "2026-10-31T15:44:21.513Z",
   "milestones": {
     "foundation": {
       "name": "Repository Setup, Governance & Architecture Specification",
@@ -725,6 +725,44 @@
           "docs/team/redis-caching-rate-limiting-handoff.md",
           "docs/acceptance-matrix.md",
           "tests/frontend-throttling-and-rate-limiting-verification.test.mjs"
+        ]
+      }
+    },
+    "milestone-security-hardening-and-failure-lab": {
+      "sai": {
+        "author": "Sai Krishnaa",
+        "role": "Backend & Platform Lead",
+        "workstream": "security-hardening-tests",
+        "branch": "feature/security-hardening-tests/sai",
+        "status": "COMPLETE",
+        "verifiedCommands": [
+          "node --test tests/backend-security-and-hardening-verification.test.mjs",
+          "node --test tests/failure-lab-verification.test.mjs",
+          "node --test tests/mcp-boundary-verification.test.mjs",
+          "node scripts/check-failure-lab.mjs",
+          "powershell.exe -ExecutionPolicy Bypass -File scripts/verify-phase.ps1"
+        ],
+        "testResult": "PASS — automated",
+        "prProposed": {
+          "sourceBranch": "feature/security-hardening-tests/sai",
+          "targetBranch": "main",
+          "title": "feat(security): backend security tests, failure lab & mcp boundaries [Sai Krishnaa]"
+        },
+        "evidenceFiles": [
+          "packages/contracts/src/mcp.ts",
+          "services/mcp/package.json",
+          "services/mcp/src/mcp-server.ts",
+          "docs/adr/ADR-007-read-only-model-context-protocol-boundary.md",
+          "docs/threat-model.md",
+          "docs/failure-lab.md",
+          "docs/mcp.md",
+          "docs/security.md",
+          "docs/testing.md",
+          "docs/team/security-hardening-tests-handoff.md",
+          "scripts/check-failure-lab.mjs",
+          "tests/mcp-boundary-verification.test.mjs",
+          "tests/failure-lab-verification.test.mjs",
+          "tests/backend-security-and-hardening-verification.test.mjs"
         ]
       }
     }

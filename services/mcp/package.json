@@ -1,0 +1,17 @@
+{
+  "name": "@sentinelops/mcp",
+  "version": "0.1.0",
+  "description": "Optional Read-Only Model Context Protocol (MCP) Adapter for SentinelOps",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/mcp-server.ts"
+  },
+  "dependencies": {
+    "@sentinelops/contracts": "workspace:*",
+    "@sentinelops/agent-runtime": "workspace:*",
+    "@sentinelops/config": "workspace:*",
+    "zod": "^3.23.8"
+  }
+}
+
