@@ -14,6 +14,7 @@ export * from './permissions.ts';
 export * from './investigation.ts';
 export * from './runbooks.ts';
 export * from './remediation.ts';
+export * from './reports.ts';
 export {
   type EvidenceSourceMode,
   type SourceUnavailableReason,

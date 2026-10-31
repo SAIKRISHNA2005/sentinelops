@@ -298,6 +298,20 @@ Every platform requirement across SentinelOps is tracked in this matrix and clas
 
 ---
 
+## 13. Incident Reports, Export Endpoints & Evidence Download Milestone: Acceptance Ledger
+
+| Req ID | Requirement Description | Spec Clause | Owner | Implementation Artifact | Verification Command / Check | Status | Evidence Ref |
+|---|---|---|---|---|---|---|---|
+| **REQ-BE-REP-001** | Post-Incident Report Generation & Canonical Appendix K Compliance (`IncidentReportData`) | Spec Feature 10, App. K | Sai Krishnaa | [`services/api/src/reports/report-builder.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/reports/report-builder.service.ts) | `node --test tests/reports-and-evidence-export-verification.test.mjs` (Suite 1) | **PASS — automated** | EV-023 / PR #24 |
+| **REQ-BE-REP-002** | Dual-Format Export Endpoints (`GET /api/v1/incidents/:id/report?format=json\|md`) with Synthetic Disclosure Banner | Spec Feature 10, App. K | Sai Krishnaa | [`services/api/src/reports/reports.controller.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/reports/reports.controller.ts) | `node --test tests/reports-and-evidence-export-verification.test.mjs` (Suite 1) | **PASS — automated** | EV-023 / PR #24 |
+| **REQ-BE-REP-003** | Authoritative Fact Immutability & Narrative-Only Editing Guardrail with Optimistic Locking (HTTP 409) | Spec Feature 10, App. Q.3 | Sai Krishnaa | [`services/api/src/reports/report-builder.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/reports/report-builder.service.ts) | `node --test tests/reports-and-evidence-export-verification.test.mjs` (Suite 2) | **PASS — automated** | EV-023 / PR #24 |
+| **REQ-BE-REP-004** | Secure Evidence Download Endpoint with Path Traversal Sanitization and Role Gating (HTTP 403) | Spec §8, §24.2 | Sai Krishnaa | [`services/api/src/reports/reports.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/reports/reports.service.ts) | `node --test tests/reports-and-evidence-export-verification.test.mjs` (Suite 3) | **PASS — automated** | EV-023 / PR #24 |
+| **REQ-BE-REP-005** | Standard Pagination Engine (`page`, `limit`, `total`, `totalPages`, `hasNext`, `hasPrev`) across Reports and Audit Logs | Spec Feature 11, §8 | Sai Krishnaa | [`services/api/src/reports/reports.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/reports/reports.service.ts) | `node --test tests/reports-and-evidence-export-verification.test.mjs` (Suite 4) | **PASS — automated** | EV-023 / PR #24 |
+| **REQ-BE-REP-006** | Durable Job Worker Integration for Background Report Generation (`report_generation`) | Spec §13, ADR-002 | Sai Krishnaa | [`services/api/src/jobs/jobs.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/jobs/jobs.service.ts) | `node --test tests/reports-and-evidence-export-verification.test.mjs` (Suite 6) | **PASS — automated** | EV-023 / PR #24 |
+| **REQ-BE-REP-007** | Automated Reports & Evidence Export Verification Suite & Zero Secrets Audit | Spec §15, §24 | Sai Krishnaa | [`tests/reports-and-evidence-export-verification.test.mjs`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/tests/reports-and-evidence-export-verification.test.mjs) | `node --test tests/reports-and-evidence-export-verification.test.mjs` (Suite 7) | **PASS — automated** | EV-023 / PR #24 |
+
+---
+
 ## 14. Profile Coverage Status
 
 - **Profile H (Hosted Public Portfolio):**

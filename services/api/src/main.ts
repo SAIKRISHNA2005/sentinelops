@@ -25,6 +25,8 @@ import { SimulatedExecutor } from './remediation/simulated-executor.service.ts';
 import { DemoExecutor } from './remediation/demo-executor.service.ts';
 import { VerificationService } from './remediation/verification.service.ts';
 import { RemediationController } from './remediation/remediation.controller.ts';
+import { ReportsService } from './reports/reports.service.ts';
+import { ReportsController } from './reports/reports.controller.ts';
 import { authControllerInstance } from './auth/auth.controller.ts';
 import { authGuardInstance, type RequestWithUser } from './auth/auth.guard.ts';
 import { IdempotencyInterceptor } from './common/interceptors/idempotency.interceptor.ts';
@@ -58,6 +60,8 @@ export function createApiServer() {
   const verificationService = new VerificationService();
   const remediationService = new RemediationService(simulatedExecutor, demoExecutor, verificationService);
   const remediationController = new RemediationController(remediationService);
+  const reportsService = new ReportsService();
+  const reportsController = new ReportsController(reportsService);
 
   const server = http.createServer(async (req, res) => {
     // Enable CORS for Next.js frontend & webhooks
@@ -307,6 +311,37 @@ export function createApiServer() {
         }
 
         return sendJson(200, preview);
+      }
+
+      // Incident Report Export (/api/v1/incidents/:id/report)
+      if (pathname.startsWith('/api/v1/incidents/') && pathname.endsWith('/report') && method === 'GET') {
+        const id = pathname.replace('/api/v1/incidents/', '').replace('/report', '');
+        const format = (url.searchParams.get('format') || 'json');
+        const exportRes = reportsController.getIncidentReport(id, format);
+        res.writeHead(200, {
+          'Content-Type': exportRes.contentType,
+          'Content-Disposition': `attachment; filename="${exportRes.filename}"`,
+        });
+        return res.end(typeof exportRes.data === 'string' ? exportRes.data : JSON.stringify(exportRes.data, null, 2));
+      }
+
+      // Generate Incident Report (/api/v1/incidents/:id/reports/generate)
+      if (pathname.startsWith('/api/v1/incidents/') && pathname.endsWith('/reports/generate') && method === 'POST') {
+        const id = pathname.replace('/api/v1/incidents/', '').replace('/reports/generate', '');
+        const body = await parseJsonBody();
+        const role = (req.headers['x-user-role'] || 'viewer');
+        const actorId = (req.headers['x-user-id'] || 'system');
+        const report = reportsController.generateIncidentReport(id, body, role, actorId);
+        return sendJson(201, report);
+      }
+
+      // List Incident Reports (/api/v1/incidents/:id/reports)
+      if (pathname.startsWith('/api/v1/incidents/') && pathname.endsWith('/reports') && method === 'GET') {
+        const id = pathname.replace('/api/v1/incidents/', '').replace('/reports', '');
+        const page = parseInt(url.searchParams.get('page') || '1', 10);
+        const limit = parseInt(url.searchParams.get('limit') || '20', 10);
+        const reports = reportsController.listIncidentReports(id, page, limit);
+        return sendJson(200, reports);
       }
 
       // Single Incident Retrieval (/api/v1/incidents/:id)
