@@ -361,7 +361,7 @@
     },
     "aiInvestigation": {
       "name": "AI Investigation Engine, Bounded Graph, Provider Router & Investigation API",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETE",
       "sai": {
         "author": "Sai Krishnaa",
         "role": "Backend & Platform Lead",
@@ -404,6 +404,38 @@
           "docs/evaluation-results.md",
           "docs/team/ai-investigation-handoff.md",
           "tests/ai-investigation-verification.test.mjs"
+        ]
+      },
+      "shylesh": {
+        "author": "Shylesh Kumar",
+        "role": "Frontend & Product Lead",
+        "workstream": "investigation-ui",
+        "branch": "feature/investigation-ui/shylesh",
+        "status": "COMPLETE",
+        "verifiedCommands": [
+          "pnpm --filter @sentinelops/web build",
+          "node --test tests/frontend-investigation-verification.test.mjs",
+          "powershell -ExecutionPolicy Bypass -File scripts/verify-phase.ps1"
+        ],
+        "testResult": "PASS — automated",
+        "prProposed": {
+          "sourceBranch": "feature/investigation-ui/shylesh",
+          "targetBranch": "main",
+          "title": "feat(web): ai investigation launcher, progress views & hypothesis explanation cards [Shylesh Kumar]"
+        },
+        "evidenceFiles": [
+          "apps/web/components/investigation/HypothesisCard.tsx",
+          "apps/web/components/investigation/InvestigationProgressStepper.tsx",
+          "apps/web/components/investigation/InvestigationLauncher.tsx",
+          "apps/web/components/investigation/InvestigationResultsView.tsx",
+          "apps/web/components/investigation/ProviderStatusBanner.tsx",
+          "apps/web/components/investigation/index.ts",
+          "apps/web/lib/investigation-fixtures.ts",
+          "apps/web/lib/api-client.ts",
+          "apps/web/app/incidents/[id]/page.tsx",
+          "docs/team/ai-investigation-handoff.md",
+          "docs/acceptance-matrix.md",
+          "tests/frontend-investigation-verification.test.mjs"
         ]
       }
     }
