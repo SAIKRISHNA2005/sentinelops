@@ -6,29 +6,33 @@
 
 export type CacheMode = 'local' | 'upstash' | 'in-memory' | 'disabled';
 
-export type RateLimitTier = 'public_api' | 'webhook_ingestion' | 'admin';
+export type RateLimitTier = 'public_api' | 'webhook_ingestion' | 'admin' | 'public_demo_api' | 'operator_action';
 
-export type QuotaStatus = 'nominal' | 'warning' | 'critical';
+export type QuotaStatus = 'nominal' | 'warning' | 'critical' | 'normal' | 'exceeded';
 
 /**
  * Diagnostic metrics and Upstash quota accounting
  */
 export interface CacheStats {
   mode: CacheMode;
-  driver: string;
-  isAvailable: boolean;
+  driver?: string;
+  isAvailable?: boolean;
   hits: number;
   misses: number;
   writes: number;
   deletes: number;
   errors: number;
-  hitRatio: number;
-  totalCommands: number;
-  upstashMonthlyBudget: number;
-  upstashUsagePercentage: number;
+  hitRatio?: number;
+  totalCommands?: number;
+  estimatedCommandsUsed?: number;
+  monthlyQuota?: number;
+  quotaUsedPercentage?: number;
+  upstashMonthlyBudget?: number;
+  upstashUsagePercentage?: number;
   quotaStatus: QuotaStatus;
-  lastError?: string;
-  uptimeSeconds: number;
+  lastError?: string | null;
+  lastErrorTimestamp?: string | null;
+  uptimeSeconds?: number;
 }
 
 /**

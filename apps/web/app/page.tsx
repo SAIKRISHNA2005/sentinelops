@@ -2,7 +2,7 @@
 
 /**
  * SentinelOps Command Center & Operational Overview Dashboard
- * Traceability: Spec §6 Feature 10, §14.3, Appendix K, Appendix N.1
+ * Traceability: Spec §6 Feature 10, §14.3, Appendix K, Appendix N.1, Section 12
  * Author: Shylesh Kumar (Frontend & Product Lead)
  */
 
@@ -15,6 +15,9 @@ import {
   SeverityBreakdownCard,
   DegradedServicesBoard,
   RecentActivityFeed,
+  RateLimitBanner,
+  UpstashQuotaCard,
+  PerformanceProfilerCard,
 } from '../components/dashboard';
 import { ScenarioTriggerModal } from '../components/scenarios/ScenarioTriggerModal';
 import { useAuth } from '../contexts/AuthContext';
@@ -63,6 +66,9 @@ export default function HomePage() {
         <span className="font-mono text-[11px] text-amber-400/80">SIMULATE-ONLY REMEDIATION</span>
       </section>
 
+      {/* Real-Time Rate Limiting & Cooldown Banner */}
+      <RateLimitBanner />
+
       {/* Hero / Overview Banner with Trigger Demo Incident Launcher */}
       <section className="relative overflow-hidden rounded-xl border border-slate-800 bg-slate-900/60 p-8">
         <div className="max-w-3xl space-y-4">
@@ -99,39 +105,27 @@ export default function HomePage() {
               <span className="h-2 w-2 rounded-full bg-rose-400 animate-ping" />
               Trigger Demo Incident Simulation
             </button>
-
-            <Link
-              href="/reports"
-              className="inline-flex items-center justify-center rounded-lg border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-slate-700"
-            >
-              Post-Incident Reports
-            </Link>
           </div>
         </div>
       </section>
 
-      {/* Core Operational Metrics Row & Opened vs Resolved Visualizer */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Key Operational Metrics">
+      {/* Quick Metrics Bar */}
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Quick Metrics">
         <div className="rounded-lg border border-slate-800 bg-slate-900/40 p-5">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Active Incidents</span>
-          <p className="mt-2 text-3xl font-bold tracking-tight text-rose-400">2</p>
-          <span className="mt-1 block text-xs text-slate-500">1 investigating, 1 identified</span>
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Execution Profile</span>
+          <div className="mt-2 flex items-baseline gap-2">
+            <p className="text-3xl font-bold tracking-tight text-emerald-400">Profile H</p>
+            <span className="text-xs text-slate-500">Portfolio</span>
+          </div>
+          <span className="mt-1 block text-xs text-slate-500">Vercel + Render + Supabase + Upstash</span>
         </div>
 
         <div className="rounded-lg border border-slate-800 bg-slate-900/40 p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Opened vs Resolved</span>
-            <span className="text-[10px] font-mono text-emerald-400">24h Trend</span>
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-3xl font-bold tracking-tight text-slate-100">4</span>
-            <span className="text-xs text-slate-400">opened /</span>
-            <span className="text-2xl font-bold tracking-tight text-emerald-400">3</span>
-            <span className="text-xs text-slate-400">resolved</span>
-          </div>
-          <div className="w-full bg-slate-800 h-1.5 rounded-full mt-2.5 overflow-hidden flex">
-            <div className="bg-emerald-400 h-full" style={{ width: '75%' }} title="75% resolved" />
-            <div className="bg-rose-500 h-full" style={{ width: '25%' }} title="25% active" />
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Active Incidents</span>
+          <p className="mt-2 text-3xl font-bold tracking-tight text-slate-100">1</p>
+          <div className="mt-1 flex items-center gap-1.5 text-xs text-amber-400">
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+            1 critical awaiting review
           </div>
         </div>
 
@@ -157,6 +151,12 @@ export default function HomePage() {
       {/* Telemetry Trend Card */}
       <section aria-label="Telemetry Trends">
         <TelemetryTrendCard serviceName="checkout-api" initialWindow="1h" />
+      </section>
+
+      {/* Caching, Upstash Free Quota & Client Performance Profiler Section */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6" aria-label="Cache and Performance Diagnostics">
+        <UpstashQuotaCard />
+        <PerformanceProfilerCard />
       </section>
 
       {/* Recent Activity Feed & Correlation Stream */}

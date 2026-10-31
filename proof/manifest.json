@@ -2,7 +2,7 @@
   "$schema": "./schema/manifest.schema.json",
   "project": "sentinelops",
   "version": "0.1.0-alpha.0",
-  "lastUpdated": "2026-10-31T14:09:25.706Z",
+  "lastUpdated": "2026-10-31T14:33:29.446Z",
   "milestones": {
     "foundation": {
       "name": "Repository Setup, Governance & Architecture Specification",
@@ -692,6 +692,39 @@
           "docs/team/redis-caching-rate-limiting-handoff.md",
           "docs/acceptance-matrix.md",
           "tests/redis-caching-and-rate-limiting-verification.test.mjs"
+        ]
+      },
+      "shylesh": {
+        "author": "Shylesh Kumar",
+        "role": "Frontend & Product Lead",
+        "workstream": "rate-limiting-throttling-ui",
+        "branch": "feature/rate-limiting-throttling-ui/shylesh",
+        "status": "COMPLETE",
+        "verifiedCommands": [
+          "node --test tests/frontend-throttling-and-rate-limiting-verification.test.mjs",
+          "pnpm --filter @sentinelops/web build",
+          "powershell.exe -ExecutionPolicy Bypass -File scripts/verify-phase.ps1"
+        ],
+        "testResult": "PASS — automated",
+        "prProposed": {
+          "sourceBranch": "feature/rate-limiting-throttling-ui/shylesh",
+          "targetBranch": "main",
+          "title": "feat(web): ui request throttling ux, retry/backoff handling & performance profiling [Shylesh Kumar]"
+        },
+        "evidenceFiles": [
+          "apps/web/lib/cache-fixtures.ts",
+          "apps/web/lib/performance-profiler.ts",
+          "apps/web/lib/api-client.ts",
+          "apps/web/contexts/RateLimitContext.tsx",
+          "apps/web/components/dashboard/RateLimitBanner.tsx",
+          "apps/web/components/dashboard/UpstashQuotaCard.tsx",
+          "apps/web/components/dashboard/PerformanceProfilerCard.tsx",
+          "apps/web/components/dashboard/index.ts",
+          "apps/web/components/providers/AppProviders.tsx",
+          "apps/web/app/page.tsx",
+          "docs/team/redis-caching-rate-limiting-handoff.md",
+          "docs/acceptance-matrix.md",
+          "tests/frontend-throttling-and-rate-limiting-verification.test.mjs"
         ]
       }
     }

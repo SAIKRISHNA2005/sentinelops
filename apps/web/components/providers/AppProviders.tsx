@@ -7,8 +7,12 @@
 
 import React from 'react';
 import { AuthProvider } from '../../contexts/AuthContext';
+import { RateLimitProvider } from '../../contexts/RateLimitContext';
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
-  return <AuthProvider>{children}</AuthProvider>;
+  return (
+    <AuthProvider>
+      <RateLimitProvider>{children}</RateLimitProvider>
+    </AuthProvider>
+  );
 }
-
