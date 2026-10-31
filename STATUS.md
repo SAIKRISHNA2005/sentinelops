@@ -334,7 +334,7 @@ SentinelOps is an autonomous AI-powered reliability engineering and incident rem
   - Monorepo Test Baseline: **280 tests passing across 104 test suites** with zero failures.
 
 ### Milestone: Durable Background Jobs, Worker Leases, Retries & Job Status API
-- **Status:** **IN PROGRESS (Sai Krishnaa Backend Scope Complete & Verified)**
+- **Status:** **COMPLETED & VERIFIED (Full Milestone)**
 - **Sai Krishnaa (Backend & Platform Lead):**
   - Implementation Branch: `feature/durable-job-queue/sai`
   - PostgreSQL Durable Job Queue Engine (`services/api/src/jobs/jobs.service.ts`):
@@ -368,7 +368,32 @@ SentinelOps is an autonomous AI-powered reliability engineering and incident rem
     - `tests/durable-job-queue-verification.test.mjs` (18 tests passed across 10 test suites).
   - Monorepo Test Baseline: **298 tests passing across 114 test suites** with zero failures.
 - **Shylesh Kumar (Frontend & Product Lead):**
-  - Next in queue: Job progress UI, cancellation UX, hosted synchronous fixture path UI.
+  - Implementation Branch: `feature/durable-job-ui/shylesh`
+  - Dynamic Job Progress Stepper (`apps/web/components/jobs/JobProgressStepper.tsx`):
+    - 4-stage execution track: Enqueued -> Claimed -> Processing -> Finished.
+    - Dynamic attempt counters (`attempts/maxAttempts`), priority badge, worker lock identifier, and accessible ARIA live region (`role="region"`, `aria-live="polite"`).
+  - Truthful Job Status Badges (`apps/web/components/jobs/JobStatusBadge.tsx`):
+    - Distinct visual styles for all 6 job states: `queued`, `claimed`, `running`, `completed`, `failed`, `cancelled`.
+    - Profile H transparency: `Hosted Fixture` badge indicating synchronous execution without misleading background worker claims.
+  - Append-Only Event Journal (`apps/web/components/jobs/JobEventsTimeline.tsx`):
+    - Chronological event timeline with monotonic sequence numbers (`#1, #2...`), formatted UTC timestamps, and expandable payload inspection.
+    - Live connection state indicators: `Connected (SSE)` (emerald pulse) or `Polling (3s Fallback)` (amber).
+  - Role-Gated Job Cancellation Dialog (`apps/web/components/jobs/JobCancelModal.tsx`):
+    - Accessible modal with focus trapping, Escape key listener, and required cancellation reason text input.
+    - Public viewer security boundary: `viewer` role sees disabled confirmation with warning banner explaining read-only demo status.
+  - Centralized Queue Dashboard & Console (`apps/web/app/jobs/page.tsx`, `JobConsole.tsx`):
+    - Top KPI metric counters (Total, Queued, Active, Completed, Failed/Cancelled).
+    - Status and type dropdown filter controls with instant client-side query updating.
+    - Split-view layout: responsive job list on the left, live monitoring console on the right.
+    - Seamless top navigation integration via `Navbar.tsx` (`Queue` link).
+  - Offline Fixtures & ApiClient Extensions (`apps/web/lib/job-fixtures.ts`, `apps/web/lib/api-client.ts`):
+    - Added strongly typed helper methods: `getJobs()`, `getJob()`, `getJobEvents()`, `cancelJob()`, `enqueueJob()`.
+    - Pre-seeded fallback jobs covering all status states for resilient offline demonstration.
+  - Next.js Production Build:
+    - `pnpm --filter @sentinelops/web build` passed cleanly (exit code 0; 8 static and dynamic routes compiled).
+  - Verification Suite:
+    - `tests/frontend-durable-jobs-verification.test.mjs` (10 tests passed across 8 test suites).
+  - Monorepo Test Baseline: **308 tests passing across 122 test suites** with zero failures.
 
 ---
 

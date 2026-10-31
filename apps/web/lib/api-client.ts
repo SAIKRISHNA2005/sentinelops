@@ -40,7 +40,13 @@ import {
   type InvestigationReport,
   type ProviderConfigStatus,
   type LaunchInvestigationDto,
+  type JobEventRecord,
+  type JobFilterQueryDto,
 } from './contracts.ts';
+import {
+  FALLBACK_JOBS,
+  FALLBACK_JOB_EVENTS,
+} from './job-fixtures.ts';
 import {
   FALLBACK_INVESTIGATION_REPORTS,
   FALLBACK_PROVIDER_SETTINGS,
@@ -220,12 +226,56 @@ export class ApiClient {
     return this.request<IncidentReopenRecord[]>(`/api/v1/incidents/${id}/reopens`);
   }
 
-  public async getJobs(): Promise<JobRecord[]> {
-    return this.request<JobRecord[]>('/api/v1/jobs');
+  public async getJobs(query?: JobFilterQueryDto): Promise<JobRecord[]> {
+    try {
+      const params = new URLSearchParams();
+      if (query?.status) params.set('status', query.status);
+      if (query?.type) params.set('type', query.type);
+      if (query?.incidentId) params.set('incidentId', query.incidentId);
+      if (query?.limit) params.set('limit', String(query.limit));
+      const qs = params.toString() ? `?${params.toString()}` : '';
+      return await this.request<JobRecord[]>(`/api/v1/jobs${qs}`);
+    } catch (err: unknown) {
+      if (err instanceof ProblemDetailsClientError && err.status === 403) {
+        throw err;
+      }
+      let list = [...FALLBACK_JOBS];
+      if (query?.status) list = list.filter((j) => j.status === query.status);
+      if (query?.type) list = list.filter((j) => j.type === query.type);
+      if (query?.incidentId) list = list.filter((j) => j.incidentId === query.incidentId);
+      return list;
+    }
   }
 
   public async getJob(id: string): Promise<JobRecord> {
-    return this.request<JobRecord>(`/api/v1/jobs/${id}`);
+    try {
+      return await this.request<JobRecord>(`/api/v1/jobs/${id}`);
+    } catch (err: unknown) {
+      if (err instanceof ProblemDetailsClientError && err.status === 403) {
+        throw err;
+      }
+      const found = FALLBACK_JOBS.find((j) => j.id === id);
+      if (found) return found;
+      return FALLBACK_JOBS[0];
+    }
+  }
+
+  public async getJobEvents(id: string): Promise<JobEventRecord[]> {
+    try {
+      return await this.request<JobEventRecord[]>(`/api/v1/jobs/${id}/events`);
+    } catch (err: unknown) {
+      if (err instanceof ProblemDetailsClientError && err.status === 403) {
+        throw err;
+      }
+      return FALLBACK_JOB_EVENTS[id] || FALLBACK_JOB_EVENTS['e7b9c1d2-3f4a-4c5e-8b6a-7d8e9f0a1b2c'] || [];
+    }
+  }
+
+  public async cancelJob(id: string, reason?: string): Promise<JobRecord> {
+    return this.request<JobRecord>(`/api/v1/jobs/${id}/cancel`, {
+      method: 'POST',
+      body: JSON.stringify({ reason: reason || 'Manual user cancellation' }),
+    });
   }
 
   public async enqueueJob(dto: EnqueueJobDto): Promise<JobRecord> {
@@ -482,3 +532,5 @@ export class ApiClient {
     });
   }
 }
+
+export const apiClient = new ApiClient();

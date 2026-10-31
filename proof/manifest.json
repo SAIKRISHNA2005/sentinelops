@@ -2,7 +2,7 @@
   "$schema": "./schema/manifest.schema.json",
   "project": "sentinelops",
   "version": "0.1.0-alpha.0",
-  "lastUpdated": "2026-10-31T08:31:37.015Z",
+  "lastUpdated": "2026-10-31T08:59:36.661Z",
   "milestones": {
     "foundation": {
       "name": "Repository Setup, Governance & Architecture Specification",
@@ -441,7 +441,7 @@
     },
     "durableJobQueue": {
       "name": "Durable Background Jobs, Worker Leases, Retries & Job Status API",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETE",
       "sai": {
         "author": "Sai Krishnaa",
         "role": "Backend & Platform Lead",
@@ -469,6 +469,41 @@
           "tests/durable-job-queue-verification.test.mjs",
           "docs/jobs-and-streaming.md",
           "docs/runbook.md"
+        ],
+        "prNumber": 20,
+        "prStatus": "MERGED"
+      },
+      "shylesh": {
+        "author": "Shylesh Kumar",
+        "role": "Frontend & Product Lead",
+        "workstream": "durable-job-ui",
+        "branch": "feature/durable-job-ui/shylesh",
+        "status": "COMPLETE",
+        "verifiedCommands": [
+          "pnpm --filter @sentinelops/web build",
+          "node --test tests/frontend-durable-jobs-verification.test.mjs",
+          "node --test tests/*.test.mjs"
+        ],
+        "testResult": "PASS — automated",
+        "prProposed": {
+          "sourceBranch": "feature/durable-job-ui/shylesh",
+          "targetBranch": "main",
+          "title": "feat(web): durable job progress visualizer, real-time event streaming & cancellation ux [Shylesh Kumar]"
+        },
+        "evidenceFiles": [
+          "apps/web/components/jobs/JobStatusBadge.tsx",
+          "apps/web/components/jobs/JobProgressStepper.tsx",
+          "apps/web/components/jobs/JobEventsTimeline.tsx",
+          "apps/web/components/jobs/JobCancelModal.tsx",
+          "apps/web/components/jobs/JobConsole.tsx",
+          "apps/web/components/jobs/index.ts",
+          "apps/web/app/jobs/page.tsx",
+          "apps/web/components/navigation/Navbar.tsx",
+          "apps/web/lib/job-fixtures.ts",
+          "apps/web/lib/api-client.ts",
+          "docs/team/durable-job-queue-handoff.md",
+          "docs/acceptance-matrix.md",
+          "tests/frontend-durable-jobs-verification.test.mjs"
         ]
       }
     }

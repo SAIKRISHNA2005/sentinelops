@@ -88,6 +88,16 @@ export function Navbar() {
           >
             Incidents
           </Link>
+          <Link
+            href="/jobs"
+            className={`px-3 py-1.5 rounded-md transition-colors ${
+              isNavActive('/jobs')
+                ? 'text-[var(--text-primary)] bg-[var(--surface-raised)] font-semibold'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-raised)]'
+            }`}
+          >
+            Queue
+          </Link>
           <span
             className="hidden md:flex px-3 py-1.5 rounded-md text-[var(--text-muted)] cursor-not-allowed opacity-60 items-center gap-1.5"
             title="Available in Profile L (Full Local / Compose stack)"

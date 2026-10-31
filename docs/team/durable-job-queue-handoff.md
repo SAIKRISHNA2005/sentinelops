@@ -136,3 +136,39 @@ import type {
 - **Build Cleanliness:** `pnpm build` verified 13 workspace projects + Next.js 15 App Router production build succeeded with 0 errors.
 - **Security Audit:** Zero exposed secrets, API keys, or private tokens across tracked files.
 
+
+---
+
+## 6. Frontend Deliverables & Joint Acceptance (Shylesh Kumar)
+
+### Delivered Components & Views:
+1. **JobStatusBadge (`apps/web/components/jobs/JobStatusBadge.tsx`):**
+   - Distinct styles for all 6 job states: `queued`, `claimed`, `running`, `completed`, `failed`, `cancelled`.
+   - Truthful execution mode pill: `Hosted Fixture` badge under Profile H.
+2. **JobProgressStepper (`apps/web/components/jobs/JobProgressStepper.tsx`):**
+   - 4-stage execution track: Enqueued -> Claimed -> Processing -> Finished.
+   - Dynamic attempt counters (`attempts/maxAttempts`), priority badge, worker lock identifier, and accessible ARIA live region.
+3. **JobEventsTimeline (`apps/web/components/jobs/JobEventsTimeline.tsx`):**
+   - Chronological event journal with monotonic sequence numbers, formatted UTC timestamps, and expandable payload inspection.
+   - Live connection state indicators: `Connected (SSE)` (emerald pulse) or `Polling (3s Fallback)` (amber).
+4. **JobCancelModal (`apps/web/components/jobs/JobCancelModal.tsx`):**
+   - Accessible confirmation modal dialog with focus trapping, Escape key handler, and cancellation reason input.
+   - Gated permissions: Viewer role sees disabled banner explaining read-only demo mode; Operator and Admin can confirm.
+5. **JobConsole Container (`apps/web/components/jobs/JobConsole.tsx`):**
+   - Seamless integration of stepper, timeline, status badges, cancel button, and refresh button.
+   - Live SSE stream with automatic 3-second polling fallback on connection closure.
+6. **Queue Dashboard Page (`apps/web/app/jobs/page.tsx`):**
+   - Top KPI metrics strip (Total, Queued, Active, Completed, Failed/Cancelled).
+   - Filter selectors by status and type.
+   - Split-view layout with selectable job list and live monitoring console.
+   - Integrated Queue navigation link in `Navbar.tsx`.
+7. **Offline Fixtures & ApiClient (`apps/web/lib/job-fixtures.ts`, `api-client.ts`):**
+   - Typed helper methods `getJobs()`, `getJob()`, `getJobEvents()`, `cancelJob()`, `enqueueJob()`.
+   - Fallback fixtures ensuring complete offline demonstration resilience.
+
+### Joint Verification Results:
+- **Frontend Verification Suite:** `node --test tests/frontend-durable-jobs-verification.test.mjs` (8 suites, 10 passing tests, 0 failures).
+- **Backend Verification Suite:** `node --test tests/durable-job-queue-verification.test.mjs` (10 suites, 18 passing tests, 0 failures).
+- **Monorepo Baseline:** `node --test tests/*.test.mjs` (**308 passing tests across 122 test suites** with zero failures).
+- **Next.js Production Build:** `pnpm --filter @sentinelops/web build` (8 static and dynamic routes compiled cleanly).
+- **Zero Secrets Scan:** 280 source files verified with zero exposed credentials.
