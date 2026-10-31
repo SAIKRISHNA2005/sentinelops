@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "InvestigateDependencyTimeoutInput",
+  "type": "object",
+  "required": ["incidentId", "serviceName"],
+  "properties": {
+    "incidentId": { "type": "string" },
+    "serviceName": { "type": "string" },
+    "targetDependency": { "type": "string" }
+  }
+}
+

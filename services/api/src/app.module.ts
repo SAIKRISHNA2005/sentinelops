@@ -1,6 +1,6 @@
 /**
  * Root Application Module
- * Traceability: Spec §6, §7, §8, §14, §15, docs/architecture/backend-architecture.md
+ * Traceability: Spec §6, §7, §8, §11, §14, §15, docs/architecture/backend-architecture.md
  * Authors: Sai Krishnaa (Backend & Platform Lead)
  */
 
@@ -13,6 +13,8 @@ import { AuthModule } from './auth/auth.module.ts';
 import { TelemetryModule } from './telemetry/telemetry.module.ts';
 import { WebhooksModule } from './webhooks/webhooks.module.ts';
 import { EvidenceModule } from './evidence/evidence.module.ts';
+import { InvestigationsModule } from './investigations/investigations.module.ts';
+import { SettingsModule } from './settings/settings.module.ts';
 
 export class AppModule {
   public static readonly modules = [
@@ -25,5 +27,7 @@ export class AppModule {
     TelemetryModule,
     WebhooksModule,
     EvidenceModule,
+    InvestigationsModule,
+    SettingsModule,
   ];
 }

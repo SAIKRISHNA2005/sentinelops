@@ -1,0 +1,7 @@
+{
+  "skill": "propose-safe-demo-rollback",
+  "expectedEvidenceTypes": ["deployments"],
+  "minEvidenceItems": 1,
+  "requiredFields": ["commitSha", "rollbackPlan"]
+}
+

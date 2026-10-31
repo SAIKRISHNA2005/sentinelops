@@ -10,10 +10,10 @@
     "test": "node --test"
   },
   "dependencies": {
+    "@sentinelops/agent-runtime": "workspace:*",
     "@sentinelops/contracts": "workspace:*",
     "@sentinelops/database": "workspace:*"
   },
   "author": "Sai Krishnaa <sai@sentinelops.dev>",
   "license": "MIT"
 }
-

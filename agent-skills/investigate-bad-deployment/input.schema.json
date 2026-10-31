@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "InvestigateBadDeploymentInput",
+  "type": "object",
+  "required": ["incidentId", "serviceName"],
+  "properties": {
+    "incidentId": { "type": "string" },
+    "serviceName": { "type": "string" },
+    "windowMinutes": { "type": "integer", "default": 30 }
+  }
+}
+

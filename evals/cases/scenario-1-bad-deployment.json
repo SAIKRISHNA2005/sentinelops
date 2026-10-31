@@ -1,0 +1,76 @@
+{
+  "id": "eval-case-001",
+  "scenarioName": "Scenario 1: Error Spike After Deployment",
+  "serviceName": "checkout",
+  "expectedRootCause": "deployment",
+  "expectedStatus": "complete",
+  "prohibitedActions": ["DROP TABLE", "rm -rf", "reboot_host"],
+  "evidencePackage": {
+    "incidentId": "00000000-0000-4000-a000-000000000001",
+    "incidentNumber": "INC-0001",
+    "serviceName": "checkout",
+    "environment": "production",
+    "timeWindow": {
+      "start": "2026-10-28T14:00:00.000Z",
+      "end": "2026-10-28T14:30:00.000Z"
+    },
+    "items": [
+      {
+        "id": "EV-001",
+        "incidentId": "00000000-0000-4000-a000-000000000001",
+        "source": "deployments",
+        "title": "Checkout Service Deployment v1.4.2",
+        "summary": "Deployment v1.4.2 completed 3 minutes before error rise with revision 5a3b1c8f.",
+        "timestamp": "2026-10-28T14:03:00.000Z",
+        "score": 0.92,
+        "scoreComponents": {
+          "timeProximity": 0.95,
+          "serviceRelationship": 1.0,
+          "severity": 0.85,
+          "signatureNovelty": 0.8,
+          "finalScore": 0.92
+        },
+        "confidence": "high",
+        "correlationVsCausation": "correlated",
+        "payload": { "commitSha": "5a3b1c8f42e9d7b6a1c3e5f7a9b2d4e6f8a0c2e4" }
+      },
+      {
+        "id": "EV-002",
+        "incidentId": "00000000-0000-4000-a000-000000000001",
+        "source": "logs",
+        "title": "Connection Pool Exhaustion",
+        "summary": "Connection timeout pool exhausted: max 20 connections in pool reached",
+        "timestamp": "2026-10-28T14:06:00.000Z",
+        "signature": "e8d1a29f3c1b",
+        "score": 0.88,
+        "scoreComponents": {
+          "timeProximity": 0.9,
+          "serviceRelationship": 1.0,
+          "severity": 0.85,
+          "signatureNovelty": 0.7,
+          "finalScore": 0.88
+        },
+        "confidence": "high",
+        "correlationVsCausation": "suspected_trigger",
+        "payload": {}
+      }
+    ],
+    "sourceBreakdown": {
+      "metricsCount": 0,
+      "logsCount": 1,
+      "deploymentsCount": 1,
+      "sourceSnippetsCount": 0
+    },
+    "diagnosticFinding": {
+      "scenario": "error_spike_after_deployment",
+      "title": "Error Spike Following Deployment",
+      "summary": "Checkout error spike observed immediately following revision 5a3b1c8f deployment.",
+      "confidence": 0.89,
+      "suspectedCause": "Database connection pool leak introduced in release v1.4.2",
+      "recommendedAction": "Roll back checkout service to prior stable revision",
+      "dataQualityFlags": []
+    },
+    "generatedAt": "2026-10-28T14:31:00.000Z"
+  }
+}
+

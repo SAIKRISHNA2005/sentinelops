@@ -15,6 +15,8 @@ import { TelemetryController } from './telemetry/telemetry.controller.ts';
 import { GitHubWebhookService } from './webhooks/github-webhook.service.ts';
 import { GitHubWebhookController } from './webhooks/github-webhook.controller.ts';
 import { EvidenceModule } from './evidence/evidence.module.ts';
+import { InvestigationsModule } from './investigations/investigations.module.ts';
+import { SettingsModule } from './settings/settings.module.ts';
 import { authControllerInstance } from './auth/auth.controller.ts';
 import { authGuardInstance, type RequestWithUser } from './auth/auth.guard.ts';
 import { IdempotencyInterceptor } from './common/interceptors/idempotency.interceptor.ts';
@@ -36,6 +38,8 @@ export function createApiServer() {
   const githubWebhookService = new GitHubWebhookService(telemetryService, auditService);
   const githubWebhookController = new GitHubWebhookController(githubWebhookService);
   const evidenceController = EvidenceModule.createController();
+  const investigationsController = InvestigationsModule.createController();
+  const settingsController = SettingsModule.createController();
 
   const server = http.createServer(async (req, res) => {
     // Enable CORS for Next.js frontend & webhooks
@@ -350,6 +354,33 @@ export function createApiServer() {
         };
         const snippet = await evidenceController.lookupSourceSnippet(query);
         return sendJson(200, snippet);
+      }
+
+      // Launch Investigation (/api/v1/incidents/:id/investigations)
+      if (pathname.startsWith('/api/v1/incidents/') && pathname.endsWith('/investigations') && method === 'POST') {
+        const id = pathname.replace('/api/v1/incidents/', '').replace('/investigations', '');
+        const reqWithUser = req as RequestWithUser;
+        await authGuardInstance.canActivate(reqWithUser);
+        const body = (await parseJsonBody()) as { evidencePackage?: any };
+        const role = reqWithUser.user?.role || (req.headers['x-user-role'] as string) || 'viewer';
+        const result = await investigationsController.launchInvestigation(id, body, role);
+        return sendJson(201, result);
+      }
+
+      // Get Investigation (/api/v1/investigations/:id)
+      if (pathname.startsWith('/api/v1/investigations/') && method === 'GET') {
+        const id = pathname.replace('/api/v1/investigations/', '');
+        const result = investigationsController.getInvestigation(id);
+        return sendJson(200, result);
+      }
+
+      // Settings Endpoints (/api/v1/settings/providers)
+      if (pathname === '/api/v1/settings/providers' && method === 'GET') {
+        const reqWithUser = req as RequestWithUser;
+        await authGuardInstance.canActivate(reqWithUser);
+        const role = reqWithUser.user?.role || (req.headers['x-user-role'] as string) || 'viewer';
+        const result = settingsController.getProviderStatuses(role);
+        return sendJson(200, result);
       }
 
       // 7. Jobs Endpoints (/api/v1/jobs)

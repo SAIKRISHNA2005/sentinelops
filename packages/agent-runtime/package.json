@@ -1,0 +1,22 @@
+{
+  "name": "@sentinelops/agent-runtime",
+  "version": "0.1.0",
+  "description": "Bounded LangGraph AI investigation runtime, provider router, tool registry, and evaluation harness",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@sentinelops/contracts": "workspace:*",
+    "@sentinelops/core": "workspace:*",
+    "@sentinelops/telemetry": "workspace:*"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "author": "Sai Krishnaa <sai@sentinelops.dev>",
+  "license": "MIT"
+}
+

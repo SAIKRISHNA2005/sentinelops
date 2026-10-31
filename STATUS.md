@@ -266,6 +266,44 @@ SentinelOps is an autonomous AI-powered reliability engineering and incident rem
   - Monorepo Test Baseline: **232 tests passing across 81 test suites** with zero failures.
   - Workspace Build: `pnpm build` passed cleanly across all packages and Next.js (exit code 0; 7 static/dynamic routes generated).
 
+### Milestone: AI Investigation Engine, Bounded Graph & Investigation API
+- **Status:** **IN PROGRESS (Sai Krishnaa Scope Completed & Verified)**
+- **Sai Krishnaa (Backend & Platform Lead):**
+  - Implementation Branch: `feature/investigation-graph/sai`
+  - Multi-Provider LLM Router with Circuit Breakers (`packages/agent-runtime/src/providers/`):
+    - `LlmProvider` interface and typed error taxonomy (`RATE_LIMIT`, `AUTH`, `INVALID_REQUEST`, `OUTAGE`, `TIMEOUT`, `INVALID_OUTPUT`).
+    - `LlmProviderRouter`: Priority-based router (OpenRouter `google/gemini-2.5-flash` or env model -> MockProvider -> Deterministic Rules Engine). Instant circuit breaker tripping on AUTH errors (0 retries), bounded retries ($n \le 2$) with exponential backoff on 429/timeouts, and graceful fallback to deterministic execution.
+    - `MockProvider`: Scripted failure and test modes (`success`, `timeout`, `auth_error`, `rate_limit`, `outage`, `malformed_json`, `hallucinated_evidence_id`, `prompt_injection`) ensuring robust test isolation without live API dependencies.
+    - `OpenRouterProvider`: Secure OpenRouter completion adapter reading `OPENROUTER_MODEL`, enforcing per-request timeouts, with zero secret/key leakage in logs.
+  - Redaction Pipeline & Prompt Injection Defense (`packages/agent-runtime/src/redaction/`):
+    - `AgentRedactor`: Enforces `LLM_EXTERNAL_DATA_ENABLED=false` by default, redacting credentials, tokens, passwords, and private keys.
+    - Untrusted log signals wrapped in boundary markers (`<UNTRUSTED_SIGNAL>`), neutralizing prompt injections (`[INJECTION_NEUTRALIZED]`).
+  - Allowlisted Tool Registry & Bounded Source Adapter (`packages/agent-runtime/src/tools/`):
+    - Allowlisted tool execution across 9 incident investigation tools (`get_incident_context`, `query_service_logs`, `get_service_metrics`, `get_recent_deployments`, `get_dependency_health`, `search_runbooks`, `find_similar_incidents`, `create_hypothesis`, `propose_remediation`).
+    - SQL/shell execution injection prevention; public `viewer` role blocked from mutating tools.
+    - `BoundedGitHubSourceAdapter`: Validates 40-character commit SHAs, relative paths, rejects path traversal (`..`, absolute paths), and caps line windows at 50 lines with typed `SourceUnavailable` responses.
+  - Agent Identity & Capability Model (`packages/agent-runtime/src/identity/`):
+    - Default identity `sentinel-investigator` with capability scoping and revocation checks.
+    - Strict Anti-Self-Approval Rule: AI agents are programmatically blocked from approving their own remediation proposals.
+  - Declarative Agent Skills & Loader (`agent-skills/`, `packages/agent-runtime/src/skills/`):
+    - Created 3 declarative skills with `SKILL.md`, `input.schema.json`, and `expected-evidence.json`: `investigate-bad-deployment`, `investigate-dependency-timeout`, and `propose-safe-demo-rollback`.
+  - Bounded Investigation State Machine & Graph (`packages/agent-runtime/src/graph/`):
+    - Enforces cycle bounds ($n \le 8$ tool calls, 120s timeout).
+    - Citation Grounding Engine: Validates every cited evidence ID against stored incident evidence, strips hallucinated IDs, and computes grounding metrics.
+    - Deterministic Fallback: Generates evidence-backed hypotheses and reports with zero external provider keys.
+  - Evaluation Harness & Canonical Scenarios (`packages/agent-runtime/src/evals/`, `evals/cases/`):
+    - Evaluated 5 canonical scenario cases measuring grounding rate, top-1 accuracy, unsupported claim rate, and latency.
+    - Baseline evaluation recorded in `docs/evaluation-results.md`.
+  - REST API Endpoints (`services/api/src/investigations/`, `services/api/src/settings/`):
+    - `POST /api/v1/incidents/:id/investigations`: Launches or simulates automated investigation (Responder/Admin only; Viewer role blocked with 403 Forbidden).
+    - `GET /api/v1/investigations/:id`: Retrieves full investigation report, cited evidence, and timeline events.
+    - `GET /api/v1/settings/providers`: Sanitized provider health and circuit breaker status (Responder/Admin only; Viewer role blocked with 403 Forbidden).
+  - Shared Contracts & Architecture Docs:
+    - Exported `InvestigationReport`, `Hypothesis`, `ProviderConfigStatus`, `AgentIdentity`, `AgentCapability`, `LaunchInvestigationDto` in `@sentinelops/contracts`.
+    - Documented system in `docs/ai-investigation.md`, `docs/evaluation-results.md`, and `docs/team/ai-investigation-handoff.md`.
+  - Verification Suite: `tests/ai-investigation-verification.test.mjs` (23 tests passed across 10 test suites).
+  - Monorepo Test Baseline: **266 tests passing across 97 test suites** with zero failures.
+
 ---
 
 ## 3. Decisions Made (Binding Architecture)
