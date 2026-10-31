@@ -1,0 +1,17 @@
+{
+  "mode": "upstash",
+  "driver": "upstash-rest",
+  "isAvailable": true,
+  "hits": 1420,
+  "misses": 85,
+  "writes": 85,
+  "deletes": 12,
+  "errors": 0,
+  "hitRatio": 0.943,
+  "totalCommands": 1602,
+  "upstashMonthlyBudget": 500000,
+  "upstashUsagePercentage": 0.32,
+  "quotaStatus": "nominal",
+  "uptimeSeconds": 3600
+}
+

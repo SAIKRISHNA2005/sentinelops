@@ -27,6 +27,9 @@ import { VerificationService } from './remediation/verification.service.ts';
 import { RemediationController } from './remediation/remediation.controller.ts';
 import { ReportsService } from './reports/reports.service.ts';
 import { ReportsController } from './reports/reports.controller.ts';
+import { CacheService } from './cache/cache.service.ts';
+import { RateLimiterService } from './cache/rate-limiter.service.ts';
+import { CacheController } from './cache/cache.controller.ts';
 import { authControllerInstance } from './auth/auth.controller.ts';
 import { authGuardInstance, type RequestWithUser } from './auth/auth.guard.ts';
 import { IdempotencyInterceptor } from './common/interceptors/idempotency.interceptor.ts';
@@ -37,12 +40,15 @@ export interface AppServerOptions {
 }
 
 export function createApiServer() {
+  const auditService = new AuditService();
+  const cacheService = new CacheService();
+  const rateLimiterService = new RateLimiterService(cacheService);
+  const cacheController = new CacheController(cacheService);
   const healthService = new HealthService();
   const incidentsService = new IncidentsService();
   const jobsService = new JobsService();
   const jobsController = new JobsController(jobsService);
-  const servicesCatalogService = new ServicesCatalogService();
-  const auditService = new AuditService();
+  const servicesCatalogService = new ServicesCatalogService(auditService, cacheService);
   const idempotencyInterceptor = new IdempotencyInterceptor();
   const telemetryService = new TelemetryService(incidentsService, servicesCatalogService);
   const telemetryController = new TelemetryController(telemetryService);
@@ -51,14 +57,14 @@ export function createApiServer() {
   const evidenceController = EvidenceModule.createController();
   const investigationsController = InvestigationsModule.createController();
   const settingsController = SettingsModule.createController();
-  const runbooksService = new RunbooksService();
+  const runbooksService = new RunbooksService(cacheService);
   const runbooksController = new RunbooksController(runbooksService);
   const similarIncidentsController = new SimilarIncidentsController(runbooksService);
 
   const simulatedExecutor = new SimulatedExecutor();
   const demoExecutor = new DemoExecutor();
   const verificationService = new VerificationService();
-  const remediationService = new RemediationService(simulatedExecutor, demoExecutor, verificationService);
+  const remediationService = new RemediationService(simulatedExecutor, demoExecutor, verificationService, cacheService);
   const remediationController = new RemediationController(remediationService);
   const reportsService = new ReportsService();
   const reportsController = new ReportsController(reportsService);
@@ -68,6 +74,7 @@ export function createApiServer() {
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, PUT, DELETE, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-user-role, Idempotency-Key, idempotency-key, X-Ingestion-Token, x-ingestion-token, X-Hub-Signature-256, x-hub-signature-256, X-GitHub-Delivery, x-github-delivery, X-GitHub-Event, x-github-event');
+    res.setHeader('Access-Control-Expose-Headers', 'X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, Retry-After');
 
     if (req.method === 'OPTIONS') {
       res.writeHead(204);
@@ -91,6 +98,51 @@ export function createApiServer() {
       sendJson(err.status, err.toResponse(), true);
     };
 
+    const clientIp = (req.headers && req.headers['x-forwarded-for'] as string) || req.socket?.remoteAddress || '127.0.0.1';
+
+    if (process.env.RATE_LIMIT_ENABLED !== 'false') {
+      if (pathname.startsWith('/api/v1/webhooks')) {
+        const rate = await rateLimiterService.checkLimit(clientIp, 'webhook_ingestion');
+        res.setHeader('X-RateLimit-Limit', rate.limit);
+        res.setHeader('X-RateLimit-Remaining', rate.remaining);
+        res.setHeader('X-RateLimit-Reset', Math.ceil(rate.resetEpochMs / 1000));
+        if (!rate.allowed) {
+          res.setHeader('Retry-After', rate.retryAfterSeconds);
+          sendJson(
+            429,
+            {
+              type: 'https://sentinelops.dev/errors/rate-limit-exceeded',
+              title: 'Too Many Requests',
+              status: 429,
+              detail: `Webhook ingestion rate limit exceeded (${rate.limit} req/min). Retry after ${rate.retryAfterSeconds} seconds.`,
+              instance: pathname,
+            },
+            true
+          );
+          return;
+        }
+      } else if (pathname.startsWith('/api/v1/') && !pathname.startsWith('/api/v1/health')) {
+        const rate = await rateLimiterService.checkLimit(clientIp, 'public_demo_api');
+        res.setHeader('X-RateLimit-Limit', rate.limit);
+        res.setHeader('X-RateLimit-Remaining', rate.remaining);
+        res.setHeader('X-RateLimit-Reset', Math.ceil(rate.resetEpochMs / 1000));
+        if (!rate.allowed) {
+          res.setHeader('Retry-After', rate.retryAfterSeconds);
+          sendJson(
+            429,
+            {
+              type: 'https://sentinelops.dev/errors/rate-limit-exceeded',
+              title: 'Too Many Requests',
+              status: 429,
+              detail: `Public demo API rate limit exceeded (${rate.limit} req/min). Retry after ${rate.retryAfterSeconds} seconds.`,
+              instance: pathname,
+            },
+            true
+          );
+          return;
+        }
+      }
+    }
     const parseRawBody = async (): Promise<{ rawBody: string; byteLength: number; json: Record<string, unknown> }> => {
       return new Promise((resolve, reject) => {
         let body = '';
@@ -645,6 +697,23 @@ export function createApiServer() {
       if (pathname === '/api/v1/audit-logs' && method === 'GET') {
         const logs = await auditService.getAuditLogs();
         return sendJson(200, logs);
+      }
+
+      // Cache Diagnostics and Clearing (/api/v1/cache)
+      if (pathname === '/api/v1/cache/stats' && method === 'GET') {
+        return sendJson(200, cacheController.getStats());
+      }
+
+      if (pathname === '/api/v1/cache/health' && method === 'GET') {
+        const health = await cacheController.getHealth();
+        return sendJson(200, health);
+      }
+
+      if (pathname === '/api/v1/cache/clear' && method === 'POST') {
+        const role = (req.headers['x-user-role'] as string) || 'viewer';
+        const body = await parseJsonBody();
+        const cleared = await cacheController.clearCache(body as any, role);
+        return sendJson(200, cleared);
       }
 
       // Route Not Found (RFC 7807)

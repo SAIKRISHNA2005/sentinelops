@@ -25,6 +25,7 @@ import {
 import { SimulatedExecutor } from './simulated-executor.service.ts';
 import { DemoExecutor } from './demo-executor.service.ts';
 import { VerificationService } from './verification.service.ts';
+import { CacheService } from '../cache/cache.service.ts';
 
 export interface UserContext {
   id: string;
@@ -44,16 +45,23 @@ export class RemediationService {
   private readonly simulatedExecutor: SimulatedExecutor;
   private readonly demoExecutor: DemoExecutor;
   private readonly verificationService: VerificationService;
+  private readonly cacheService?: CacheService;
 
   constructor(
     simulatedExecutor: SimulatedExecutor,
     demoExecutor: DemoExecutor,
-    verificationService: VerificationService
+    verificationService: VerificationService,
+    cacheService?: CacheService
   ) {
     this.simulatedExecutor = simulatedExecutor;
     this.demoExecutor = demoExecutor;
     this.verificationService = verificationService;
+    this.cacheService = cacheService;
     this.seedCanonicalProposal();
+  }
+
+  public getCacheService(): CacheService | undefined {
+    return this.cacheService;
   }
 
   private seedCanonicalProposal(): void {
@@ -431,6 +439,11 @@ export class RemediationService {
 
     const result = { execution: executionRecord, verification };
     this.executionIdempotency.set(key, result);
+
+    if (this.cacheService) {
+      await this.cacheService.invalidateDomain('remediation');
+      await this.cacheService.invalidateDomain('services');
+    }
 
     return result;
   }

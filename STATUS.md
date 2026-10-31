@@ -516,6 +516,42 @@ SentinelOps is an autonomous AI-powered reliability engineering and incident rem
     - `tests/frontend-dashboard-reports-verification.test.mjs` (11 tests passed across 5 suites).
   - Monorepo Test Baseline: **368 tests passing across 150 test suites** with zero failures.
 
+### Milestone: Redis Caching, Distributed Rate Limiting & Upstash Quota Protection
+- **Sai Krishnaa (Backend & Infrastructure Lead):**
+  - Branch: `feature/redis-caching-rate-limiting/sai`
+  - Multi-Driver Non-Authoritative Cache Architecture (`services/api/src/cache/`):
+    - `CacheService`: Multi-driver orchestration supporting `in-memory`, `local`, `upstash` (REST), and `disabled` modes with automatic environment detection.
+    - `ICacheDriver`: Standard driver interface for deterministic key storage, pattern invalidation, ping healthchecks, and sliding-window buckets.
+    - `InMemoryCacheDriver`: Zero-dependency, memory-bounded driver with sliding-window timestamps tracking.
+    - `UpstashRedisDriver`: Native `fetch`-based Upstash REST driver with 500ms `AbortController` timeout and command pipeline execution.
+    - Outage Resilience Guarantee (ADR-003): "Postgres is Truth, Redis is Cache". Complete fail-open resilience on Redis downtime, timeout (>500ms), or network loss without throwing unhandled exceptions or causing HTTP 500 errors.
+    - Deterministic Keyspace Generator: Enforces strict naming `sentinelops:<domain>:v1:<service>:<env>:<params>` with lexicographically sorted parameters.
+    - Bounded TTL Enforcement: Clamps TTLs to 15s–180s (Spec Section 12) to prevent stale cache entries and memory bloat.
+    - Cache-Aside Helper (`wrap()`): Guarantees identical data structure and values on cache hit vs miss.
+  - Distributed Sliding-Window Rate Limiting (`RateLimiterService`):
+    - Enforces sliding-window quotas per client IP/identity:
+      - `public_demo_api`: 60 req/min
+      - `webhook_ingestion`: 120 req/min
+      - `operator_action`: 30 req/min
+    - Fail-Open Resilience: Automatically allows traffic if cache layer times out or errors, preventing denial-of-service against legitimate users during cache degradation.
+    - Telemetry Headers: Emits `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset` on all public responses; emits `Retry-After` on HTTP 429.
+  - Cross-Service Invalidation Hooks:
+    - Service registration, update, or soft-deletion in `ServicesCatalogService` automatically invalidates `sentinelops:services:*`.
+    - Runbook creation, update, or archive in `RunbooksService` automatically invalidates `sentinelops:runbooks:*`.
+    - Remediation action execution in `RemediationService` automatically invalidates `sentinelops:remediation:*` and `sentinelops:services:*`.
+  - Upstash Command Accounting & Quota Telemetry:
+    - Tracks operations against the 500,000 monthly free-tier command ceiling (`UPSTASH_FREE_TIER_MONTHLY_COMMANDS`).
+    - Reports real-time quota status: `normal` (<80%), `warning` (80–95%), and `exceeded` (>95%).
+  - Diagnostics & Role-Governed Cache Endpoints:
+    - `GET /api/v1/cache/stats`: Public diagnostic stats and command usage.
+    - `GET /api/v1/cache/health`: Non-throwing connectivity and ping latency probe.
+    - `POST /api/v1/cache/clear`: Domain/pattern invalidation; role-gated (Admin and Operator allowed; Viewer blocked with HTTP 403 Forbidden).
+  - Shared Contracts & Canonical Fixtures:
+    - Added `packages/contracts/src/cache.ts` and `packages/contracts/fixtures/cache-stats.fixture.json`.
+  - Verification Suite:
+    - `tests/redis-caching-and-rate-limiting-verification.test.mjs` (25 tests passed across 8 suites).
+  - Monorepo Test Baseline: **393 tests passing across 158 test suites** with zero failures.
+
 ---
 
 ## 3. Decisions Made (Binding Architecture)
