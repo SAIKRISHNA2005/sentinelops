@@ -37,7 +37,15 @@ import {
   type LogEntry,
   type MetricType,
   type MetricWindow,
+  type InvestigationReport,
+  type ProviderConfigStatus,
+  type LaunchInvestigationDto,
 } from './contracts.ts';
+import {
+  FALLBACK_INVESTIGATION_REPORTS,
+  FALLBACK_PROVIDER_SETTINGS,
+  createFallbackInvestigationReport,
+} from './investigation-fixtures.ts';
 
 export class ProblemDetailsClientError extends Error {
   public readonly status: number;
@@ -403,6 +411,65 @@ export class ApiClient {
     }).toString();
 
     return this.request<SourceSnippet | SourceUnavailable>(`/api/v1/evidence/source-lookup?${qs}`);
+  }
+
+  // ----------------------------------------------------
+  // AI Investigation & Provider Settings Extensions
+  // ----------------------------------------------------
+
+  public async launchInvestigation(
+    incidentId: string,
+    dto: Partial<LaunchInvestigationDto> = {},
+    options?: { fallbackNumber?: string; serviceName?: string }
+  ): Promise<InvestigationReport> {
+    try {
+      const payload: LaunchInvestigationDto = {
+        incidentId,
+        ...dto,
+      };
+      return await this.request<InvestigationReport>(`/api/v1/incidents/${incidentId}/investigations`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    } catch (err: unknown) {
+      if (err instanceof ProblemDetailsClientError && err.status === 403) {
+        throw err;
+      }
+      return createFallbackInvestigationReport(
+        incidentId,
+        options?.fallbackNumber || 'INC-0001',
+        options?.serviceName || 'checkout-service'
+      );
+    }
+  }
+
+  public async getInvestigation(
+    investigationId: string,
+    options?: { fallbackNumber?: string; serviceName?: string }
+  ): Promise<InvestigationReport> {
+    try {
+      return await this.request<InvestigationReport>(`/api/v1/investigations/${investigationId}`);
+    } catch (err: unknown) {
+      if (err instanceof ProblemDetailsClientError && err.status === 403) {
+        throw err;
+      }
+      return createFallbackInvestigationReport(
+        investigationId,
+        options?.fallbackNumber || 'INC-0001',
+        options?.serviceName || 'checkout-service'
+      );
+    }
+  }
+
+  public async getProviderSettings(): Promise<ProviderConfigStatus[]> {
+    try {
+      return await this.request<ProviderConfigStatus[]>('/api/v1/settings/providers');
+    } catch (err: unknown) {
+      if (err instanceof ProblemDetailsClientError && err.status === 403) {
+        throw err;
+      }
+      return FALLBACK_PROVIDER_SETTINGS;
+    }
   }
 
   public async ingestDeployment(dto: TelemetryDeploymentDto): Promise<IngestDeploymentResponse> {

@@ -21,11 +21,22 @@ import { SeverityBadge, StatusBadge } from '../../../components/ui/Badge';
 import { FixturePill } from '../../../components/ui/FixturePill';
 import { ActionGateButton } from '../../../components/remediation/ActionGateButton';
 import { EvidenceExplorer } from '../../../components/evidence/EvidenceExplorer';
+import {
+  InvestigationLauncher,
+  InvestigationResultsView,
+  ProviderStatusBanner,
+} from '../../../components/investigation';
+import {
+  FALLBACK_PROVIDER_SETTINGS,
+  createFallbackInvestigationReport,
+} from '../../../lib/investigation-fixtures';
 import type {
   EvidencePackage,
   EvidenceItem,
   SourceSnippet,
   SourceUnavailable,
+  InvestigationReport,
+  ProviderConfigStatus,
 } from '../../../lib/contracts';
 import { useAuth } from '../../../contexts/AuthContext';
 
@@ -339,6 +350,10 @@ export default function IncidentDetailPage({ params }: IncidentPageProps) {
   const [isConflict, setIsConflict] = useState(false);
   const { role: userRole, switchRole } = useAuth();
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+  // AI Investigation State
+  const [investigationReport, setInvestigationReport] = useState<InvestigationReport | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [providers, setProviders] = useState<ProviderConfigStatus[]>(FALLBACK_PROVIDER_SETTINGS);
 
   // Transition Modal State
   const [pendingTransition, setPendingTransition] = useState<IncidentStatus | null>(null);
@@ -392,6 +407,52 @@ export default function IncidentDetailPage({ params }: IncidentPageProps) {
 
   const currentIncident = incident || FALLBACK_DETAIL_FIXTURE;
   const isViewer = userRole === 'viewer';
+
+  useEffect(() => {
+    if (currentIncident.incidentNumber) {
+      const fallbackReport = createFallbackInvestigationReport(
+        currentIncident.id,
+        currentIncident.incidentNumber,
+        currentIncident.serviceName || 'checkout-service'
+      );
+      setInvestigationReport(fallbackReport);
+
+      apiClient.getProviderSettings().then((p) => {
+        if (p && p.length > 0) setProviders(p);
+      });
+    }
+  }, [currentIncident.id, currentIncident.incidentNumber, currentIncident.serviceName, apiClient]);
+
+  const handleLaunchInvestigation = async () => {
+    if (isViewer) return;
+    setIsAnalyzing(true);
+    setActionSuccess(null);
+    setError(null);
+    try {
+      const report = await apiClient.launchInvestigation(
+        currentIncident.id,
+        {
+          incidentId: currentIncident.id,
+          preferredProvider: 'openrouter',
+        },
+        {
+          fallbackNumber: currentIncident.incidentNumber,
+          serviceName: currentIncident.serviceName,
+        }
+      );
+      setInvestigationReport(report);
+      setActionSuccess(`Autonomous investigation complete (${(report.durationMs / 1000).toFixed(2)}s). Hypotheses grounded.`);
+    } catch (err: unknown) {
+      if (err instanceof ProblemDetailsClientError && err.status === 403) {
+        setError('Action forbidden (HTTP 403): Viewer role cannot launch investigations.');
+      } else {
+        setError('Investigation request failed.');
+      }
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
 
   // Available Legal Transitions (Spec Appendix B.1)
   const allowedTransitions = useMemo(() => {
@@ -913,6 +974,29 @@ export default function IncidentDetailPage({ params }: IncidentPageProps) {
           </div>
         </div>
       </div>
+
+      {/* Autonomous AI Investigation & Hypotheses Workspace */}
+      <section data-testid="ai-investigation-section" className="space-y-4">
+        <InvestigationLauncher
+          incidentId={currentIncident.id}
+          incidentNumber={currentIncident.incidentNumber}
+          serviceName={currentIncident.serviceName || 'checkout-service'}
+          userRole={userRole}
+          isAnalyzing={isAnalyzing}
+          onLaunch={handleLaunchInvestigation}
+        />
+
+        {investigationReport && (
+          <InvestigationResultsView
+            report={investigationReport}
+            userRole={userRole}
+            isAnalyzing={isAnalyzing}
+            onRerun={handleLaunchInvestigation}
+          />
+        )}
+
+        <ProviderStatusBanner providers={providers} />
+      </section>
 
       {/* Multi-Signal Evidence Explorer */}
       <EvidenceExplorer

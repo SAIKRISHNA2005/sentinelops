@@ -267,7 +267,7 @@ SentinelOps is an autonomous AI-powered reliability engineering and incident rem
   - Workspace Build: `pnpm build` passed cleanly across all packages and Next.js (exit code 0; 7 static/dynamic routes generated).
 
 ### Milestone: AI Investigation Engine, Bounded Graph & Investigation API
-- **Status:** **IN PROGRESS (Sai Krishnaa Scope Completed & Verified)**
+- **Status:** **COMPLETED & VERIFIED (Full Milestone)**
 - **Sai Krishnaa (Backend & Platform Lead):**
   - Implementation Branch: `feature/investigation-graph/sai`
   - Multi-Provider LLM Router with Circuit Breakers (`packages/agent-runtime/src/providers/`):
@@ -303,6 +303,35 @@ SentinelOps is an autonomous AI-powered reliability engineering and incident rem
     - Documented system in `docs/ai-investigation.md`, `docs/evaluation-results.md`, and `docs/team/ai-investigation-handoff.md`.
   - Verification Suite: `tests/ai-investigation-verification.test.mjs` (23 tests passed across 10 test suites).
   - Monorepo Test Baseline: **266 tests passing across 97 test suites** with zero failures.
+- **Shylesh Kumar (Frontend & Product Lead):**
+  - Implementation Branch: `feature/investigation-ui/shylesh`
+  - Autonomous Investigation Launcher (`apps/web/components/investigation/InvestigationLauncher.tsx`):
+    - Action-gated launch bar and confirmation modal with execution bounds notices (max 8 tools, 120s timeout, PII masking).
+    - Enforced public viewer read-only protection: disabled button with explanatory tooltip for `viewer` role.
+  - Multi-Stage Investigation Progress Stepper (`apps/web/components/investigation/InvestigationProgressStepper.tsx`):
+    - 4-step pipeline: Context Ingestion $\to$ Signal Correlation $\to$ Hypothesis Formulation $\to$ Grounding & Remediation.
+    - Accessible ARIA live region (`role="region"`, `aria-live="polite"`), radar pulse for active steps, and degraded/unavailable alerts.
+  - Hypothesis Explanation Cards (`apps/web/components/investigation/HypothesisCard.tsx`):
+    - Rich collapsible cards rendering status badges (`VALIDATED HYPOTHESIS`, `CANDIDATE`, `REFUTED`).
+    - Primary hypothesis callout (`★ PRIMARY ROOT CAUSE`) with glowing emerald border.
+    - Confidence pill with subjective ranking score tooltip disclaimer (*"Subjective ranking score. NOT a calibrated statistical probability"*).
+    - Grounded evidence citations (`📎`), refuting counter-evidence (`⚠️`), suspected triggers, and next verification checks.
+  - Investigation Results Workspace (`apps/web/components/investigation/InvestigationResultsView.tsx`):
+    - Full console view displaying executive summary, primary hypothesis, collapsible alternate hypotheses, and remediation actions.
+    - Truthful labels: `[DETERMINISTIC FALLBACK: RULE-BASED]` and `[SYNTHETIC INVESTIGATION]`.
+    - Inconclusive warning banner and hallucination stripper alert when ungrounded citations are stripped.
+  - Provider Health & Governance View (`apps/web/components/investigation/ProviderStatusBanner.tsx`):
+    - Sanitized provider health and circuit breaker status drawer (zero secrets/keys exposed).
+  - Strongly Typed ApiClient Extensions (`apps/web/lib/api-client.ts`, `investigation-fixtures.ts`):
+    - Added `launchInvestigation()`, `getInvestigation()`, `getProviderSettings()`.
+    - Provided complete offline fallback fixtures for all canonical scenarios (Profile H resilience).
+  - Incident Detail Page Integration (`apps/web/app/incidents/[id]/page.tsx`):
+    - Mounted the AI Investigation Workspace seamlessly alongside the Affected Topology and Evidence Explorer.
+  - Next.js Production Build:
+    - `pnpm --filter @sentinelops/web build` passed cleanly (exit code 0; 7 static/dynamic routes compiled).
+  - Verification Suite:
+    - `tests/frontend-investigation-verification.test.mjs` (14 tests passed across 7 test suites).
+  - Monorepo Test Baseline: **280 tests passing across 104 test suites** with zero failures.
 
 ---
 

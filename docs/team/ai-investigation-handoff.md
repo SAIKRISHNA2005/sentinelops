@@ -118,3 +118,37 @@ export interface ProviderConfigStatus {
 2. **Inconclusive State Transparency:** When `report.status === 'inconclusive'`, render an amber/slate diagnostic banner highlighting `limitations` and `nextChecks` rather than showing empty cards.
 3. **Deterministic Fallback Label:** If `report.aiStatus === 'unavailable'`, display a badge indicating `[DETERMINISTIC FALLBACK: RULE-BASED]` to ensure honest labeling for Profile H users.
 4. **Viewer Guard:** Disable the "Launch Investigation" button when logged in as a Viewer.
+
+---
+
+## 5. Shylesh Kumar (Frontend Lead) Delivered Scope & Verification
+
+Shylesh Kumar has implemented and verified the frontend UI for launching, tracking, and exploring AI-augmented investigations, along with hypothesis explanation cards and provider health governance.
+
+### Delivered Components:
+1. **`InvestigationLauncher.tsx` (`apps/web/components/investigation/`):**
+   - Action-gated launch control (disabled for public `viewer` role with explanatory tooltip).
+   - Confirmation modal displaying bounds ($n \le 8$ tool calls, 120s timeout, PII redaction, citation validation).
+2. **`InvestigationProgressStepper.tsx` (`apps/web/components/investigation/`):**
+   - 4-stage visual pipeline (`Ingest Context`, `Correlate Signals`, `Formulate Hypotheses`, `Ground & Propose`).
+   - Accessible ARIA live region (`aria-live="polite"`), radar ping for active steps, and degraded/unavailable notices.
+3. **`HypothesisCard.tsx` (`apps/web/components/investigation/`):**
+   - Rich collapsible card rendering status badges (`VALIDATED HYPOTHESIS`, `CANDIDATE`, `REFUTED`).
+   - Primary hypothesis callout (`★ PRIMARY ROOT CAUSE`) with glowing emerald border.
+   - Confidence pill with explicit tooltip: *"Subjective ranking score. NOT a calibrated statistical probability."*
+   - Suspected trigger box, recommended action box, and grounded evidence pills (`📎`) with clickable links.
+   - Refuting / counter-evidence callout and suggested next verification checks list.
+4. **`InvestigationResultsView.tsx` (`apps/web/components/investigation/`):**
+   - Full console view rendering executive summary, primary root cause, collapsible alternate hypotheses, and remediation steps.
+   - Truthful labels: `[DETERMINISTIC FALLBACK: RULE-BASED]` and `[SYNTHETIC INVESTIGATION]`.
+   - Inconclusive state diagnostic warning banner and hallucination stripper alert when ungrounded citations are stripped.
+5. **`ProviderStatusBanner.tsx` (`apps/web/components/investigation/`):**
+   - Sanitized provider health and circuit breaker status drawer (zero secrets/keys exposed).
+6. **`ApiClient` Extensions & Fallbacks (`apps/web/lib/api-client.ts`, `investigation-fixtures.ts`):**
+   - Added `launchInvestigation()`, `getInvestigation()`, `getProviderSettings()`.
+   - Provided deterministic offline fallback fixtures for all canonical scenarios (Profile H resilience).
+7. **Incident Detail Page Integration (`apps/web/app/incidents/[id]/page.tsx`):**
+   - Mounted the AI Investigation Workspace seamlessly alongside the Affected Topology and Evidence Explorer.
+8. **Automated Verification:**
+   - Dedicated suite `tests/frontend-investigation-verification.test.mjs`: 14/14 tests passed.
+   - Monorepo baseline: **280/280 tests passed across 104 suites**; zero secrets detected across 277 files.
