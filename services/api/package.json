@@ -13,7 +13,7 @@
     "@sentinelops/agent-runtime": "workspace:*",
     "@sentinelops/contracts": "workspace:*",
     "@sentinelops/database": "workspace:*",
-    "zod": "^3.25.76"
+    "zod": "^4.6.6"
   },
   "author": "Sai Krishnaa <sai@sentinelops.dev>",
   "license": "MIT"
