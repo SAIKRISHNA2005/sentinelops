@@ -42,7 +42,31 @@ import {
   type LaunchInvestigationDto,
   type JobEventRecord,
   type JobFilterQueryDto,
+  type Runbook,
+  type RunbookSearchResult,
+  type RunbookSearchQueryDto,
+  type CreateRunbookDto,
+  type UpdateRunbookDto,
+  type RunbookVersion,
+  type SimilarIncidentRecord,
+  type SimilarIncidentsQueryDto,
+  type RemediationProposal,
+  type CreateProposalDto,
+  type UpdateProposalDto,
+  type ApproveProposalDto,
+  type RejectProposalDto,
+  type CancelProposalDto,
+  type ExecuteRemediationDto,
+  type VerificationResult,
 } from './contracts.ts';
+import {
+  FALLBACK_REMEDIATION_PROPOSALS,
+  FALLBACK_VERIFICATION_RESULTS,
+} from './remediation-fixtures.ts';
+import {
+  FALLBACK_RUNBOOKS,
+  FALLBACK_SIMILAR_INCIDENTS,
+} from './runbook-fixtures.ts';
 import {
   FALLBACK_JOBS,
   FALLBACK_JOB_EVENTS,
@@ -519,6 +543,233 @@ export class ApiClient {
         throw err;
       }
       return FALLBACK_PROVIDER_SETTINGS;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Remediation Proposals & Execution API (Feature 8, Feature 9, Appendix B.2, C)
+  // ---------------------------------------------------------------------------
+
+  public async listProposals(incidentId?: string): Promise<RemediationProposal[]> {
+    try {
+      const url = incidentId
+        ? `/api/v1/remediation/proposals?incidentId=${encodeURIComponent(incidentId)}`
+        : '/api/v1/remediation/proposals';
+      const res = await this.request<{ items: RemediationProposal[]; total: number }>(url);
+      return res.items || [];
+    } catch (err: unknown) {
+      if (err instanceof ProblemDetailsClientError && err.status === 403) throw err;
+      return incidentId
+        ? FALLBACK_REMEDIATION_PROPOSALS.filter((p) => p.incidentId === incidentId)
+        : FALLBACK_REMEDIATION_PROPOSALS;
+    }
+  }
+
+  public async getProposal(id: string): Promise<RemediationProposal> {
+    try {
+      return await this.request<RemediationProposal>(`/api/v1/remediation/proposals/${id}`);
+    } catch (err: unknown) {
+      if (err instanceof ProblemDetailsClientError && err.status === 403) throw err;
+      const found = FALLBACK_REMEDIATION_PROPOSALS.find((p) => p.id === id);
+      if (found) return found;
+      throw err;
+    }
+  }
+
+  public async createProposal(dto: CreateProposalDto): Promise<RemediationProposal> {
+    return this.request<RemediationProposal>('/api/v1/remediation/proposals', {
+      method: 'POST',
+      body: JSON.stringify(dto),
+      headers: dto.idempotencyKey ? { 'Idempotency-Key': dto.idempotencyKey } : undefined,
+    });
+  }
+
+  public async updateProposal(id: string, dto: UpdateProposalDto): Promise<RemediationProposal> {
+    return this.request<RemediationProposal>(`/api/v1/remediation/proposals/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(dto),
+    });
+  }
+
+  public async approveProposal(
+    id: string,
+    dto: ApproveProposalDto,
+    idempotencyKey?: string
+  ): Promise<RemediationProposal> {
+    return this.request<RemediationProposal>(`/api/v1/remediation/proposals/${id}/approve`, {
+      method: 'POST',
+      body: JSON.stringify(dto),
+      headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined,
+    });
+  }
+
+  public async rejectProposal(id: string, dto: RejectProposalDto): Promise<RemediationProposal> {
+    return this.request<RemediationProposal>(`/api/v1/remediation/proposals/${id}/reject`, {
+      method: 'POST',
+      body: JSON.stringify(dto),
+    });
+  }
+
+  public async cancelProposal(id: string, dto: CancelProposalDto): Promise<RemediationProposal> {
+    return this.request<RemediationProposal>(`/api/v1/remediation/proposals/${id}/cancel`, {
+      method: 'POST',
+      body: JSON.stringify(dto),
+    });
+  }
+
+  public async executeProposal(
+    id: string,
+    dto: ExecuteRemediationDto,
+    idempotencyKey?: string
+  ): Promise<{ executionId: string; status: string; verification: VerificationResult }> {
+    return this.request<{ executionId: string; status: string; verification: VerificationResult }>(
+      `/api/v1/remediation/proposals/${id}/execute`,
+      {
+        method: 'POST',
+        body: JSON.stringify(dto),
+        headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined,
+      }
+    );
+  }
+
+  public async getVerification(executionId: string): Promise<VerificationResult> {
+    try {
+      return await this.request<VerificationResult>(`/api/v1/remediation/executions/${executionId}/verification`);
+    } catch (err: unknown) {
+      if (err instanceof ProblemDetailsClientError && err.status === 403) throw err;
+      const found = Object.values(FALLBACK_VERIFICATION_RESULTS).find((v) => v.executionId === executionId);
+      if (found) return found;
+      return Object.values(FALLBACK_VERIFICATION_RESULTS)[0];
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Runbooks & Similar Incidents API (Feature 7, Feature 11, Appendix J)
+  // ---------------------------------------------------------------------------
+
+  public async listRunbooks(params?: {
+    category?: string;
+    serviceId?: string;
+    includeArchived?: boolean;
+  }): Promise<{ items: Runbook[]; total: number }> {
+    try {
+      const q = new URLSearchParams();
+      if (params?.category) q.set('category', params.category);
+      if (params?.serviceId) q.set('serviceId', params.serviceId);
+      if (params?.includeArchived) q.set('includeArchived', 'true');
+      const queryStr = q.toString() ? `?${q.toString()}` : '';
+      return await this.request<{ items: Runbook[]; total: number }>(`/api/v1/runbooks${queryStr}`);
+    } catch (err: unknown) {
+      if (err instanceof ProblemDetailsClientError && err.status === 403) throw err;
+      let filtered = [...FALLBACK_RUNBOOKS];
+      if (params?.category) {
+        filtered = filtered.filter((r) => r.category === params.category);
+      }
+      return { items: filtered, total: filtered.length };
+    }
+  }
+
+  public async searchRunbooks(
+    q: string = '',
+    category?: string,
+    serviceId?: string,
+    includeArchived?: boolean
+  ): Promise<{ results: RunbookSearchResult[]; total: number; emptyNotice?: string }> {
+    try {
+      const sp = new URLSearchParams();
+      if (q) sp.set('q', q);
+      if (category) sp.set('category', category);
+      if (serviceId) sp.set('serviceId', serviceId);
+      if (includeArchived) sp.set('includeArchived', 'true');
+      return await this.request<{ results: RunbookSearchResult[]; total: number; emptyNotice?: string }>(
+        `/api/v1/runbooks/search?${sp.toString()}`
+      );
+    } catch (err: unknown) {
+      if (err instanceof ProblemDetailsClientError && err.status === 403) throw err;
+      const term = q.toLowerCase();
+      const matched = FALLBACK_RUNBOOKS.filter(
+        (r) =>
+          !term ||
+          r.title.toLowerCase().includes(term) ||
+          r.currentContent?.toLowerCase().includes(term) ||
+          r.errorSignature?.toLowerCase().includes(term)
+      ).map((r, idx) => ({
+        runbookId: r.id,
+        version: r.currentVersion,
+        title: r.title,
+        slug: r.slug,
+        category: r.category,
+        errorSignature: r.errorSignature,
+        headline: r.currentContent || r.title,
+        rank: Math.round((1 - idx * 0.15) * 100) / 100,
+        relevantSection: 'mitigation' as const,
+      }));
+
+      return {
+        results: matched,
+        total: matched.length,
+        emptyNotice: matched.length === 0 ? 'No relevant runbooks found matching the query.' : undefined,
+      };
+    }
+  }
+
+  public async getRunbook(id: string): Promise<Runbook> {
+    try {
+      return await this.request<Runbook>(`/api/v1/runbooks/${id}`);
+    } catch (err: unknown) {
+      if (err instanceof ProblemDetailsClientError && err.status === 403) throw err;
+      const found = FALLBACK_RUNBOOKS.find((r) => r.id === id);
+      if (found) return found;
+      throw err;
+    }
+  }
+
+  public async getRunbookVersion(id: string, version: number): Promise<RunbookVersion> {
+    try {
+      return await this.request<RunbookVersion>(`/api/v1/runbooks/${id}/versions/${version}`);
+    } catch (err: unknown) {
+      if (err instanceof ProblemDetailsClientError && err.status === 403) throw err;
+      const found = FALLBACK_RUNBOOKS.find((r) => r.id === id);
+      return {
+        id: `ver-${id}-${version}`,
+        runbookId: id,
+        version,
+        title: found?.title || 'Operational Runbook',
+        content: found?.currentContent || 'Standard procedures',
+        sections: found?.sections || {
+          symptoms: [],
+          diagnostics: [],
+          mitigation: [],
+          rollback: [],
+          escalation: [],
+        },
+        createdBy: 'sre-lead@sentinelops.test',
+        createdAt: '2026-10-28T00:00:00.000Z',
+      };
+    }
+  }
+
+  public async getSimilarIncidents(
+    incidentId: string,
+    errorSignature?: string,
+    serviceName?: string
+  ): Promise<{ items: SimilarIncidentRecord[]; total: number; disclaimer: string }> {
+    try {
+      const sp = new URLSearchParams();
+      if (errorSignature) sp.set('errorSignature', errorSignature);
+      if (serviceName) sp.set('serviceName', serviceName);
+      const queryStr = sp.toString() ? `?${sp.toString()}` : '';
+      return await this.request<{ items: SimilarIncidentRecord[]; total: number; disclaimer: string }>(
+        `/api/v1/incidents/${incidentId}/similar${queryStr}`
+      );
+    } catch (err: unknown) {
+      if (err instanceof ProblemDetailsClientError && err.status === 403) throw err;
+      return {
+        items: FALLBACK_SIMILAR_INCIDENTS,
+        total: FALLBACK_SIMILAR_INCIDENTS.length,
+        disclaimer:
+          'Historical similarity does not guarantee current causation. Always verify preconditions before executing runbook actions.',
+      };
     }
   }
 

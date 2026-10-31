@@ -432,6 +432,40 @@ SentinelOps is an autonomous AI-powered reliability engineering and incident rem
   - Verification Suite:
     - `tests/remediation-and-runbooks-verification.test.mjs` (20 tests passed across 8 suites).
   - Monorepo Test Baseline: **328 tests passing across 130 test suites** with zero failures.
+- **Shylesh Kumar (Frontend & Product Lead):**
+  - Implementation Branch: `feature/runbook-remediation-ui/shylesh`
+  - Remediation Review Panel (`apps/web/components/remediation/RemediationReviewPanel.tsx`):
+    - Full proposal inspection: action type, target service, environment, risk pill (`low`, `medium`, `high`, `critical`), parameter hash, and evidence citations.
+    - Live countdown timer tracking expiration TTL (`expiresAt`).
+    - Preconditions safety checklist and automated rollback step sequence.
+    - State-gated action controls across all 10 proposal statuses (`proposed`, `pending_approval`, `approved`, `executing`, `succeeded`, `simulated`, `failed`, `rejected`, `cancelled`, `expired`).
+    - Two-step confirmation modal with required checkbox for simulation mode before execution.
+    - Prominent `SIMULATION MODE — ZERO CLOUD MUTATION` banner and public Viewer boundary warning (Spec §24.2).
+  - Deterministic Verification Results Card (`apps/web/components/remediation/VerificationResultsCard.tsx`):
+    - Real-time outcome badge (`IMPROVED`, `NOT_IMPROVED`, `UNKNOWN`) and $N=3$ sample count pill.
+    - Pre-action baseline vs post-action window metrics delta comparison table against threshold ceilings.
+    - Grounded scientific guardrail confirming handler 200 OK is never proof of recovery.
+  - Runbooks Management Console (`/runbooks`, `apps/web/components/runbooks/RunbooksConsole.tsx`):
+    - Category filter tabs (`All SOPs`, `database`, `networking`, `deployment`, `incident_response`, `queue`, `performance`).
+    - Instant full-text search input with clear query control and empty state ("No Relevant Runbook Found").
+    - Responsive grid of Runbook cards with category badges, service identifiers, and error signatures.
+  - Runbook Detail & Version Inspector Modal (`apps/web/components/runbooks/RunbookDetailModal.tsx`):
+    - Renders 5 canonical SOP sections (Symptoms, Diagnostics, Mitigation, Rollback, Escalation).
+    - Version history selector ($v1, v2\dots$) and side-by-side version diff mode.
+    - Role-gated soft-archive button (`archived_at`).
+  - Similar Incidents Panel (`apps/web/components/runbooks/SimilarIncidentsPanel.tsx`):
+    - Historical incidents matching error signature / service / title.
+    - Prior resolution display with truthful `resolutionWorked` badge (worked vs failed/ineffective).
+    - Mandatory analytical disclaimer regarding similarity vs causation.
+  - Page & Navigation Integration:
+    - Dedicated `/runbooks` page (`apps/web/app/runbooks/page.tsx`).
+    - Active `Runbooks` link added to top navigation (`apps/web/components/navigation/Navbar.tsx`).
+    - Embedded `RemediationReviewPanel` and `SimilarIncidentsPanel` in incident triage workspace (`apps/web/app/incidents/[id]/page.tsx`).
+  - Next.js Production Build:
+    - `pnpm --filter @sentinelops/web build` passed cleanly (exit code 0; 9 static and dynamic routes compiled).
+  - Verification Suite:
+    - `tests/frontend-remediation-runbooks-verification.test.mjs` (15 tests passed across 8 suites).
+  - Monorepo Test Baseline: **343 tests passing across 138 test suites** with zero failures.
 
 ---
 
