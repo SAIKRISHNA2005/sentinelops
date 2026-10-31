@@ -8,6 +8,7 @@ import http from 'node:http';
 import { HealthService } from './health/health.service.ts';
 import { IncidentsService } from './incidents/incidents.service.ts';
 import { JobsService } from './jobs/jobs.service.ts';
+import { JobsController } from './jobs/jobs.controller.ts';
 import { ServicesCatalogService } from './services-catalog/services.service.ts';
 import { AuditService } from './audit/audit.service.ts';
 import { TelemetryService } from './telemetry/telemetry.service.ts';
@@ -30,6 +31,7 @@ export function createApiServer() {
   const healthService = new HealthService();
   const incidentsService = new IncidentsService();
   const jobsService = new JobsService();
+  const jobsController = new JobsController(jobsService);
   const servicesCatalogService = new ServicesCatalogService();
   const auditService = new AuditService();
   const idempotencyInterceptor = new IdempotencyInterceptor();
@@ -384,13 +386,87 @@ export function createApiServer() {
       }
 
       // 7. Jobs Endpoints (/api/v1/jobs)
+      // List jobs with query params (status, type, incidentId, limit)
       if (pathname === '/api/v1/jobs' && method === 'GET') {
-        const jobs = await jobsService.getJobs();
+        const query = {
+          status: url.searchParams.get('status') || undefined,
+          type: url.searchParams.get('type') || undefined,
+          incidentId: url.searchParams.get('incidentId') || undefined,
+          limit: url.searchParams.get('limit') ? parseInt(url.searchParams.get('limit'), 10) : undefined,
+        };
+        const jobs = await jobsController.getAll(query);
         return sendJson(200, jobs);
       }
+
+      // Enqueue job (POST /api/v1/jobs) - Operator / Admin only
+      if (pathname === '/api/v1/jobs' && method === 'POST') {
+        const reqWithUser = req;
+        await authGuardInstance.canActivate(reqWithUser);
+        const role = reqWithUser.user?.role || req.headers['x-user-role'] || 'viewer';
+        const body = await parseJsonBody();
+        const key = idempotencyKey || body.idempotencyKey;
+        if (key) {
+          body.idempotencyKey = key;
+        }
+        const createdJob = await jobsController.enqueue(body, role);
+        return sendJson(201, createdJob);
+      }
+
+      // Job Events Timeline (/api/v1/jobs/:id/events)
+      if (pathname.startsWith('/api/v1/jobs/') && pathname.endsWith('/events') && method === 'GET') {
+        const id = pathname.replace('/api/v1/jobs/', '').replace('/events', '');
+        const events = await jobsController.getEvents(id);
+        return sendJson(200, events);
+      }
+
+      // Job SSE Event Stream (/api/v1/jobs/:id/stream)
+      if (pathname.startsWith('/api/v1/jobs/') && pathname.endsWith('/stream') && method === 'GET') {
+        const id = pathname.replace('/api/v1/jobs/', '').replace('/stream', '');
+        const job = await jobsController.getOne(id);
+        const events = await jobsController.getEvents(id);
+
+        res.writeHead(200, {
+          'Content-Type': 'text/event-stream',
+          'Cache-Control': 'no-cache',
+          'Connection': 'keep-alive',
+          'X-Accel-Buffering': 'no',
+        });
+
+        // Write initial job status event and existing history
+        res.write('event: job.status\ndata: ' + JSON.stringify({ status: job.status, attempts: job.attempts }) + '\n\n');
+        for (const ev of events) {
+          res.write('id: ' + ev.sequenceNumber + '\nevent: ' + ev.eventType + '\ndata: ' + JSON.stringify(ev.payload) + '\n\n');
+        }
+
+        // 15s heartbeat comment to prevent proxy timeouts
+        const heartbeatInterval = setInterval(() => {
+          if (!res.writableEnded) {
+            res.write(': heartbeat\n\n');
+          }
+        }, 15000);
+
+        req.on('close', () => {
+          clearInterval(heartbeatInterval);
+        });
+
+        return;
+      }
+
+      // Cancel Job (/api/v1/jobs/:id/cancel) - Operator / Admin only
+      if (pathname.startsWith('/api/v1/jobs/') && pathname.endsWith('/cancel') && method === 'POST') {
+        const id = pathname.replace('/api/v1/jobs/', '').replace('/cancel', '');
+        const reqWithUser = req;
+        await authGuardInstance.canActivate(reqWithUser);
+        const role = reqWithUser.user?.role || req.headers['x-user-role'] || 'viewer';
+        const body = await parseJsonBody();
+        const cancelled = await jobsController.cancel(id, body, role);
+        return sendJson(200, cancelled);
+      }
+
+      // Single Job Lookup (/api/v1/jobs/:id)
       if (pathname.startsWith('/api/v1/jobs/') && method === 'GET') {
         const id = pathname.replace('/api/v1/jobs/', '');
-        const job = await jobsService.getJobById(id);
+        const job = await jobsController.getOne(id);
         return sendJson(200, job);
       }
 

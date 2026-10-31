@@ -254,7 +254,22 @@ Every platform requirement across SentinelOps is tracked in this matrix and clas
 
 ---
 
-## 12. Profile Coverage Status
+## 12. Durable Background Job Queue & Worker Engine Milestone: Acceptance Ledger
+
+| Req ID | Requirement Description | Spec Clause | Owner | Implementation Artifact | Verification Command / Check | Status | Evidence Ref |
+|---|---|---|---|---|---|---|---|
+| **REQ-BE-JOB-001** | PostgreSQL Transactional Durable Queue Engine (`background_jobs`, `FOR UPDATE SKIP LOCKED`, Zero BullMQ) | Spec §7, §13, ADR-002 | Sai Krishnaa | [`services/api/src/jobs/jobs.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/jobs/jobs.service.ts) | `node --test tests/durable-job-queue-verification.test.mjs` (Suite 1) | **PASS — automated** | EV-019 / PR #19 |
+| **REQ-BE-JOB-002** | Worker Leases, Periodic Heartbeat Extensions & Atomic Single-Winner Claim Concurrency | Spec §7, §13, §28 | Sai Krishnaa | [`services/worker/src/worker.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/worker/src/worker.service.ts) | `node --test tests/durable-job-queue-verification.test.mjs` (Suite 1, 3) | **PASS — automated** | EV-019 / PR #19 |
+| **REQ-BE-JOB-003** | Automated Stale Lease Reclamation on Worker Crash / Timeout Without Side-Effect Duplication | Spec §13, §28 | Sai Krishnaa | [`services/api/src/jobs/jobs.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/jobs/jobs.service.ts) | `node --test tests/durable-job-queue-verification.test.mjs` (Suite 2) | **PASS — automated** | EV-019 / PR #19 |
+| **REQ-BE-JOB-004** | Exponential Backoff Retries with Randomized Jitter & Terminal Failure on Max Attempts Exceeded | Spec §13, §28 | Sai Krishnaa | [`services/api/src/jobs/jobs.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/jobs/jobs.service.ts) | `node --test tests/durable-job-queue-verification.test.mjs` (Suite 4) | **PASS — automated** | EV-019 / PR #19 |
+| **REQ-BE-JOB-005** | Append-Only Event Journal (`job_events`) with Monotonic Sequence Numbering & Typed Lifecycle Transitions | Spec §13, App. O.5 | Sai Krishnaa | [`database/migrations/007_durable_job_queue_enhancements.sql`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/database/migrations/007_durable_job_queue_enhancements.sql) | `node --test tests/durable-job-queue-verification.test.mjs` (Suite 7) | **PASS — automated** | EV-019 / PR #19 |
+| **REQ-BE-JOB-006** | Profile H Synchronous Bounded Fixture Execution vs Profile L Durable Async Worker Daemon | Spec §4, §13, ADR-005 | Sai Krishnaa | [`services/worker/src/worker.service.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/worker/src/worker.service.ts) | `node --test tests/durable-job-queue-verification.test.mjs` (Suite 8) | **PASS — automated** | EV-019 / PR #19 |
+| **REQ-BE-JOB-007** | Typed REST & SSE Streaming Endpoints (`/api/v1/jobs`, `/stream`, `/events`, `/cancel`) with RBAC & Idempotency | Spec §8, §13 | Sai Krishnaa | [`services/api/src/jobs/jobs.controller.ts`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/services/api/src/jobs/jobs.controller.ts) | `node --test tests/durable-job-queue-verification.test.mjs` (Suite 5, 6, 9) | **PASS — automated** | EV-019 / PR #19 |
+| **REQ-BE-JOB-008** | Automated Durable Job Queue Verification Suite & Zero Secrets Audit | Spec §15, §24 | Sai Krishnaa | [`tests/durable-job-queue-verification.test.mjs`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/tests/durable-job-queue-verification.test.mjs) | `node --test tests/durable-job-queue-verification.test.mjs` (Suite 10) | **PASS — automated** | EV-019 / PR #19 |
+
+---
+
+## 13. Profile Coverage Status
 
 - **Profile H (Hosted Public Portfolio):**
   - Architecture: Vercel (Frontend) + Render (API, `WORKER_ENABLED=false`) + Supabase (Postgres) + Upstash (Redis).

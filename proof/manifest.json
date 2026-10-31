@@ -2,7 +2,7 @@
   "$schema": "./schema/manifest.schema.json",
   "project": "sentinelops",
   "version": "0.1.0-alpha.0",
-  "lastUpdated": "2026-10-30",
+  "lastUpdated": "2026-10-31T08:31:37.015Z",
   "milestones": {
     "foundation": {
       "name": "Repository Setup, Governance & Architecture Specification",
@@ -436,6 +436,39 @@
           "docs/team/ai-investigation-handoff.md",
           "docs/acceptance-matrix.md",
           "tests/frontend-investigation-verification.test.mjs"
+        ]
+      }
+    },
+    "durableJobQueue": {
+      "name": "Durable Background Jobs, Worker Leases, Retries & Job Status API",
+      "status": "IN_PROGRESS",
+      "sai": {
+        "author": "Sai Krishnaa",
+        "role": "Backend & Platform Lead",
+        "workstream": "durable-job-queue",
+        "branch": "feature/durable-job-queue/sai",
+        "verifiedCommands": [
+          "node --test tests/durable-job-queue-verification.test.mjs",
+          "node --test tests/*.test.mjs",
+          "pnpm build"
+        ],
+        "testResult": "PASS — automated",
+        "prProposed": {
+          "sourceBranch": "feature/durable-job-queue/sai",
+          "targetBranch": "main",
+          "title": "feat(jobs): postgres durable queue, worker leases, retries, recovery & job status api [Sai Krishnaa]"
+        },
+        "evidenceFiles": [
+          "packages/contracts/src/jobs.ts",
+          "services/api/src/jobs/jobs.service.ts",
+          "services/api/src/jobs/jobs.controller.ts",
+          "services/api/src/main.ts",
+          "services/worker/src/worker.service.ts",
+          "database/migrations/007_durable_job_queue_enhancements.sql",
+          "docs/team/durable-job-queue-handoff.md",
+          "tests/durable-job-queue-verification.test.mjs",
+          "docs/jobs-and-streaming.md",
+          "docs/runbook.md"
         ]
       }
     }
