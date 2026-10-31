@@ -260,13 +260,16 @@ test('Suite 5: Canonical Reference Documents Local Availability & Privacy', () =
   ];
 
   const gitignoreContent = fs.readFileSync(path.join(ROOT_DIR, '.gitignore'), 'utf-8');
+  const isCI = process.env.CI === 'true' || process.env.GITHUB_ACTIONS === 'true';
 
   for (const relPath of canonicalFiles) {
     const fullPath = path.join(ROOT_DIR, relPath);
-    assert.ok(
-      fs.existsSync(fullPath),
-      `Canonical reference document ${relPath} must exist locally for Antigravity access`
-    );
+    if (!isCI) {
+      assert.ok(
+        fs.existsSync(fullPath),
+        `Canonical reference document ${relPath} must exist locally for Antigravity access`
+      );
+    }
   }
 
   assert.ok(

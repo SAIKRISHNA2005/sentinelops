@@ -1,0 +1,33 @@
+# SentinelOps Code Ownership Specification
+# Authoritative governance rule: Strict two-member scope boundaries
+
+# Universal repository root fallback
+* @saikrishnaa @shyleshkumar
+
+# Sai Krishnaa: Backend, Platform, Infrastructure & Database
+/services/api/ @saikrishnaa
+/services/worker/ @saikrishnaa
+/services/mcp/ @saikrishnaa
+/database/ @saikrishnaa
+/telemetry/ @saikrishnaa
+/terraform/ @saikrishnaa
+/k8s/ @saikrishnaa
+/scripts/backup.* @saikrishnaa
+/scripts/restore.* @saikrishnaa
+/.github/workflows/ci.yml @saikrishnaa @shyleshkumar
+/.github/workflows/provider-smoke.yml @saikrishnaa
+/.github/workflows/deploy-*.yml @saikrishnaa
+
+# Shylesh Kumar: Frontend Web Console, UI Components, E2E & Documentation
+/apps/web/ @shyleshkumar
+/services/demo/ @shyleshkumar
+/docs/product/ @shyleshkumar
+/docs/runbooks-guide.md @shyleshkumar
+/.github/pull_request_template.md @shyleshkumar
+/.github/ISSUE_TEMPLATE/ @shyleshkumar
+
+# Shared Packages & Contracts
+/packages/contracts/ @saikrishnaa @shyleshkumar
+/packages/config/ @saikrishnaa @shyleshkumar
+/packages/core/ @saikrishnaa @shyleshkumar
+

@@ -171,3 +171,14 @@ trivy-results.*
 *.sarif
 .mcp.local.json
 .mcp/*.local.*
+
+
+# ------------------------------------------------------------------------------
+# 15. CI/CD Local Runners, SBOM, Backups & Release Packaging Artifacts
+# ------------------------------------------------------------------------------
+.act/
+.actrc.local
+.secrets
+backups/
+*.spdx.json
+dist-release/

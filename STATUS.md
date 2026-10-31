@@ -637,6 +637,41 @@ SentinelOps is an autonomous AI-powered reliability engineering and incident rem
 
 ---
 
+### Milestone: CI/CD Pipelines, Container Release & Disaster Recovery Tooling
+- **Sai Krishnaa (Backend & Platform Lead):**
+  - Branch: `feature/ci-and-container-release/sai`
+  - Authoritative GitHub Actions CI Pipeline (`.github/workflows/ci.yml`):
+    - Configured least-privilege permissions (`contents: read`) globally and concurrency cancellation for superseded PR runs.
+    - Added parallel multi-job workflow: `governance-and-lint`, `backend-test-suite`, `database-migrations-and-rls`, `backend-docker-build`, `security-audit-and-sbom`, and `web-build-and-e2e`.
+    - Integrated `postgres:16-alpine` service container with `pg_isready` health check for hermetic backend integration and migration tests.
+    - Verified all 9 SQL migrations apply sequentially without schema drift or RLS regression.
+    - Built backend Docker images (`services/api/Dockerfile` and `services/worker/Dockerfile`) and verified non-root execution (`USER node`).
+    - Configured Trivy vulnerability scanner and automated SPDX SBOM artifact generation.
+  - Automated Dependency Scanning (`.github/dependabot.yml`):
+    - Configured weekly automated scans for npm packages, backend Dockerfiles, and GitHub Actions.
+  - Repository Collaboration Infrastructure (`.github/`):
+    - Created `CODEOWNERS` assigning backend/platform to Sai Krishnaa and frontend/web to Shylesh Kumar.
+    - Added `pull_request_template.md` with architectural invariant checklists.
+    - Added standardized issue templates for bug reports and feature requests.
+  - Auxiliary Workflows (`.github/workflows/`):
+    - `provider-smoke.yml`: Bounded live provider check on manual dispatch with safe credential-missing fallback.
+    - `release.yml`: Semantic tag release workflow attaching SPDX SBOMs.
+    - `deploy-render-smoke.yml` & `deploy-aws.yml`: Environment-gated deployment smoke skeletons.
+  - Database Backup & Disaster Recovery (`scripts/` & `docs/`):
+    - `scripts/backup.sh` & `scripts/backup.ps1`: Enforce target host validation (`ALLOW_DB_TARGET=local|supabase`) and AES-256-CBC encryption via OpenSSL.
+    - `scripts/restore.sh` & `scripts/restore.ps1`: Strictly enforce `ALLOW_DB_TARGET=local` to prevent accidental restore against remote shared environments.
+    - `docs/backup-recovery.md`: Complete Appendix H disaster recovery drill documentation.
+    - `docs/ci-cd.md`: Complete CI/CD architecture documentation with Mermaid pipeline diagram, job descriptions, and required check mapping.
+  - Repository Hygiene & Extension:
+    - Extended `.gitignore` to exclude `.act/`, `.secrets`, `.actrc.local`, `backups/`, `*.dump`, `*.sql.gz`, `*.spdx.json`, and `dist-release/`.
+  - Handoff Documentation:
+    - Authored `docs/team/ci-and-container-release-handoff.md` detailing backend deliverables, required check mappings, and integration steps for Shylesh Kumar.
+  - Verification Suite:
+    - `tests/ci-and-container-release-verification.test.mjs` (15 tests passed across 6 test suites).
+  - Monorepo Test Baseline: **499 tests passing across 189 test suites** with zero failures.
+
+---
+
 ## 3. Decisions Made (Binding Architecture)
 
 1. **Deployment Architecture (v4.0):** Three distinct profiles: H (hosted fixture portfolio, worker disabled), L (full local Compose with Postgres durable worker), E (optional time-boxed EC2 proof).

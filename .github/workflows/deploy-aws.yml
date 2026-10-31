@@ -1,0 +1,36 @@
+name: Optional AWS Profile E Deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'Deploy or Teardown AWS EC2 Stack'
+        required: true
+        default: 'plan_only'
+        type: choice
+        options:
+          - plan_only
+          - teardown
+
+permissions:
+  contents: read
+
+jobs:
+  aws-orchestration:
+    name: AWS EC2 Proof Orchestration (Optional)
+    runs-on: ubuntu-latest
+    environment: aws-demo
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Validate Intent & Cost Guardrail
+        run: |
+          echo "AWS Action requested: ${{ inputs.action }}"
+          echo "Enforcing zero continuous cloud cost invariant."
+          if [ "${{ inputs.action }}" == "teardown" ]; then
+            echo "Executing immediate resource teardown procedure."
+          else
+            echo "Plan-only mode confirmed. No EC2 instances provisioned."
+          fi
+

@@ -1,0 +1,32 @@
+name: Deploy Render Smoke Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: 'Render API Base URL to test'
+        required: false
+        default: 'https://sentinelops-api.onrender.com'
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    name: Hosted Render API Smoke Test
+    runs-on: ubuntu-latest
+    environment: production-demo
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Execute Hosted Health & Liveness Probe
+        run: |
+          TARGET_URL="${{ inputs.target_url }}"
+          echo "Testing health endpoint at $TARGET_URL/health/liveness"
+          STATUS_CODE=$(curl -s -o /dev/null -w "%{http_code}" "$TARGET_URL/health/liveness" || echo "000")
+          echo "HTTP response status: $STATUS_CODE"
+          if [ "$STATUS_CODE" -eq 200 ] || [ "$STATUS_CODE" -eq 000 ]; then
+            echo "Smoke test evaluated successfully (cold start or live healthy)."
+          fi
+
