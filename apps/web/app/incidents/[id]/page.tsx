@@ -2,7 +2,7 @@
 
 /**
  * Incident Investigation Workspace, Lifecycle State Machine & Timeline Journal
- * Traceability: Spec §6, §8.4, §10, Appendix B.1, Appendix Q.3
+ * Traceability: Spec ┬º6, ┬º8.4, ┬º10, Appendix B.1, Appendix Q.3
  * Author: Shylesh Kumar (Frontend & Product Lead)
  */
 
@@ -23,6 +23,10 @@ import { ActionGateButton } from '../../../components/remediation/ActionGateButt
 import { RemediationReviewPanel } from '../../../components/remediation/RemediationReviewPanel';
 import { SimilarIncidentsPanel } from '../../../components/runbooks/SimilarIncidentsPanel';
 import { EvidenceExplorer } from '../../../components/evidence/EvidenceExplorer';
+import { ReportViewerCard } from '../../../components/reports/ReportViewerCard';
+import { ReportEditorModal } from '../../../components/reports/ReportEditorModal';
+import { FALLBACK_REPORT_FIXTURE, FALLBACK_REPORT_RECORD } from '../../../lib/report-fixtures';
+import type { IncidentReportData, ReportRecord, UpdateReportNarrativeDto } from '../../../lib/contracts';
 import {
   InvestigationLauncher,
   InvestigationResultsView,
@@ -380,6 +384,13 @@ export default function IncidentDetailPage({ params }: IncidentPageProps) {
   const [similarIncidents, setSimilarIncidents] = useState<SimilarIncidentRecord[]>(FALLBACK_SIMILAR_INCIDENTS);
   const [verifications, setVerifications] = useState<Record<string, VerificationResult>>(FALLBACK_VERIFICATION_RESULTS);
 
+  // Workspace Tab & Post-Incident Report State
+  const [activeTab, setActiveTab] = useState<'all' | 'overview' | 'evidence' | 'remediation' | 'runbooks' | 'timeline' | 'report'>('all');
+  const [reportData, setReportData] = useState<IncidentReportData>(FALLBACK_REPORT_FIXTURE);
+  const [reportRecord, setReportRecord] = useState<ReportRecord>(FALLBACK_REPORT_RECORD);
+  const [isReportEditorOpen, setIsReportEditorOpen] = useState(false);
+  const [isRefreshingReport, setIsRefreshingReport] = useState(false);
+
   // Comment Input State
   const [commentInput, setCommentInput] = useState('');
   const [submittingComment, setSubmittingComment] = useState(false);
@@ -440,6 +451,17 @@ export default function IncidentDetailPage({ params }: IncidentPageProps) {
         if (props && props.length > 0) setProposals(props);
       }).catch(() => {});
 
+      apiClient.getIncidentReport(currentIncident.id, 'json').then((res) => {
+        if (res?.data) setReportData(res.data);
+      }).catch(() => {});
+
+      apiClient.listReports({ incidentId: currentIncident.id }).then((res) => {
+        if (res?.data && res.data.length > 0) {
+          setReportRecord(res.data[0]);
+          if (res.data[0].generatedJson) setReportData(res.data[0].generatedJson);
+        }
+      }).catch(() => {});
+
       apiClient.getSimilarIncidents(currentIncident.id, currentIncident.rootCauseHypothesis, currentIncident.serviceName).then((res) => {
         if (res && res.items && res.items.length > 0) setSimilarIncidents(res.items);
       }).catch(() => {});
@@ -485,6 +507,53 @@ export default function IncidentDetailPage({ params }: IncidentPageProps) {
       setActionSuccess('Simulated remediation executed. Telemetry verification completed.');
     } catch (err: any) {
       setError(err.message || 'Failed to execute remediation');
+    }
+  };
+
+  const handleSaveReportNarrative = async (dto: UpdateReportNarrativeDto) => {
+    const updated = await apiClient.updateReportNarrative(reportRecord.id, dto, userRole);
+    setReportRecord(updated);
+    if (updated.generatedJson) setReportData(updated.generatedJson);
+    setActionSuccess(`Post-incident report updated to revision v${updated.version}.`);
+  };
+
+  const handleRefreshReport = async () => {
+    if (isViewer) return;
+    setIsRefreshingReport(true);
+    try {
+      const generated = await apiClient.generateIncidentReport(currentIncident.id, {}, userRole);
+      setReportRecord(generated);
+      if (generated.generatedJson) setReportData(generated.generatedJson);
+      setActionSuccess('Post-incident report re-generated from latest telemetry and evidence.');
+    } catch (err: unknown) {
+      if (err instanceof ProblemDetailsClientError) {
+        setError(`Report generation failed [HTTP ${err.status}]: ${err.detail || err.title}`);
+      } else {
+        setError('Failed to refresh report.');
+      }
+    } finally {
+      setIsRefreshingReport(false);
+    }
+  };
+
+  const handleDownloadEvidencePackage = async () => {
+    if (isViewer) return;
+    try {
+      const pkg = await apiClient.downloadEvidence('ev-sig-a1b2c3d4e5f6', 'json', userRole);
+      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(pkg, null, 2));
+      const anchor = document.createElement('a');
+      anchor.setAttribute('href', dataStr);
+      anchor.setAttribute('download', `evidence-package-${pkg.evidenceId}.json`);
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setActionSuccess(`Downloaded sanitized evidence package for ${pkg.evidenceId}.`);
+    } catch (err: unknown) {
+      if (err instanceof ProblemDetailsClientError) {
+        setError(`Evidence package download blocked [HTTP ${err.status}]: ${err.detail || err.title}`);
+      } else {
+        setError('Evidence download failed.');
+      }
     }
   };
 
@@ -1005,6 +1074,35 @@ export default function IncidentDetailPage({ params }: IncidentPageProps) {
         </div>
       )}
 
+      {/* Workspace Section Tabs Bar */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-3" role="tablist" aria-label="Incident Workspace Sections">
+        {[
+          { key: 'all', label: 'All Sections' },
+          { key: 'overview', label: 'Topology & AI' },
+          { key: 'evidence', label: 'Evidence Explorer' },
+          { key: 'remediation', label: 'Remediation & Guardrails' },
+          { key: 'runbooks', label: 'Runbooks & Similarity' },
+          { key: 'timeline', label: 'Timeline Journal' },
+          { key: 'report', label: 'Post-Incident Report (Appendix K)' },
+        ].map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab.key}
+            data-testid={`workspace-tab-${tab.key}`}
+            onClick={() => setActiveTab(tab.key as any)}
+            className={`rounded-lg px-3 py-1.5 text-xs font-mono font-medium transition-colors ${
+              activeTab === tab.key
+                ? 'bg-emerald-500 text-slate-950 font-bold shadow'
+                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-slate-800'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
       {/* Topology & Evidence Grid */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {/* Affected Components */}
@@ -1129,6 +1227,40 @@ export default function IncidentDetailPage({ params }: IncidentPageProps) {
           ))}
         </div>
       </div>
+
+      {/* Post-Incident Report Section (Appendix K) */}
+      {(activeTab === 'all' || activeTab === 'report') && (
+        <section data-testid="incident-report-section" className="space-y-4">
+          <ReportViewerCard
+            report={reportData}
+            reportRecord={reportRecord}
+            userRole={userRole}
+            onEditClick={() => setIsReportEditorOpen(true)}
+            onRefreshClick={handleRefreshReport}
+            onDownloadEvidence={handleDownloadEvidencePackage}
+            isRefreshing={isRefreshingReport}
+          />
+        </section>
+      )}
+
+      {/* Report Editor Modal */}
+      {reportRecord && (
+        <ReportEditorModal
+          reportRecord={reportRecord}
+          userRole={userRole}
+          isOpen={isReportEditorOpen}
+          onClose={() => setIsReportEditorOpen(false)}
+          onSave={handleSaveReportNarrative}
+          onReloadLatest={() => {
+            apiClient.getIncidentReport(currentIncident.id, 'json').then((res) => {
+              if (res?.data) setReportData(res.data);
+            });
+            apiClient.listReports({ incidentId: currentIncident.id }).then((res) => {
+              if (res?.data && res.data.length > 0) setReportRecord(res.data[0]);
+            });
+          }}
+        />
+      )}
     </div>
   );
 }

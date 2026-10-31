@@ -58,6 +58,14 @@ import {
   type CancelProposalDto,
   type ExecuteRemediationDto,
   type VerificationResult,
+  type IncidentReportData,
+  type ReportRecord,
+  type UpdateReportNarrativeDto,
+  type ReportStatus,
+  type ReportExportFormat,
+  type PaginationParams,
+  type PaginatedResponse,
+  type EvidenceDownloadPackage,
 } from './contracts.ts';
 import {
   FALLBACK_REMEDIATION_PROPOSALS,
@@ -76,6 +84,11 @@ import {
   FALLBACK_PROVIDER_SETTINGS,
   createFallbackInvestigationReport,
 } from './investigation-fixtures.ts';
+import {
+  FALLBACK_REPORT_FIXTURE,
+  FALLBACK_REPORT_RECORD,
+  FALLBACK_REPORTS_LIST,
+} from './report-fixtures.ts';
 
 export class ProblemDetailsClientError extends Error {
   public readonly status: number;
@@ -771,6 +784,126 @@ export class ApiClient {
           'Historical similarity does not guarantee current causation. Always verify preconditions before executing runbook actions.',
       };
     }
+  }
+
+  public async getIncidentReport(
+    incidentId: string,
+    format: ReportExportFormat = 'json'
+  ): Promise<{ contentType: string; filename: string; content: string; data?: IncidentReportData }> {
+    try {
+      return await this.request<{ contentType: string; filename: string; content: string; data?: IncidentReportData }>(
+        `/api/v1/incidents/${incidentId}/report?format=${format}`
+      );
+    } catch (err: unknown) {
+      if (err instanceof ProblemDetailsClientError && err.status === 403) throw err;
+      const fixture = FALLBACK_REPORT_FIXTURE;
+      if (format === 'md' || format === 'markdown') {
+        return {
+          contentType: 'text/markdown; charset=utf-8',
+          filename: `incident-report-${fixture.incident.number.toLowerCase()}.md`,
+          content: FALLBACK_REPORT_RECORD.narrativeMarkdown,
+          data: fixture,
+        };
+      }
+      return {
+        contentType: 'application/json; charset=utf-8',
+        filename: `incident-report-${fixture.incident.number.toLowerCase()}.json`,
+        content: JSON.stringify(fixture, null, 2),
+        data: fixture,
+      };
+    }
+  }
+
+  public async generateIncidentReport(
+    incidentId: string,
+    body: Record<string, unknown> = {},
+    userRole: UserRole = 'responder'
+  ): Promise<ReportRecord> {
+    try {
+      return await this.request<ReportRecord>(`/api/v1/incidents/${incidentId}/reports/generate`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+        headers: {
+          'x-user-role': userRole,
+        },
+      });
+    } catch (err: unknown) {
+      if (err instanceof ProblemDetailsClientError) throw err;
+      return {
+        ...FALLBACK_REPORT_RECORD,
+        incidentId,
+        version: 2,
+        updatedAt: new Date().toISOString(),
+      };
+    }
+  }
+
+  public async listReports(params?: {
+    status?: ReportStatus;
+    incidentId?: string;
+    page?: number;
+    limit?: number;
+  }): Promise<PaginatedResponse<ReportRecord>> {
+    try {
+      const sp = new URLSearchParams();
+      if (params?.status) sp.set('status', params.status);
+      if (params?.incidentId) sp.set('incidentId', params.incidentId);
+      if (params?.page) sp.set('page', String(params.page));
+      if (params?.limit) sp.set('limit', String(params.limit));
+      const qs = sp.toString() ? `?${sp.toString()}` : '';
+      return await this.request<PaginatedResponse<ReportRecord>>(`/api/v1/reports${qs}`);
+    } catch (err: unknown) {
+      if (err instanceof ProblemDetailsClientError && err.status === 403) throw err;
+      return {
+        data: FALLBACK_REPORTS_LIST,
+        pagination: {
+          page: params?.page || 1,
+          limit: params?.limit || 20,
+          total: FALLBACK_REPORTS_LIST.length,
+          totalPages: 1,
+          hasNext: false,
+          hasPrev: false,
+        },
+      };
+    }
+  }
+
+  public async getReportById(reportId: string): Promise<ReportRecord> {
+    try {
+      return await this.request<ReportRecord>(`/api/v1/reports/${reportId}`);
+    } catch (err: unknown) {
+      if (err instanceof ProblemDetailsClientError && err.status === 403) throw err;
+      const found = FALLBACK_REPORTS_LIST.find((r) => r.id === reportId);
+      if (found) return found;
+      return FALLBACK_REPORT_RECORD;
+    }
+  }
+
+  public async updateReportNarrative(
+    reportId: string,
+    dto: UpdateReportNarrativeDto,
+    userRole: UserRole = 'responder'
+  ): Promise<ReportRecord> {
+    return this.request<ReportRecord>(`/api/v1/reports/${reportId}`, {
+      method: 'PUT',
+      body: JSON.stringify(dto),
+      headers: {
+        'x-user-role': userRole,
+      },
+    });
+  }
+
+  public async downloadEvidence(
+    evidenceId: string,
+    format: 'json' | 'raw' = 'json',
+    userRole: UserRole = 'responder'
+  ): Promise<EvidenceDownloadPackage> {
+    return this.request<EvidenceDownloadPackage>(`/api/v1/evidence/${evidenceId}/download?format=${format}`, {
+      method: 'GET',
+      headers: {
+        'x-user-role': userRole,
+      },
+    });
   }
 
   public async ingestDeployment(dto: TelemetryDeploymentDto): Promise<IngestDeploymentResponse> {

@@ -108,6 +108,16 @@ export function Navbar() {
           >
             Runbooks
           </Link>
+          <Link
+            href="/reports"
+            className={`px-3 py-1.5 rounded-md transition-colors ${
+              isNavActive('/reports')
+                ? 'text-[var(--text-primary)] bg-[var(--surface-raised)] font-semibold'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-raised)]'
+            }`}
+          >
+            Reports
+          </Link>
         </nav>
 
         {/* Right-Side Controls: Radar, Scenario Button, Role Switcher & Auth */}

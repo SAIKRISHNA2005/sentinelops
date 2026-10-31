@@ -493,6 +493,29 @@ SentinelOps is an autonomous AI-powered reliability engineering and incident rem
     - `tests/reports-and-evidence-export-verification.test.mjs` (14 tests passed across 7 suites).
   - Monorepo Test Baseline: **357 tests passing across 145 test suites** with zero failures.
 
+- **Shylesh Kumar (Frontend & Product Lead):**
+  - Overview Dashboard Enhancements (`apps/web/app/page.tsx` & `apps/web/components/dashboard/`):
+    - `SeverityBreakdownCard.tsx`: Visual breakdown by severity (`SEV-1 Critical`, `SEV-2 High`, `SEV-3 Medium`, `SEV-4 Low`) with direct links to filtered triage queues.
+    - `DegradedServicesBoard.tsx`: Services status board with health badges, P99 latency, 5xx error rate, and active incident links.
+    - `TelemetryTrendCard.tsx`: Custom SVG time-series visualizer supporting `1h`, `6h`, `24h`, and `7d` windows with error-rate and latency percentiles, recovery ceilings, and explicit "telemetry metrics unavailable" fallback states (never artificial zeros).
+    - `RecentActivityFeed.tsx`: Correlated stream of Prometheus alerts, CI/CD events, active investigations counter, and simulated remediation verification badges.
+    - Prominent `[SYNTHETIC DATA]` disclosure banner and interactive simulation launcher ("Trigger Demo Incident Simulation").
+  - Incident Workspace Top-Level Tab Bar (`apps/web/app/incidents/[id]/page.tsx`):
+    - Top-level operational tabs: `All Sections`, `Topology & AI`, `Evidence Explorer`, `Remediation & Guardrails`, `Runbooks & Similarity`, `Timeline Journal`, and `Post-Incident Report (Appendix K)`.
+  - Post-Incident Report UI Components (`apps/web/components/reports/`):
+    - `ReportViewerCard.tsx`: Rendered Appendix K report inspection view with Dual Export ("Export JSON" and "Export Markdown"), role-gated evidence package download, and role-gated narrative editor launcher.
+    - `ReportEditorModal.tsx`: Live Markdown editor with preview, optimistic concurrency protection (`version`), and disclaimers affirming authoritative facts (timeline, diagnostics, actions, verification) are immutable.
+    - Dedicated reports repository page: `apps/web/app/reports/page.tsx` with status filters and pagination controls.
+    - Added `Reports` link to top navigation (`Navbar.tsx`).
+  - Offline Fixtures & API Client (`apps/web/lib/`):
+    - Added canonical fixtures in `report-fixtures.ts` (`FALLBACK_REPORT_FIXTURE`, `FALLBACK_REPORT_RECORD`, `FALLBACK_REPORTS_LIST`).
+    - Implemented typed API methods in `api-client.ts`: `getIncidentReport`, `generateIncidentReport`, `listReports`, `getReportById`, `updateReportNarrative`, `downloadEvidence`.
+  - Next.js Production Build:
+    - `pnpm --filter @sentinelops/web build` passed cleanly (exit code 0; all 10 routes compiled).
+  - Automated Verification:
+    - `tests/frontend-dashboard-reports-verification.test.mjs` (11 tests passed across 5 suites).
+  - Monorepo Test Baseline: **368 tests passing across 150 test suites** with zero failures.
+
 ---
 
 ## 3. Decisions Made (Binding Architecture)
