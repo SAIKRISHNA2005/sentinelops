@@ -27,5 +27,11 @@
     "incident-remediation"
   ],
   "author": "SentinelOps Core Team",
-  "license": "MIT"
+  "license": "MIT",
+  "pnpm": {
+    "overrides": {
+      "postcss": "^8.5.32",
+      "zod": "^4.6.7"
+    }
+  }
 }
