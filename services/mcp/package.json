@@ -11,7 +11,6 @@
     "@sentinelops/contracts": "workspace:*",
     "@sentinelops/agent-runtime": "workspace:*",
     "@sentinelops/config": "workspace:*",
-    "zod": "^3.23.8"
+    "zod": "^4.6.7"
   }
 }
-
