@@ -51,7 +51,7 @@ export function validateBrowserConfig(rawEnv: Record<string, string | undefined>
 
   const result = BrowserConfigSchema.safeParse(rawEnv);
   if (!result.success) {
-    const errorDetails = result.error.errors
+    const errorDetails = (result.error.issues || result.error.errors || [])
       .map((e) => `  - ${e.path.join('.')}: ${e.message}`)
       .join('\n');
     throw new Error(`[Configuration Error] Browser environment validation failed:\n${errorDetails}`);

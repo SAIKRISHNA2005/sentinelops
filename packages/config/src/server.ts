@@ -50,7 +50,7 @@ export type ServerConfig = z.infer<typeof ServerConfigSchema>;
 export function validateServerConfig(rawEnv: Record<string, string | undefined> = process.env): ServerConfig {
   const result = ServerConfigSchema.safeParse(rawEnv);
   if (!result.success) {
-    const errorDetails = result.error.errors
+    const errorDetails = (result.error.issues || result.error.errors || [])
       .map((e) => `  - ${e.path.join('.')}: ${e.message}`)
       .join('\n');
     throw new Error(`[Configuration Error] Server environment validation failed:\n${errorDetails}`);
