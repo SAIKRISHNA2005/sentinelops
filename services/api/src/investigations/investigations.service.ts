@@ -11,12 +11,12 @@ import {
   MockProvider,
   ToolRegistry,
   AgentIdentityService,
-} from '@sentinelops/agent-runtime';
+} from '../../../../packages/agent-runtime/src/index.ts';
 import type {
   InvestigationReport,
   InvestigationEvent,
   EvidencePackage,
-} from '@sentinelops/contracts';
+} from '../contracts.ts';
 
 export interface StoredInvestigation {
   id: string;

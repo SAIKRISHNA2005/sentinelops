@@ -22,6 +22,9 @@ COPY packages/agent-runtime/ ./packages/agent-runtime/
 COPY database/ ./database/
 COPY services/api/ ./services/api/
 
+# Install runtime production dependencies (zod)
+RUN npm install --omit=dev --no-package-lock zod@^4.6.7
+
 # Stage 2: Production Runtime
 FROM node:24-alpine AS runner
 
@@ -35,6 +38,7 @@ ENV NODE_ENV=production
 ENV PORT=3001
 
 # Copy application artifacts from builder
+COPY --from=builder --chown=node:node /app/node_modules /app/node_modules
 COPY --from=builder --chown=node:node /app/packages /app/packages
 COPY --from=builder --chown=node:node /app/database /app/database
 COPY --from=builder --chown=node:node /app/services/api /app/services/api
@@ -51,4 +55,3 @@ HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=3 \
 
 # Launch NestJS API server
 CMD ["node", "--experimental-strip-types", "services/api/src/main.ts"]
-

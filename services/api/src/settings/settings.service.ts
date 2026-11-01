@@ -8,8 +8,8 @@ import {
   LlmProviderRouter,
   OpenRouterProvider,
   MockProvider,
-} from '@sentinelops/agent-runtime';
-import type { ProviderConfigStatus } from '@sentinelops/contracts';
+} from '../../../../packages/agent-runtime/src/index.ts';
+import type { ProviderConfigStatus } from '../contracts.ts';
 
 export class SettingsService {
   private readonly router: LlmProviderRouter;
