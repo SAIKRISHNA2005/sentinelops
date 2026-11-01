@@ -86,6 +86,10 @@ jobs:
       LLM_EXTERNAL_DATA_ENABLED: 'false'
       DATABASE_URL: postgresql://sentinel:sentinel_password@localhost:5432/sentinelops_test
       ALLOW_DB_TARGET: local
+      # GitHub Actions secret names mapped to the runtime env var names the application code reads
+      GITHUB_WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET_GITHUB }}
+      WEBHOOK_SIGNING_SECRET: ${{ secrets.WEBHOOK_SIGNING_SECRET }}
+      INGESTION_API_TOKEN: ${{ secrets.INGESTION_API_TOKEN }}
 
     steps:
       - name: Checkout Repository
@@ -138,6 +142,10 @@ jobs:
     env:
       DATABASE_URL: postgresql://sentinel:sentinel_password@localhost:5432/sentinelops_migrations_test
       ALLOW_DB_TARGET: local
+      # GitHub Actions secret names mapped to the runtime env var names the application code reads
+      GITHUB_WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET_GITHUB }}
+      WEBHOOK_SIGNING_SECRET: ${{ secrets.WEBHOOK_SIGNING_SECRET }}
+      INGESTION_API_TOKEN: ${{ secrets.INGESTION_API_TOKEN }}
 
     steps:
       - name: Checkout Repository
@@ -287,4 +295,5 @@ jobs:
 
       - name: Run Frontend Security & E2E Verification
         run: node --test tests/frontend-security-and-e2e-verification.test.mjs
+
 
