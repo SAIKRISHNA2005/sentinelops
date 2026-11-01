@@ -13,8 +13,12 @@ WORKDIR /app
 # Install security updates
 RUN apk update && apk upgrade && rm -rf /var/cache/apk/*
 
-# Copy workspace dependencies
+# Copy all workspace package dependencies required by the API
+# Dependency chain: api -> agent-runtime -> contracts + core + telemetry
 COPY packages/contracts/ ./packages/contracts/
+COPY packages/core/ ./packages/core/
+COPY packages/telemetry/ ./packages/telemetry/
+COPY packages/agent-runtime/ ./packages/agent-runtime/
 COPY database/ ./database/
 COPY services/api/ ./services/api/
 
