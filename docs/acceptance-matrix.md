@@ -384,6 +384,19 @@ Every platform requirement across SentinelOps is tracked in this matrix and clas
 
 ---
 
+### Milestone: Hosted Deployment & Backend Smoke Verification (Profile H)
+
+| Requirement ID | Description | Spec Traceability | Owner | Implementation Artifact | Verification Command / Suite | Acceptance Status | Proof ID / Notes |
+|---|---|---|---|---|---|---|---|
+| **REQ-BE-DEP-001** | Declarative Render Web Service Blueprint (`infra/render/render.yaml`, Docker Runtime, Health Probe `/health/liveness`) | Spec §4, §20, §24 | Sai Krishnaa | [`infra/render/render.yaml`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/infra/render/render.yaml) | `node --test tests/hosted-deployment-verification.test.mjs` (Suites 1–2) | **PASS — automated** | EV-031 / PR |
+| **REQ-BE-DEP-002** | Profile H Worker-Disabled Invariant (`WORKER_ENABLED=false`, Synchronous Fixture Mode) & 512 MB Memory Budget | Spec §4.2, §20.1 | Sai Krishnaa | [`infra/render/README.md`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/infra/render/README.md) | `node --test tests/hosted-deployment-verification.test.mjs` (Suite 1) | **PASS — automated** | EV-031 / PR |
+| **REQ-BE-DEP-003** | Automated Live Render Smoke Test Runner (6 Probes: Liveness, Ping, Services, Incidents, CORS, Viewer RBAC Rejection) | Spec §24.2, §25 | Sai Krishnaa | [`scripts/test-hosted-backend-smoke.mjs`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/scripts/test-hosted-backend-smoke.mjs) | `node scripts/test-hosted-backend-smoke.mjs` (6/6 Live Passed) | **PASS — automated** | EV-031 / Live |
+| **REQ-BE-DEP-004** | GitHub Actions Automated Hosted Deployment Smoke Workflow (`deploy-render-smoke.yml`) | Spec §19, §24 | Sai Krishnaa | [`.github/workflows/deploy-render-smoke.yml`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/.github/workflows/deploy-render-smoke.yml) | `node --test tests/hosted-deployment-verification.test.mjs` (Suite 4) | **PASS — automated** | EV-031 / PR |
+| **REQ-BE-DEP-005** | Production Profile H Architecture, Zero Secrets & Emergency Rollback Runbook Documentation | Spec §4, §15, §24 | Sai Krishnaa | [`docs/deployment.md`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/docs/deployment.md) | `node --test tests/hosted-deployment-verification.test.mjs` (Suite 6) | **PASS — automated** | EV-031 / PR |
+| **REQ-BE-DEP-006** | Public Demo Visitor Guide (Role Distinction, Simulated-Only Guardrail, Free-Tier Safeguards) | Spec §10, §24.2 | Sai Krishnaa | [`docs/public-demo.md`](file:///c:/Users/saikr/OneDrive/Desktop/sentinelops/docs/public-demo.md) | Documentation & Verification Audit | **PASS — manual** | EV-031 / PR |
+
+---
+
 ## 16. Profile Coverage Status
 
 - **Profile H (Hosted Public Portfolio):**
