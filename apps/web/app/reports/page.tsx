@@ -14,6 +14,7 @@ import type { ReportRecord, ReportStatus, UpdateReportNarrativeDto } from '../..
 import { ReportViewerCard } from '../../components/reports/ReportViewerCard';
 import { ReportEditorModal } from '../../components/reports/ReportEditorModal';
 import { FixturePill } from '../../components/ui/FixturePill';
+import { Breadcrumbs } from '../../components/navigation/Breadcrumbs';
 import { FALLBACK_REPORT_RECORD, FALLBACK_REPORTS_LIST } from '../../lib/report-fixtures';
 
 export default function ReportsPage() {
@@ -87,6 +88,9 @@ export default function ReportsPage() {
 
   return (
     <main className="space-y-6" role="main" aria-label="Post-Incident Reports">
+      {/* Top Breadcrumb */}
+      <Breadcrumbs items={[{ label: 'POST-MORTEM REPORTS', active: true }]} />
+
       {/* Page Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
         <div>

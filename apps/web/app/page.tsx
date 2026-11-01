@@ -2,14 +2,15 @@
 
 /**
  * SentinelOps Command Center & Operational Overview Dashboard
- * Traceability: Spec §6 Feature 10, §14.3, Appendix K, Appendix N.1, Section 12
+ * Traceability: Spec §6 Feature 10, §10, §14.3, Appendix K, Appendix N.1
  * Author: Shylesh Kumar (Frontend & Product Lead)
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { SeverityBadge, StatusBadge } from '../components/ui/Badge';
 import { FixturePill } from '../components/ui/FixturePill';
+import { Breadcrumbs } from '../components/navigation/Breadcrumbs';
 import {
   TelemetryTrendCard,
   SeverityBreakdownCard,
@@ -19,12 +20,43 @@ import {
   UpstashQuotaCard,
   PerformanceProfilerCard,
 } from '../components/dashboard';
+import { MissionControlGateway } from '../components/dashboard/MissionControlGateway';
+import { InteractiveChaosDock } from '../components/scenarios/InteractiveChaosDock';
 import { ScenarioTriggerModal } from '../components/scenarios/ScenarioTriggerModal';
 import { useAuth } from '../contexts/AuthContext';
+import type { UserRole } from '../lib/contracts';
+
+const ONBOARDING_KEY = 'sentinelops_visited_gateway';
 
 export default function HomePage() {
-  const { user } = useAuth();
+  const { user, role, switchRole } = useAuth();
+  const [viewMode, setViewMode] = useState<'gateway' | 'dashboard'>('dashboard');
   const [isTriggerModalOpen, setIsTriggerModalOpen] = useState(false);
+
+  // Check if first-time visitor to offer guided onboarding gateway
+  useEffect(() => {
+    try {
+      if (typeof window !== 'undefined') {
+        const hasVisited = localStorage.getItem(ONBOARDING_KEY);
+        if (!hasVisited) {
+          setViewMode('gateway');
+        }
+      }
+    } catch {
+      // Ignore localStorage errors
+    }
+  }, []);
+
+  const handleEnterDashboard = (selectedRole: UserRole) => {
+    try {
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(ONBOARDING_KEY, 'true');
+      }
+    } catch {
+      // Ignore
+    }
+    setViewMode('dashboard');
+  };
 
   const sampleIncidents = [
     {
@@ -49,40 +81,58 @@ export default function HomePage() {
     },
   ];
 
+  if (viewMode === 'gateway') {
+    return <MissionControlGateway onEnterDashboard={handleEnterDashboard} />;
+  }
+
   return (
     <main className="space-y-8" role="main" aria-label="Command Center Dashboard">
+      {/* Top Breadcrumb & Mode Switcher */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
+        <Breadcrumbs items={[{ label: 'OPERATIONAL OVERVIEW', active: true }]} />
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setViewMode('gateway')}
+            className="text-xs font-mono text-[var(--accent-primary)] hover:underline flex items-center gap-1"
+          >
+            ← Show Welcome Gateway & Persona Selector
+          </button>
+        </div>
+      </div>
+
       {/* Synthetic Data Disclosure Banner */}
       <section
         data-testid="synthetic-data-disclosure"
-        className="rounded-lg border border-amber-500/30 bg-amber-950/20 px-4 py-2.5 flex items-center justify-between text-xs text-amber-300"
+        className="rounded-xl border border-amber-500/30 bg-amber-950/20 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-300"
         aria-label="Synthetic Data Disclosure"
       >
         <div className="flex items-center gap-2">
-          <FixturePill label="SYNTHETIC DATA" />
+          <FixturePill label="SYNTHETIC DEMO" />
           <span>
-            Profile H Demonstration Mode: Operating with pre-seeded synthetic fixtures, deterministic telemetry, and simulated-only actions.
+            Profile H Portfolio Mode: Operating with pre-seeded synthetic fixtures, deterministic telemetry, and simulated-only actions.
           </span>
         </div>
-        <span className="font-mono text-[11px] text-amber-400/80">SIMULATE-ONLY REMEDIATION</span>
+        <span className="font-mono text-[11px] text-amber-400/80">REMEDIATION LOCKED TO SIMULATE</span>
       </section>
 
       {/* Real-Time Rate Limiting & Cooldown Banner */}
       <RateLimitBanner />
 
       {/* Hero / Overview Banner with Trigger Demo Incident Launcher */}
-      <section className="relative overflow-hidden rounded-xl border border-slate-800 bg-slate-900/60 p-8">
+      <section className="relative overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-surface)]/90 backdrop-blur-xl p-8 sm:p-10 shadow-xl">
         <div className="max-w-3xl space-y-4">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-400">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-mono font-medium text-emerald-400 border border-emerald-500/20">
+              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
               Autonomous Reliability Engine Active
             </span>
             <FixturePill label="SYNTHETIC SCENARIO" />
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-100 sm:text-4xl">
+          <h1 className="text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl font-mono">
             SentinelOps Command Center
           </h1>
-          <p className="text-base leading-relaxed text-slate-400">
+          <p className="text-sm sm:text-base leading-relaxed text-[var(--text-secondary)]">
             Autonomous reliability engineering platform combining bounded LangGraph multi-agent diagnostic loops
             with deterministic, simulated-only remediation guardrails and Appendix K post-incident reporting.
           </p>
@@ -90,56 +140,121 @@ export default function HomePage() {
           <div className="flex flex-wrap items-center gap-3.5 pt-2">
             <Link
               href="/incidents"
-              className="inline-flex items-center justify-center rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 shadow"
+              className="inline-flex items-center justify-center rounded-lg bg-[var(--accent-primary)] px-4 py-2.5 text-xs font-mono font-bold text-slate-950 transition hover:bg-sky-400 shadow"
             >
               Open Incident Triage Queue &rarr;
             </Link>
 
-            {/* Prominent Demo Incident Simulation Launcher */}
             <button
               type="button"
               data-testid="trigger-demo-incident-button"
               onClick={() => setIsTriggerModalOpen(true)}
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-rose-600/70 bg-rose-950/40 px-4 py-2.5 text-sm font-semibold text-rose-200 transition hover:bg-rose-900/60"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-rose-500/40 bg-rose-950/30 px-4 py-2.5 text-xs font-mono font-bold text-rose-200 transition hover:bg-rose-900/50"
             >
               <span className="h-2 w-2 rounded-full bg-rose-400 animate-ping" />
-              Trigger Demo Incident Simulation
+              Scenario Catalog Modal
             </button>
           </div>
         </div>
       </section>
 
+      {/* Active Interactive Chaos & Fault Injector Dock */}
+      <InteractiveChaosDock />
+
       {/* Quick Metrics Bar */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Quick Metrics">
-        <div className="rounded-lg border border-slate-800 bg-slate-900/40 p-5">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Execution Profile</span>
+        <div className="glass-panel p-5">
+          <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[var(--text-muted)]">Execution Profile</span>
           <div className="mt-2 flex items-baseline gap-2">
-            <p className="text-3xl font-bold tracking-tight text-emerald-400">Profile H</p>
-            <span className="text-xs text-slate-500">Portfolio</span>
+            <p className="text-2xl font-bold font-mono tracking-tight text-emerald-400">Profile H</p>
+            <span className="text-xs text-[var(--text-muted)]">Portfolio</span>
           </div>
-          <span className="mt-1 block text-xs text-slate-500">Vercel + Render + Supabase + Upstash</span>
+          <span className="mt-1 block text-xs text-[var(--text-muted)]">Vercel + Render + Supabase + Upstash</span>
         </div>
 
-        <div className="rounded-lg border border-slate-800 bg-slate-900/40 p-5">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Active Incidents</span>
-          <p className="mt-2 text-3xl font-bold tracking-tight text-slate-100">1</p>
+        <div className="glass-panel p-5">
+          <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[var(--text-muted)]">Active Incidents</span>
+          <p className="mt-2 text-2xl font-bold font-mono tracking-tight text-[var(--text-primary)]">1</p>
           <div className="mt-1 flex items-center gap-1.5 text-xs text-amber-400">
             <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
             1 critical awaiting review
           </div>
         </div>
 
-        <div className="rounded-lg border border-slate-800 bg-slate-900/40 p-5">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Remediation Policy</span>
-          <p className="mt-2 text-3xl font-bold tracking-tight text-cyan-400">Simulate</p>
-          <span className="mt-1 block text-xs text-slate-500">Live cloud mutations locked</span>
+        <div className="glass-panel p-5">
+          <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[var(--text-muted)]">Remediation Policy</span>
+          <p className="mt-2 text-2xl font-bold font-mono tracking-tight text-cyan-400">Simulate</p>
+          <span className="mt-1 block text-xs text-[var(--text-muted)]">Live cloud mutations locked</span>
         </div>
 
-        <div className="rounded-lg border border-slate-800 bg-slate-900/40 p-5">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Monitored Services</span>
-          <p className="mt-2 text-3xl font-bold tracking-tight text-slate-200">3</p>
-          <span className="mt-1 block text-xs text-slate-500">Checkout (Degraded), Inventory, Notify</span>
+        <div className="glass-panel p-5">
+          <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[var(--text-muted)]">Monitored Services</span>
+          <p className="mt-2 text-2xl font-bold font-mono tracking-tight text-[var(--text-primary)]">3</p>
+          <span className="mt-1 block text-xs text-[var(--text-muted)]">Checkout (Degraded), Inventory, Notify</span>
         </div>
+      </section>
+
+      {/* Navigation Quick Directory to Key SRE Surfaces */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Console Workspaces">
+        <Link
+          href="/services"
+          className="glass-card-interactive p-5 flex flex-col justify-between group"
+        >
+          <div className="space-y-1">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-xs font-bold text-[var(--accent-primary)]">SERVICES</span>
+              <span className="text-xs text-emerald-400">3 Online</span>
+            </div>
+            <h3 className="text-sm font-semibold text-[var(--text-primary)]">Services Catalog</h3>
+            <p className="text-xs text-[var(--text-muted)]">Monitored tiers, SLI/SLO budgets, and live health status.</p>
+          </div>
+          <span className="mt-4 text-xs font-mono text-[var(--accent-primary)] group-hover:underline">Explore Services &rarr;</span>
+        </Link>
+
+        <Link
+          href="/runbooks"
+          className="glass-card-interactive p-5 flex flex-col justify-between group"
+        >
+          <div className="space-y-1">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-xs font-bold text-[var(--accent-primary)]">RUNBOOKS</span>
+              <span className="text-xs text-cyan-400">Automated</span>
+            </div>
+            <h3 className="text-sm font-semibold text-[var(--text-primary)]">Remediation Playbooks</h3>
+            <p className="text-xs text-[var(--text-muted)]">Pre-verified rollback, restart, and scaling workflows.</p>
+          </div>
+          <span className="mt-4 text-xs font-mono text-[var(--accent-primary)] group-hover:underline">View Playbooks &rarr;</span>
+        </Link>
+
+        <Link
+          href="/reports"
+          className="glass-card-interactive p-5 flex flex-col justify-between group"
+        >
+          <div className="space-y-1">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-xs font-bold text-[var(--accent-primary)]">REPORTS</span>
+              <span className="text-xs text-purple-400">Exportable</span>
+            </div>
+            <h3 className="text-sm font-semibold text-[var(--text-primary)]">Post-Mortem Reports</h3>
+            <p className="text-xs text-[var(--text-muted)]">One-click incident summary, timeline, and markdown export.</p>
+          </div>
+          <span className="mt-4 text-xs font-mono text-[var(--accent-primary)] group-hover:underline">Generate Reports &rarr;</span>
+        </Link>
+
+        <Link
+          href="/jobs"
+          className="glass-card-interactive p-5 flex flex-col justify-between group"
+        >
+          <div className="space-y-1">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-xs font-bold text-[var(--accent-primary)]">BACKGROUND JOBS</span>
+              <span className="text-xs text-amber-400">Durable</span>
+            </div>
+            <h3 className="text-sm font-semibold text-[var(--text-primary)]">PostgreSQL Job Queue</h3>
+            <p className="text-xs text-[var(--text-muted)]">Transactional SKIP LOCKED queue with lease recovery.</p>
+          </div>
+          <span className="mt-4 text-xs font-mono text-[var(--accent-primary)] group-hover:underline">Monitor Queue &rarr;</span>
+        </Link>
       </section>
 
       {/* Grid: Severity Breakdown & Monitored Services Status Board */}
@@ -167,20 +282,20 @@ export default function HomePage() {
       {/* Recent Incidents Feed */}
       <section className="space-y-4" aria-label="Recent Incident Stream">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold tracking-tight text-slate-100">Recent Incident Stream</h2>
-          <Link href="/incidents" className="text-xs font-semibold text-emerald-400 hover:underline">
+          <h2 className="text-base font-bold font-mono text-[var(--text-primary)]">Recent Incident Stream</h2>
+          <Link href="/incidents" className="text-xs font-mono text-[var(--accent-primary)] hover:underline">
             View all incidents &rarr;
           </Link>
         </div>
-        <div className="divide-y divide-slate-800 rounded-lg border border-slate-800 bg-slate-900/30">
+        <div className="divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-surface)] overflow-hidden">
           {sampleIncidents.map((inc) => (
             <div
               key={inc.id}
-              className="flex flex-wrap items-center justify-between gap-4 p-4 transition hover:bg-slate-800/20"
+              className="flex flex-wrap items-center justify-between gap-4 p-4 transition hover:bg-[var(--surface-raised)]"
             >
               <div className="flex items-center gap-3">
-                <span className="font-mono text-sm font-bold text-emerald-400">{inc.incidentNumber}</span>
-                <span className="text-sm font-medium text-slate-200">{inc.title}</span>
+                <span className="font-mono text-sm font-bold text-[var(--accent-primary)]">{inc.incidentNumber}</span>
+                <span className="text-sm font-medium text-[var(--text-primary)]">{inc.title}</span>
                 <FixturePill />
               </div>
               <div className="flex items-center gap-3">
@@ -188,9 +303,9 @@ export default function HomePage() {
                 <StatusBadge status={inc.status} />
                 <Link
                   href={`/incidents/${inc.id}`}
-                  className="rounded bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-300 hover:bg-slate-700"
+                  className="rounded-lg bg-[var(--surface-raised)] px-3 py-1.5 text-xs font-mono font-semibold text-[var(--text-primary)] hover:bg-[var(--accent-primary)] hover:text-slate-950 transition-colors border border-[var(--border-subtle)]"
                 >
-                  Triage &rarr;
+                  Triage Workspace &rarr;
                 </Link>
               </div>
             </div>

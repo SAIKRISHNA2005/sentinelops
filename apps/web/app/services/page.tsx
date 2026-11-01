@@ -12,6 +12,7 @@ import { ApiClient, ProblemDetailsClientError } from '../../lib/api-client';
 import type { ServiceSummary, ServiceTier } from '../../lib/contracts';
 import { TierBadge } from '../../components/ui/Badge';
 import { FixturePill } from '../../components/ui/FixturePill';
+import { Breadcrumbs } from '../../components/navigation/Breadcrumbs';
 
 const FALLBACK_SERVICES: ServiceSummary[] = [
   {
@@ -112,6 +113,9 @@ export default function ServicesPage() {
 
   return (
     <div className="space-y-6">
+      {/* Top Breadcrumb */}
+      <Breadcrumbs items={[{ label: 'SERVICES REGISTRY', active: true }]} />
+
       {/* Page Header */}
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
         <div>
