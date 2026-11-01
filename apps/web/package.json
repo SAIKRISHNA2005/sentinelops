@@ -16,7 +16,7 @@
     "next": "15.5.28",
     "react": "19.0.0-rc-65a56d0e-20241020",
     "react-dom": "19.0.0-rc-65a56d0e-20241020",
-    "tailwind-merge": "^2.5.4"
+    "tailwind-merge": "^3.7.0"
   },
   "devDependencies": {
     "@types/node": "^22.8.1",
