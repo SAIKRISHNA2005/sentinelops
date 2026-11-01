@@ -723,6 +723,28 @@ SentinelOps is an autonomous AI-powered reliability engineering and incident rem
   - Verification Suite:
     - `tests/hosted-deployment-verification.test.mjs` (10 tests passed across 6 test suites).
   - Monorepo Test Baseline: **519 tests passing across 199 test suites** with zero failures.
+- **Shylesh Kumar (Frontend & Product Lead):**
+  - Branch: `feature/hosted-deployment/shylesh`
+  - Vercel Deployment Configuration (`apps/web/vercel.json`):
+    - Configured `"framework": "nextjs"`, `cleanUrls`, and production security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Strict-Transport-Security`, `Referrer-Policy`, `Permissions-Policy`).
+  - Vercel Production Deployment Manual (`docs/vercel-deployment.md`):
+    - Detailed `apps/web` root directory isolation, environment variable separation table, cold-start mitigation, and 3-stage emergency rollback runbook.
+  - Automated Live Hosted Frontend Smoke Runner (`scripts/test-hosted-frontend-smoke.mjs`):
+    - Implemented and executed 6 diagnostic probes against `https://sentinelops-black.vercel.app` and `https://sentinelops-api-ug89.onrender.com`:
+      - Probe 1: Root console landing (GET /) -> 200 OK
+      - Probe 2: Static asset and compiled CSS delivery -> 200 OK
+      - Probe 3: HTTP security headers compliance (CSP, nosniff, frame denial) -> PASS
+      - Probe 4: Core console routes reachability (/incidents, /services, /reports, /runbooks, /jobs, /login) -> 200 OK
+      - Probe 5: Backend API connectivity probe (Render health ping) -> 200 OK
+      - Probe 6: Semantic layout structure and truthful fixture markers -> PASS
+    - Verified LIVE: 6 / 6 probes passed in 1.7 seconds.
+  - Video A Portfolio Demonstration Walkthrough (`docs/video-a-walkthrough.md`):
+    - Authored authoritative 8-scene director's recording script with exact timestamps (00:00 to 14:15), narrator cues, exact-SHA inspection demo, and simulated-only safety boundary verification.
+  - Dedicated Automated Verification Suite (`tests/hosted-frontend-and-walkthrough-verification.test.mjs`):
+    - Authored 7 automated tests across 5 suites asserting Vercel configuration, smoke runner mechanics, Video A specifications, UI safety guardrails (`ActionGateButton`, `ColdStartRadar`), and zero secret leaks.
+  - Shared Documentation & Handoff Synchronization:
+    - Updated `docs/team/hosted-deployment-handoff.md` with joint acceptance ledger and verification evidence.
+  - Monorepo Test Baseline: **526 tests passing across 204 test suites** with zero failures.
 
 ---
 
