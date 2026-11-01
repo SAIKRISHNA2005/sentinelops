@@ -14,6 +14,7 @@ import type { JobRecord, JobStatus, JobType } from '../../lib/contracts.ts';
 import { JobStatusBadge } from '../../components/jobs/JobStatusBadge.tsx';
 import { JobConsole } from '../../components/jobs/JobConsole.tsx';
 import { FALLBACK_JOBS } from '../../lib/job-fixtures.ts';
+import { Breadcrumbs } from '../../components/navigation/Breadcrumbs';
 
 export default function JobsPage() {
   const { user } = useAuth();
@@ -91,6 +92,9 @@ export default function JobsPage() {
 
   return (
     <div className="max-w-7xl mx-auto space-y-6">
+      {/* Top Breadcrumb */}
+      <Breadcrumbs items={[{ label: 'DURABLE JOB QUEUE', active: true }]} />
+
       {/* Page Header */}
       <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
         <div className="space-y-1">

@@ -19,6 +19,8 @@ import type {
 import { LEGAL_INCIDENT_TRANSITIONS } from '../../../lib/contracts';
 import { SeverityBadge, StatusBadge } from '../../../components/ui/Badge';
 import { FixturePill } from '../../../components/ui/FixturePill';
+import { Breadcrumbs } from '../../../components/navigation/Breadcrumbs';
+import { NextActionBanner } from '../../../components/incidents/NextActionBanner';
 import { ActionGateButton } from '../../../components/remediation/ActionGateButton';
 import { RemediationReviewPanel } from '../../../components/remediation/RemediationReviewPanel';
 import { SimilarIncidentsPanel } from '../../../components/runbooks/SimilarIncidentsPanel';
@@ -771,13 +773,13 @@ export default function IncidentDetailPage({ params }: IncidentPageProps) {
   return (
     <div className="space-y-6">
       {/* Top Banner: Breadcrumbs & Active Role Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-slate-800 bg-slate-900/60 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 glass-panel p-4">
         <div className="flex items-center gap-3">
-          <Link href="/incidents" className="text-xs text-slate-400 hover:text-slate-200 transition-colors">
-            &larr; Incident Queue
-          </Link>
-          <span className="text-slate-600">/</span>
-          <span className="font-mono text-xs font-bold text-emerald-400">{currentIncident.incidentNumber}</span>
+          <Breadcrumbs items={[{ label: 'INCIDENTS', href: '/incidents' }, { label: currentIncident.incidentNumber, active: true }]} />
+
+
+
+
           {currentIncident.isFixture && <FixturePill label="SYNTHETIC SCENARIO" />}
         </div>
 
@@ -794,6 +796,9 @@ export default function IncidentDetailPage({ params }: IncidentPageProps) {
           </select>
         </div>
       </div>
+
+      {/* Next Recommended Action Guidance Banner */}
+      <NextActionBanner status={currentIncident.status} onNavigateTab={(tab) => setActiveTab(tab)} />
 
       {/* Conflict Recovery Alert Banner */}
       {isConflict && (

@@ -12,6 +12,7 @@ import { ApiClient } from '../../lib/api-client';
 import type { IncidentSummary, IncidentSeverity, IncidentStatus } from '../../lib/contracts';
 import { SeverityBadge, StatusBadge } from '../../components/ui/Badge';
 import { FixturePill } from '../../components/ui/FixturePill';
+import { Breadcrumbs } from '../../components/navigation/Breadcrumbs';
 import { ScenarioTriggerModal } from '../../components/scenarios/ScenarioTriggerModal';
 
 // Fallback fixtures matching the contract when backend is in cold-start
@@ -103,6 +104,9 @@ export default function IncidentsPage() {
 
   return (
     <div className="space-y-6">
+      {/* Top Breadcrumb */}
+      <Breadcrumbs items={[{ label: 'INCIDENT TRIAGE QUEUE', active: true }]} />
+
       {/* Page Header */}
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
         <div>

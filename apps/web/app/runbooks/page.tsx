@@ -11,6 +11,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { ApiClient } from '../../lib/api-client';
 import { FALLBACK_RUNBOOKS } from '../../lib/runbook-fixtures';
 import { RunbooksConsole } from '../../components/runbooks/RunbooksConsole';
+import { Breadcrumbs } from '../../components/navigation/Breadcrumbs';
 import type { Runbook } from '../../lib/contracts';
 
 export default function RunbooksPage() {
@@ -52,6 +53,11 @@ export default function RunbooksPage() {
     );
   }
 
-  return <RunbooksConsole initialRunbooks={runbooks} userRole={userRole} />;
+  return (
+    <div className="space-y-6">
+      <Breadcrumbs items={[{ label: 'OPERATING RUNBOOKS', active: true }]} />
+      <RunbooksConsole initialRunbooks={runbooks} userRole={userRole} />
+    </div>
+  );
 }
 
