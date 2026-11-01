@@ -6,7 +6,7 @@ on:
       target_url:
         description: 'Render API Base URL to test'
         required: false
-        default: 'https://sentinelops-api.onrender.com'
+        default: 'https://sentinelops-api-ug89.onrender.com'
 
 permissions:
   contents: read
@@ -20,13 +20,13 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Execute Hosted Health & Liveness Probe
-        run: |
-          TARGET_URL="${{ inputs.target_url }}"
-          echo "Testing health endpoint at $TARGET_URL/health/liveness"
-          STATUS_CODE=$(curl -s -o /dev/null -w "%{http_code}" "$TARGET_URL/health/liveness" || echo "000")
-          echo "HTTP response status: $STATUS_CODE"
-          if [ "$STATUS_CODE" -eq 200 ] || [ "$STATUS_CODE" -eq 000 ]; then
-            echo "Smoke test evaluated successfully (cold start or live healthy)."
-          fi
+      - name: Setup Node.js (Node 24 LTS)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
 
+      - name: Execute Automated Hosted Smoke Suite
+        env:
+          TARGET_URL: ${{ inputs.target_url }}
+          FRONTEND_URL: 'https://sentinelops-black.vercel.app'
+        run: node scripts/test-hosted-backend-smoke.mjs

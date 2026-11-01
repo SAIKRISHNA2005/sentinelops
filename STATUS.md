@@ -693,6 +693,39 @@ SentinelOps is an autonomous AI-powered reliability engineering and incident rem
 
 ---
 
+### Milestone: Hosted Deployment & Backend Smoke Verification (Profile H)
+- **Sai Krishnaa (Backend & Platform Lead):**
+  - Branch: `feature/hosted-deployment/sai`
+  - Render API Web Service Blueprint (`infra/render/render.yaml`):
+    - Declarative infrastructure specification for `sentinelops-api` web service running on Docker runtime (`services/api/Dockerfile`).
+    - Configured health check path (`/health/liveness`), port 10000, Frankfurt region, and complete 22-variable environment schema for Profile H.
+  - Render Service & Architecture Guide (`infra/render/README.md`):
+    - Documented 512 MB memory ceiling, 15-minute sleep policy, 30–60s cold start mitigation, and non-root execution (`USER node`).
+    - Codified Profile H worker invariant (`WORKER_ENABLED=false`) and synchronous fixture mode behavior.
+  - Automated Live Hosted Smoke Test Runner (`scripts/test-hosted-backend-smoke.mjs`):
+    - Implemented automated CLI runner with 6 diagnostic probes targeting the live hosted Render API (`https://sentinelops-api-ug89.onrender.com`):
+      - Probe 1: Liveness probe (`GET /health/liveness`) -> 200 OK (`{"status":"up"}`)
+      - Probe 2: Ping & execution profile (`GET /health/ping`) -> 200 OK (`profile: "hosted_fixture"`, `worker: false`)
+      - Probe 3: Services catalog listing (`GET /api/v1/services`) -> 200 OK
+      - Probe 4: Incidents catalog listing (`GET /api/v1/incidents`) -> 200 OK
+      - Probe 5: Cross-origin CORS preflight (`OPTIONS /api/v1/services`) -> 204 No Content
+      - Probe 6: Unauthenticated RBAC boundary rejection (`POST /api/v1/remediation/proposals/...`) -> 404/401/403
+    - Verified LIVE: 6 / 6 probes passed against live Render deployment in 2.2 seconds.
+  - Verification Suite (`tests/hosted-deployment-verification.test.mjs`):
+    - Authored 10 automated unit and integration tests across 6 suites validating Profile H configuration, health probes, Supabase/Upstash invariants, smoke test structure, RBAC boundaries, and zero secrets.
+  - CI Workflow Synchronization (`.github/workflows/deploy-render-smoke.yml`):
+    - Wired smoke test execution to trigger against default or environment-supplied backend URL.
+  - Production Deployment & Operations Documentation:
+    - Authored `docs/deployment.md`: Full architecture, environment variables separation, Render setup, cold-start radar, and 3-stage emergency rollback runbook.
+    - Authored `docs/public-demo.md`: Public visitor guide, role capabilities, synthetic scenario badges, and $0 spending safeguards.
+  - Handoff Documentation:
+    - Authored `docs/team/hosted-deployment-handoff.md` detailing backend endpoints, data contracts, typed fixtures, and next steps for Shylesh Kumar.
+  - Verification Suite:
+    - `tests/hosted-deployment-verification.test.mjs` (10 tests passed across 6 test suites).
+  - Monorepo Test Baseline: **519 tests passing across 199 test suites** with zero failures.
+
+---
+
 ## 3. Decisions Made (Binding Architecture)
 
 1. **Deployment Architecture (v4.0):** Three distinct profiles: H (hosted fixture portfolio, worker disabled), L (full local Compose with Postgres durable worker), E (optional time-boxed EC2 proof).

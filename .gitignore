@@ -182,3 +182,12 @@ trivy-results.*
 backups/
 *.spdx.json
 dist-release/
+
+# ------------------------------------------------------------------------------
+# 16. Cloud Deployment & Hosted Smoke Testing Artifacts
+# ------------------------------------------------------------------------------
+.vercel/
+.render/
+smoke-output/
+*.deploy.local.*
+*.smoke.local.json
