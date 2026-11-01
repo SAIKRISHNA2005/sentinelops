@@ -30,7 +30,8 @@ const ONBOARDING_KEY = 'sentinelops_visited_gateway';
 
 export default function HomePage() {
   const { user, role, switchRole } = useAuth();
-  const [viewMode, setViewMode] = useState<'gateway' | 'dashboard'>('dashboard');
+  const [viewMode, setViewMode] = useState<'gateway' | 'dashboard'>('gateway');
+  const [showInlineChaos, setShowInlineChaos] = useState(false);
   const [isTriggerModalOpen, setIsTriggerModalOpen] = useState(false);
 
   // Check if first-time visitor to offer guided onboarding gateway
@@ -38,8 +39,8 @@ export default function HomePage() {
     try {
       if (typeof window !== 'undefined') {
         const hasVisited = localStorage.getItem(ONBOARDING_KEY);
-        if (!hasVisited) {
-          setViewMode('gateway');
+        if (hasVisited === 'true') {
+          setViewMode('dashboard');
         }
       }
     } catch {
@@ -159,7 +160,41 @@ export default function HomePage() {
       </section>
 
       {/* Active Interactive Chaos & Fault Injector Dock */}
-      <InteractiveChaosDock />
+      {/* Interactive Chaos & Fault Injector Lab Teaser */}
+      <section className="glass-panel p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-amber-500/20 bg-amber-950/10">
+        <div className="space-y-1 max-w-xl">
+          <div className="flex items-center gap-2">
+            <span className="text-amber-400 text-xs font-mono font-bold">⚡ RESILIENCE LAB</span>
+            <span className="text-xs text-[var(--text-muted)]">• 3 Failure Modes Ready</span>
+          </div>
+          <h2 className="text-base font-bold text-[var(--text-primary)]">Interactive Chaos & Fault Injector</h2>
+          <p className="text-xs text-[var(--text-secondary)]">
+            Inject synthetic incidents (Postgres pool leak, upstream circuit breaker, cache stampede) and observe real-time telemetry spikes and AI investigations.
+          </p>
+        </div>
+        <div className="flex items-center gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowInlineChaos(!showInlineChaos)}
+            className="px-3 py-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-raised)] hover:bg-[var(--surface-surface)] text-[var(--text-secondary)] font-mono text-xs transition-colors"
+          >
+            {showInlineChaos ? 'Hide Inline Dock' : 'Expand Inline'}
+          </button>
+          <Link
+            href="/scenarios"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-mono text-xs font-bold transition-all shadow"
+          >
+            <span>Launch Chaos Lab &rarr;</span>
+          </Link>
+        </div>
+      </section>
+
+      {/* Expandable In-Place Chaos Dock */}
+      {showInlineChaos && (
+        <section className="space-y-3">
+          <InteractiveChaosDock />
+        </section>
+      )}
 
       {/* Quick Metrics Bar */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Quick Metrics">
