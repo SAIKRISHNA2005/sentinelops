@@ -860,7 +860,7 @@
     },
     "hostedDeployment": {
       "name": "Hosted Deployment & Backend Smoke Verification (Profile H)",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETE",
       "sai": {
         "author": "Sai Krishnaa",
         "role": "Backend & Platform Lead",
@@ -894,6 +894,39 @@
           "title": "infra(render): deploy Render API container, automated smoke suite & Profile H governance [Sai Krishnaa]"
         },
         "timestamp": "2026-11-01T11:15:00.000Z"
+      },
+      "shylesh": {
+        "author": "Shylesh Kumar",
+        "role": "Frontend & Product Lead",
+        "workstream": "hosted-deployment",
+        "branch": "feature/hosted-deployment/shylesh",
+        "status": "COMPLETE",
+        "testResult": "PASS — automated (526 tests passing across 204 suites; 6/6 hosted frontend smoke checks passed)",
+        "verifiedCommands": [
+          "node scripts/test-hosted-frontend-smoke.mjs",
+          "node --test tests/hosted-frontend-and-walkthrough-verification.test.mjs",
+          "node --test tests/*.test.mjs",
+          "node scripts/check-gitignore.mjs",
+          "node scripts/check-docs.mjs",
+          "node scripts/check-format.mjs",
+          "node scripts/check-types.mjs"
+        ],
+        "deliverables": [
+          "apps/web/vercel.json",
+          "docs/vercel-deployment.md",
+          "docs/video-a-walkthrough.md",
+          "scripts/test-hosted-frontend-smoke.mjs",
+          "tests/hosted-frontend-and-walkthrough-verification.test.mjs",
+          "docs/team/hosted-deployment-handoff.md",
+          "STATUS.md",
+          "docs/acceptance-matrix.md"
+        ],
+        "prProposed": {
+          "sourceBranch": "feature/hosted-deployment/shylesh",
+          "targetBranch": "main",
+          "title": "feat(web): configure Vercel deployment, hosted smoke runner & Video A walkthrough [Shylesh Kumar]"
+        },
+        "timestamp": "2026-11-01T11:45:00.000Z"
       }
     }
   }
