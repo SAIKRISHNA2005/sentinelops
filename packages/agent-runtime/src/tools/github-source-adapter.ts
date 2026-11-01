@@ -4,8 +4,8 @@
  * Authors: Sai Krishnaa (Backend & Platform Lead)
  */
 
-import { redactString } from '@sentinelops/telemetry';
-import type { SourceSnippet, SourceUnavailable } from '@sentinelops/contracts';
+import { redactString } from '../../../telemetry/src/index.ts';
+import type { SourceSnippet, SourceUnavailable } from '../../../contracts/src/index.ts';
 
 export interface BoundedSourceLookupInput {
   repository: string;

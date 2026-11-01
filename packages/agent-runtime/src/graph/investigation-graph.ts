@@ -11,8 +11,8 @@ import type {
   InvestigationEventType,
   InvestigationReport,
   InvestigationResultStatus,
-} from '@sentinelops/contracts';
-import { evaluateDeterministicDiagnostics } from '@sentinelops/core';
+} from '../../../contracts/src/index.ts';
+import { evaluateDeterministicDiagnostics } from '../../../core/src/index.ts';
 import type { InvestigationGraphState } from './investigation-state.ts';
 import { type LlmProviderRouter } from '../providers/provider-router.ts';
 import { type ToolRegistry } from '../tools/tool-registry.ts';

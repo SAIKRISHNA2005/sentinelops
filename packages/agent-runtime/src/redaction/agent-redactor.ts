@@ -4,7 +4,7 @@
  * Authors: Sai Krishnaa (Backend & Platform Lead)
  */
 
-import { redactString, redactObject } from '@sentinelops/telemetry';
+import { redactString, redactObject } from '../../../telemetry/src/index.ts';
 
 export interface RedactedEvidencePayload {
   sanitizedText: string;

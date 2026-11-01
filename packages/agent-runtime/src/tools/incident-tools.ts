@@ -5,7 +5,7 @@
  */
 
 import { type AgentTool, type ToolExecutionContext, type ToolResult } from './tool.interface.ts';
-import { redactString } from '@sentinelops/telemetry';
+import { redactString } from '../../../telemetry/src/index.ts';
 
 export class GetIncidentContextTool implements AgentTool<{ incidentId: string }> {
   public readonly name = 'get_incident_context';
