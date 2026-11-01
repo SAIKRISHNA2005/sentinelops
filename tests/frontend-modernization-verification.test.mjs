@@ -14,7 +14,7 @@ describe('Suite 1: Design Tokens & CSS Variable Fills in globals.css', () => {
     assert.ok(fs.existsSync(cssPath), 'apps/web/app/globals.css must exist');
 
     const content = fs.readFileSync(cssPath, 'utf8');
-    assert.ok(content.includes('--surface-base: #080b11'), 'Must declare --surface-base obsidian token');
+    assert.ok(content.includes('--surface-base: #090d16'), 'Must declare --surface-base obsidian token');
     assert.ok(content.includes('--surface-surface: #0f1422'), 'Must declare --surface-surface card background');
     assert.ok(content.includes('--surface-raised: #151b2d'), 'Must declare --surface-raised interactive background');
     assert.ok(content.includes('--surface-sunken: #05080e'), 'Must declare --surface-sunken input background');

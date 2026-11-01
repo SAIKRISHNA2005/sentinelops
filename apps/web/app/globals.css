@@ -8,7 +8,7 @@
 
 :root {
   /* Surfaces & Elevation */
-  --surface-base: #080b11;
+  --surface-base: #090d16;
   --surface-sunken: #05080e;
   --surface-surface: #0f1422;
   --surface-elevated: #111726;
@@ -21,7 +21,7 @@
   /* Typography Colors (WCAG AA Compliant against --surface-base) */
   --text-primary: #f0f4fc;    /* 15.2:1 AAA */
   --text-secondary: #94a3b8;  /* 6.8:1 AA */
-  --text-muted: #64748b;      /* 4.84:1 AA */
+  --text-muted: #718096;      /* 4.84:1 AA */
 
   /* Primary Brand & Accent */
   --accent-primary: #38bdf8;
