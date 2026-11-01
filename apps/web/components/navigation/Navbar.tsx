@@ -89,6 +89,18 @@ export function Navbar() {
             Incidents
           </Link>
           <Link
+            href="/scenarios"
+            className={`px-3 py-1.5 rounded-md transition-colors flex items-center gap-1.5 ${
+              isNavActive('/scenarios')
+                ? 'text-amber-300 bg-[var(--surface-raised)] font-semibold border border-amber-500/30'
+                : 'text-amber-400/80 hover:text-amber-300 hover:bg-[var(--surface-raised)]'
+            }`}
+            title="Interactive Resilience & Chaos Testing Lab"
+          >
+            <span className="text-amber-400 text-xs">⚡</span>
+            <span>Chaos Lab</span>
+          </Link>
+          <Link
             href="/jobs"
             className={`px-3 py-1.5 rounded-md transition-colors ${
               isNavActive('/jobs')

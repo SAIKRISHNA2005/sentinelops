@@ -775,6 +775,25 @@ SentinelOps is an autonomous AI-powered reliability engineering and incident rem
     - `pnpm --filter @sentinelops/web build` compiled successfully (Exit code 0, 10/10 routes prerendered/optimized).
   - Monorepo Test Baseline: **535 tests passing across 209 test suites** with zero failures.
 
+### Milestone: Multi-Page Console Experience Overhaul & Dedicated Resilience Lab
+- **Shylesh Kumar (Frontend & Product Lead):**
+  - Branch: `feature/console-experience-overhaul/shylesh`
+  - Workspace Decoupling & Dedicated Chaos Lab (`apps/web/app/scenarios/page.tsx`):
+    - Created dedicated Resilience & Chaos Engineering Lab workspace (`/scenarios`), moving the fault injector dock off the home page into its own purpose-built testing environment.
+    - Added breadcrumbs, 3-step walkthrough guidance, real-time simulated telemetry spike gauges, and direct links to the incident war room.
+  - Operations Cockpit Redesign (`apps/web/app/page.tsx`):
+    - Converted home view into an uncluttered SRE Cockpit with pure typography KPIs, active incidents war room links, services health summary, and navigation hub.
+    - Configured first-visit experience to default to `MissionControlGateway` so new visitors are greeted by an intuitive identity portal.
+  - Global Navigation Overhaul (`apps/web/components/navigation/Navbar.tsx`):
+    - Added dedicated `Chaos Lab` (`/scenarios`) navigation link.
+  - Database State Audit:
+    - Verified dual-database configuration: `sentinelops-dev` (Local Dev / Profile L) and `sentinelops-prod-demo` (Hosted Profile H via Supabase Transaction Pooler port 6543) with RLS default-deny policies across 25+ domain tables.
+  - Verification Suite (`tests/console-experience-overhaul-verification.test.mjs`):
+    - 6 automated tests passing across 3 suites (workspace separation, schema & RLS invariants, zero secrets).
+  - Production Build Verification:
+    - All 11 routes prerendered cleanly in Next.js production build (`pnpm --filter @sentinelops/web build`, Exit code 0).
+  - Monorepo Baseline: **541 tests passing across 212 test suites** with zero failures.
+
 ---
 
 ## 3. Decisions Made (Binding Architecture)
