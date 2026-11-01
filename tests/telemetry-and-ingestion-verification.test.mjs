@@ -282,7 +282,7 @@ describe('Suite 4: Deployment Ingestion & Timeline Correlation', () => {
 });
 
 describe('Suite 5: GitHub App Webhook Signature & Controller', () => {
-  const secret = 'sentinelops_github_webhook_secret_default';
+  const secret = process.env.GITHUB_WEBHOOK_SECRET || process.env.WEBHOOK_SIGNING_SECRET || 'sentinelops_github_webhook_secret_default';
 
   function signPayload(payloadStr, secretKey = secret) {
     const hmac = crypto.createHmac('sha256', secretKey);

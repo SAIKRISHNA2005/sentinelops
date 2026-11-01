@@ -273,7 +273,7 @@ describe('Suite 3: PostgreSQL Row-Level Security (RLS) & Immutability Invariants
 });
 
 describe('Suite 4: GitHub Webhook Controller & Boundary Hardening (Spec §15, Task 3A)', async () => {
-  const secretKey = 'sentinelops_github_webhook_secret_default';
+  const secretKey = process.env.GITHUB_WEBHOOK_SECRET || process.env.WEBHOOK_SIGNING_SECRET || 'sentinelops_github_webhook_secret_default';
 
   function signPayload(payloadStr) {
     const hmac = crypto.createHmac('sha256', secretKey);
