@@ -402,7 +402,7 @@ Notice that application code expects standard variable names (`SUPABASE_URL`, `D
    - Install Command: `pnpm install`
 4. **Environment Variables (configure in Vercel Project Settings):**
    ```text
-   NEXT_PUBLIC_API_BASE_URL=https://sentinelops-api.onrender.com/api/v1
+   NEXT_PUBLIC_API_BASE_URL=https://<your-render-service>.onrender.com
    NEXT_PUBLIC_DEMO_EXECUTION_PROFILE=hosted_fixture
    NEXT_PUBLIC_DEMO_MODE=true
    NEXT_PUBLIC_APP_ENV=production
